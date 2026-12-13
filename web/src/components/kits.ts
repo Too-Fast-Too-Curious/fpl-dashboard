@@ -1,6 +1,8 @@
 /**
  * Generic kit colors for the cartoon players. Not official kits: flat club colors only.
  * Unknown club codes (or no club) use the neutral grey kit.
+ * `collar` also colours the cuffs, sock bands and shorts hem. `stripes` (optional) draws vertical
+ * shirt stripes in that colour; absent means a plain shirt.
  */
 export interface Kit {
   kit: string;
@@ -8,6 +10,7 @@ export interface Kit {
   collar: string;
   shorts: string;
   socks: string;
+  stripes?: string;
 }
 
 const KITS: Record<string, Kit> = {

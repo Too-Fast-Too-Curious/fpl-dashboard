@@ -44,7 +44,8 @@ export function TopOfWeek({ gw, top, live, supporters }: Props) {
         <small>{t('common.pts')}</small>
         {top.length > 1 && <span className="potw-tie">{t('potw.tie', { n: top.length })}</span>}
       </p>
-      <PlayerFull code={firstClub?.code ?? null} look={lookFor(supporters, first.id)} />
+      {/* key: the cheer replays when the GW changes */}
+      <PlayerFull key={gw} code={firstClub?.code ?? null} look={lookFor(supporters, first.id)} />
     </section>
   );
 }

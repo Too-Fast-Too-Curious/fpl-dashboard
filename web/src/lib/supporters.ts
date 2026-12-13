@@ -5,7 +5,8 @@
  *
  * managers accepts two forms per FPL manager id:
  *   "123": "LIV"                                             (v1 string form)
- *   "123": { "club": "LIV", "skin": "#E0AC69", "hair": "#2B1B10" }   (skin, hair optional)
+ *   "123": { "club": "LIV", "skin": "#E0AC69", "hair": "#2B1B10", "hair_style": "spiky" }
+ *                                    (skin, hair, hair_style optional; unknown fields ignored)
  */
 
 export interface Club {
@@ -19,6 +20,8 @@ export interface Supporter {
   /** Validated #RRGGBB, or null to use the deterministic fallback. */
   skin: string | null;
   hair: string | null;
+  /** One of HAIR_STYLES, or null for today's short cap. */
+  hairStyle: HairStyle | null;
 }
 
 export interface Supporters {
@@ -29,7 +32,12 @@ export interface Supporters {
 export interface Look {
   skin: string;
   hair: string;
+  /** Absent means today's short cap. */
+  hairStyle?: HairStyle;
 }
+
+export const HAIR_STYLES = ['short', 'spiky', 'curly'] as const;
+export type HairStyle = (typeof HAIR_STYLES)[number];
 
 export const CLUB_CODE = /^[A-Z]{3}$/;
 export const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
@@ -44,6 +52,10 @@ export const NO_SUPPORTERS: Supporters = Object.freeze({ byManager: new Map<numb
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function hairStyle(v: unknown): HairStyle | null {
+  return (HAIR_STYLES as readonly unknown[]).includes(v) ? (v as HairStyle) : null;
 }
 
 function color(v: unknown): string | null {
@@ -70,6 +82,7 @@ export function parseSupporters(json: unknown): Supporters {
       club: { code, name: rawName ? rawName.slice(0, MAX_NAME) : code },
       skin: color(entry.skin),
       hair: color(entry.hair),
+      hairStyle: hairStyle(entry.hair_style),
     });
   }
   return { byManager };
@@ -79,12 +92,14 @@ export function clubFor(s: Supporters, managerId: number): Club | null {
   return s.byManager.get(managerId)?.club ?? null;
 }
 
-/** Skin and hair for the cartoon: from supporters.json, else picked from the id (stable). */
+/** Skin, hair and hair style for the cartoon: from supporters.json, else picked from the id (stable). */
 export function lookFor(s: Supporters, managerId: number): Look {
   const e = s.byManager.get(managerId);
   const n = Math.abs(Math.trunc(managerId)) || 0;
-  return {
+  const look: Look = {
     skin: e?.skin ?? SKIN_TONES[n % SKIN_TONES.length]!,
     hair: e?.hair ?? HAIR_COLORS[Math.floor(n / SKIN_TONES.length) % HAIR_COLORS.length]!,
   };
+  if (e?.hairStyle) look.hairStyle = e.hairStyle;
+  return look;
 }

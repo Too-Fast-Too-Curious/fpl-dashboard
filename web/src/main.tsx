@@ -7,6 +7,7 @@ import { applyThemePref, readThemePref } from './lib/theme';
 import { I18nProvider } from './i18n/I18nProvider';
 import { initLocale } from './i18n/locale';
 import App from './App';
+import { CartoonDefs } from './components/PlayerAvatar';
 
 // Apply a saved light/dark choice before the first render.
 applyThemePref(readThemePref());
@@ -15,6 +16,8 @@ initLocale();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    {/* Shared shading gradients for every cartoon player, mounted once. */}
+    <CartoonDefs />
     <I18nProvider>
       <App />
     </I18nProvider>

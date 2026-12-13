@@ -65,8 +65,8 @@ describe('object form, skin and hair', () => {
       clubs: { AAA: { name: 'Alpha FC' } },
       managers: { '1': { club: 'AAA', skin: '#E0AC69', hair: '#2b1b10' }, '2': 'AAA', '3': { club: 'aaa' }, '4': {} },
     });
-    expect(s.byManager.get(1)).toEqual({ club: { code: 'AAA', name: 'Alpha FC' }, skin: '#E0AC69', hair: '#2b1b10' });
-    expect(s.byManager.get(2)).toEqual({ club: { code: 'AAA', name: 'Alpha FC' }, skin: null, hair: null });
+    expect(s.byManager.get(1)).toEqual({ club: { code: 'AAA', name: 'Alpha FC' }, skin: '#E0AC69', hair: '#2b1b10', hairStyle: null });
+    expect(s.byManager.get(2)).toEqual({ club: { code: 'AAA', name: 'Alpha FC' }, skin: null, hair: null, hairStyle: null });
     expect(s.byManager.has(3)).toBe(false);
     expect(s.byManager.has(4)).toBe(false);
     expect(lookFor(s, 1)).toEqual({ skin: '#E0AC69', hair: '#2b1b10' });
@@ -90,6 +90,44 @@ describe('object form, skin and hair', () => {
     expect(clubFor(NO_SUPPORTERS, 7)).toBeNull();
     const looks = new Set([1, 2, 3, 4, 5, 6, 7, 8].map((id) => JSON.stringify(lookFor(NO_SUPPORTERS, id))));
     expect(looks.size).toBe(8);
+  });
+});
+
+describe('hair_style', () => {
+  it('accepts spiky, curly and short and puts it on the look', () => {
+    const s = parseSupporters({
+      schema_version: 1,
+      managers: {
+        '1': { club: 'AAA', hair_style: 'spiky' },
+        '2': { club: 'AAA', hair_style: 'curly', hair: '#2b1b10' },
+        '3': { club: 'AAA', hair_style: 'short' },
+      },
+    });
+    expect(lookFor(s, 1).hairStyle).toBe('spiky');
+    expect(lookFor(s, 2)).toMatchObject({ hair: '#2b1b10', hairStyle: 'curly' });
+    expect(lookFor(s, 3).hairStyle).toBe('short');
+  });
+
+  it('drops unknown or non-string styles and leaves the look without one (today\'s short cap)', () => {
+    const s = parseSupporters({
+      schema_version: 1,
+      managers: {
+        '1': { club: 'AAA', hair_style: 'mohawk' },
+        '2': { club: 'AAA', hair_style: 'SPIKY' },
+        '3': { club: 'AAA', hair_style: 3 },
+        '4': { club: 'AAA', hair_style: 'toString' },
+      },
+    });
+    for (const id of [1, 2, 3, 4]) {
+      expect(s.byManager.get(id)?.hairStyle).toBeNull();
+      expect(lookFor(s, id)).not.toHaveProperty('hairStyle');
+    }
+    expect(lookFor(NO_SUPPORTERS, 5)).not.toHaveProperty('hairStyle');
+  });
+
+  it('ignores other unknown fields', () => {
+    const s = parseSupporters({ schema_version: 1, managers: { '1': { club: 'AAA', nickname: 'x', stripes: '#000000' } } });
+    expect(s.byManager.get(1)).toEqual({ club: { code: 'AAA', name: 'AAA' }, skin: null, hair: null, hairStyle: null });
   });
 });
 

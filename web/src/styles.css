@@ -786,23 +786,10 @@ button {
 
 .potw-fig {
   position: absolute;
-  right: 10px;
+  right: 6px;
   bottom: 0;
-  width: 120px;
-  height: 168px;
-  animation: potw-hop 700ms ease-out 1 both;
-}
-
-@keyframes potw-hop {
-  0% {
-    transform: translateY(12px);
-  }
-  55% {
-    transform: translateY(-6px);
-  }
-  100% {
-    transform: translateY(0);
-  }
+  width: 128px;
+  height: 160px;
 }
 
 /* Season */
