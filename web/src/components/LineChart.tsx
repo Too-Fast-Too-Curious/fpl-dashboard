@@ -1,11 +1,15 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { deOverlap, gapAxis, gwTicks, shortName, type TeamSeries } from '../lib/charts';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { gapAxis, gwTicks, shortName, spreadLabels, type TeamSeries } from '../lib/charts';
 import { ZONE_SIZE, type Manager } from '../lib/league';
 import { clubFor, lookFor, type Supporters } from '../lib/supporters';
 import { PlayerAvatar } from './PlayerAvatar';
 
-/** Minimum label pitch and line hit width (touch target). */
+/** Line hit width (touch target) and end-label pitch on phones. */
 const TAP = 44;
+/** End-label pitch from 1024px, where a pointer replaces a finger. */
+const PITCH_WIDE = 28;
+const WIDE = 1024;
+const NARROW = 480;
 const PT = 22;
 const PB = 26;
 const LABEL_W = 108;
@@ -38,6 +42,20 @@ function useWidth<T extends HTMLElement>(fallback: number) {
   return [ref, w] as const;
 }
 
+/** Viewport (not chart) width classes: phones use finger-sized labels, desktops a tighter pitch. */
+function useViewportAtLeast(px: number) {
+  const q = `(min-width: ${px}px)`;
+  const [on, setOn] = useState(() => typeof matchMedia === 'function' && matchMedia(q).matches);
+  useEffect(() => {
+    const mq = matchMedia(q);
+    const f = () => setOn(mq.matches);
+    f();
+    mq.addEventListener('change', f);
+    return () => mq.removeEventListener('change', f);
+  }, [q]);
+  return on;
+}
+
 const fmtGap = (v: number) => (v === 0 ? 'นำ' : `${v}`);
 
 /**
@@ -48,8 +66,13 @@ export function LineChart({ kind, series, maxGw, liveGw, managers, supporters, s
   const [boxRef, width] = useWidth<HTMLDivElement>(340);
   const uid = useId();
   const n = series.length;
-  const H = Math.max(MIN_H, PT + PB + (n - 1) * TAP);
-  const PL = kind === 'position' ? 22 : 38;
+  const wide = useViewportAtLeast(WIDE);
+  const pitch = wide ? PITCH_WIDE : TAP;
+  const H = Math.max(MIN_H, PT + PB + (n - 1) * pitch);
+  const narrow = useViewportAtLeast(NARROW) === false;
+  // On a phone the end label already shows the rank, so the position axis numbers are dropped.
+  const axisNums = !(kind === 'position' && narrow);
+  const PL = kind === 'position' ? (axisNums ? 22 : 8) : 38;
   const plotR = Math.max(PL + 40, width - LABEL_W - CONNECTOR);
   const x = (gw: number) => (maxGw <= 1 ? (PL + plotR) / 2 : PL + ((gw - 1) * (plotR - PL)) / (maxGw - 1));
 
@@ -66,11 +89,10 @@ export function LineChart({ kind, series, maxGw, liveGw, managers, supporters, s
   const rank = { other: 0, cmp: 1, me: 2 } as const;
   const ordered = [...series].sort((a, b) => rank[role(a.id)] - rank[role(b.id)]);
   const last = (s: TeamSeries) => s.values[s.values.length - 1] ?? 0;
-  const labelY = deOverlap(
+  const labelY = spreadLabels(
     series.map((s) => y(last(s))),
-    TAP,
-    TAP / 2,
-    H - TAP / 2,
+    pitch,
+    H,
   );
   const points = (s: TeamSeries) => s.values.map((v, i) => `${x(i + 1).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
 
@@ -113,9 +135,11 @@ export function LineChart({ kind, series, maxGw, liveGw, managers, supporters, s
           {yTicks.map((v) => (
             <g key={v}>
               {kind === 'gap' && <line className="grid" x1={PL} x2={plotR} y1={y(v)} y2={y(v)} />}
-              <text className="ax" x={PL - 6} y={y(v) + 4} textAnchor="end">
-                {v}
-              </text>
+              {(kind === 'gap' || axisNums) && (
+                <text className="ax" x={PL - 6} y={y(v) + 4} textAnchor="end">
+                  {v}
+                </text>
+              )}
             </g>
           ))}
           {gwTicks(maxGw).map((g) => (
@@ -126,26 +150,29 @@ export function LineChart({ kind, series, maxGw, liveGw, managers, supporters, s
           {liveGw !== null && liveGw > 1 && (
             <line className="live-mark" x1={x(liveGw)} x2={x(liveGw)} y1={PT - 10} y2={H - PB + 4} />
           )}
-          {ordered.map((s) => (
-            <polyline key={s.id} className={`ln ln-${role(s.id)}`} points={points(s)} />
-          ))}
-          {ordered
-            .filter((s) => role(s.id) !== 'other')
-            .map((s) =>
-              s.values.map((v, i) => (
-                <circle
-                  key={`${s.id}-${i}`}
-                  className={`dot dot-${role(s.id)}${liveGw === i + 1 ? ' dot-live' : ''}`}
-                  cx={x(i + 1)}
-                  cy={y(v)}
-                  r={3.5}
-                />
-              )),
-            )}
+          {/* Grey lines first; compare, then mine, each with its dots, so they sit on top. */}
+          {ordered.map((s) => {
+            const r = role(s.id);
+            return (
+              <g key={s.id}>
+                <polyline className={`ln ln-${r}`} points={points(s)} />
+                {r !== 'other' &&
+                  s.values.map((v, i) => (
+                    <circle
+                      key={i}
+                      className={`dot dot-${r}${liveGw === i + 1 ? ' dot-live' : ''}`}
+                      cx={x(i + 1)}
+                      cy={y(v)}
+                      r={3.5}
+                    />
+                  ))}
+              </g>
+            );
+          })}
           {series.map((s, i) => (
             <path
               key={s.id}
-              className={`connector ln-${role(s.id)}`}
+              className="connector"
               d={`M${plotR + 2},${y(last(s))} L${plotR + CONNECTOR},${labelY[i]}`}
             />
           ))}
@@ -153,7 +180,7 @@ export function LineChart({ kind, series, maxGw, liveGw, managers, supporters, s
             <polyline key={s.id} className="hit" points={points(s)} strokeWidth={TAP} onClick={() => onPick(s.id)} />
           ))}
         </svg>
-        <div className="lc-labels" style={{ left: plotR + CONNECTOR }}>
+        <div className="lc-labels" style={{ left: plotR + CONNECTOR, '--lc-pitch': `${pitch}px` } as CSSProperties}>
           {series.map((s, i) => {
             const v = last(s);
             const r = role(s.id);
@@ -162,7 +189,7 @@ export function LineChart({ kind, series, maxGw, liveGw, managers, supporters, s
                 key={s.id}
                 type="button"
                 className={`lc-label lab-${r}`}
-                style={{ top: labelY[i]! - TAP / 2 }}
+                style={{ top: labelY[i]! - pitch / 2 }}
                 aria-pressed={r !== 'other'}
                 aria-label={`${name(s.id)} ${valueText(v)}${r === 'me' ? ' (ทีมที่เลือก)' : r === 'cmp' ? ' (ทีมที่เทียบ)' : ''}`}
                 onClick={() => onPick(s.id)}

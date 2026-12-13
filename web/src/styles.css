@@ -36,6 +36,7 @@
   --chart-cmp: #f59e0b;
   --chart-cmp-text: #b45309; /* amber text on white needs a darker shade (>= 4.5:1) */
   --chart-other: #cbd5e1;
+  --chart-other-opacity: 0.35;
   --chart-grid: #e5e7eb;
   color-scheme: light;
 
@@ -80,6 +81,7 @@
   --chart-cmp: #facc15;
   --chart-cmp-text: #facc15;
   --chart-other: #3a5670;
+  --chart-other-opacity: 0.45;
   --chart-grid: #1b3348;
   color-scheme: dark;
 }
@@ -117,6 +119,7 @@
     --chart-cmp: #facc15;
     --chart-cmp-text: #facc15;
     --chart-other: #3a5670;
+  --chart-other-opacity: 0.45;
     --chart-grid: #1b3348;
     color-scheme: dark;
   }
@@ -958,9 +961,15 @@ button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 6px;
+  gap: 8px;
   margin: 0 4px 4px;
   font-size: 0.8125rem;
+}
+
+/* "my team" and "compare" share one wrapped row; every button in it is 44px tall (.link-btn). */
+.myteam-bar > .myteam-hint {
+  display: inline-flex;
+  align-items: center;
 }
 
 .myteam-who {
@@ -1034,22 +1043,29 @@ button {
 .ln {
   fill: none;
   stroke: var(--chart-other);
-  stroke-width: 2;
+  stroke-width: 1;
+  opacity: var(--chart-other-opacity);
   stroke-linejoin: round;
   stroke-linecap: round;
   transition: stroke var(--dur) ease;
 }
 .ln-me {
   stroke: var(--chart-me);
-  stroke-width: 3.5;
+  stroke-width: 3;
+  opacity: 1;
 }
 .ln-cmp {
   stroke: var(--chart-cmp);
   stroke-width: 3;
+  opacity: 1;
 }
+/* End-label leader: a thin dotted guide, clearly not data. */
 .connector {
   fill: none;
-  stroke-width: 1.5;
+  stroke: var(--fg-muted);
+  stroke-width: 1;
+  stroke-dasharray: 1 3;
+  stroke-linecap: round;
 }
 
 .dot-me {
@@ -1090,7 +1106,7 @@ button {
   position: absolute;
   left: 0;
   right: 0;
-  height: var(--tap);
+  height: var(--lc-pitch, var(--tap));
   display: flex;
   align-items: center;
   gap: 4px;
@@ -1115,6 +1131,7 @@ button {
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -1153,12 +1170,13 @@ button {
   width: 100%;
   table-layout: fixed;
   border-collapse: separate;
-  border-spacing: 2px;
+  border-spacing: 0;
 }
 
+/* Spacing is cell padding, not border-spacing, so the sticky header has no gaps to show cells through. */
 .cal th,
 .cal td {
-  padding: 0;
+  padding: 1px;
 }
 
 .cal-gw {
@@ -1173,9 +1191,9 @@ button {
 .cal thead th {
   position: sticky;
   top: var(--app-header-h, 0px);
-  z-index: 2;
+  z-index: 3;
   background: var(--card);
-  box-shadow: 0 -2px 0 var(--card);
+  border-bottom: 1px solid var(--border);
 }
 
 .cal-head {
@@ -1186,19 +1204,32 @@ button {
   align-items: center;
   justify-content: center;
   gap: 1px;
-  padding: 2px 0;
+  padding: 2px 2px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
   cursor: pointer;
 }
 
+/* Two labels per header: 4 characters on phones, 6 from 480px. */
 .cal-name {
   max-width: 100%;
   overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 0.6875rem;
   line-height: 1.2;
+}
+.cal-name-l {
+  display: none;
+}
+@media (min-width: 480px) {
+  .cal-name-s {
+    display: none;
+  }
+  .cal-name-l {
+    display: block;
+  }
 }
 
 .cal-head[aria-pressed='true'] .cal-name {
@@ -1252,7 +1283,7 @@ button {
   flex-direction: column;
 }
 
-/* Column outline for my team / the compare team: side strips that also bridge the 2px gaps. */
+/* Column highlight for my team / the compare team: an inset outline that stays in its own column. */
 .col-me {
   --col: var(--chart-me);
 }
@@ -1260,30 +1291,13 @@ button {
   --col: var(--chart-cmp);
 }
 .cal-td.col-me,
-.cal-td.col-cmp {
-  box-shadow:
-    -2px 0 0 var(--col),
-    2px 0 0 var(--col),
-    -2px 2px 0 var(--col),
-    2px 2px 0 var(--col);
-}
+.cal-td.col-cmp,
 .cal thead th.col-me,
-.cal thead th.col-cmp {
-  border-radius: 4px 4px 0 0;
-  box-shadow:
-    -2px 0 0 var(--col),
-    2px 0 0 var(--col),
-    0 -2px 0 var(--col),
-    -2px 2px 0 var(--col),
-    2px 2px 0 var(--col);
-}
+.cal thead th.col-cmp,
 .cal-tf.col-me,
 .cal-tf.col-cmp {
-  border-radius: 0 0 4px 4px;
-  box-shadow:
-    -2px 0 0 var(--col),
-    2px 0 0 var(--col),
-    0 2px 0 var(--col);
+  outline: 2px solid var(--col);
+  outline-offset: -2px;
 }
 
 .cal-more {
@@ -1291,27 +1305,23 @@ button {
   margin: 6px auto 0;
 }
 
-/* Cell details: bottom sheet (non-modal dialog) */
+/* Cell details: an inline row under the tapped GW row (nothing overlays the grid) */
+.cal-detail > td {
+  padding: 2px 1px 6px;
+}
+
 .sheet {
-  position: fixed;
-  left: 8px;
-  right: 8px;
-  bottom: 8px;
-  z-index: 20;
-  max-width: 420px;
-  margin: 0 auto;
   padding: 8px 8px 12px 12px;
   border: 1px solid var(--border);
   border-top: 4px solid var(--zc);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--card);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  outline: none;
   animation: sheet-in 160ms ease-out;
 }
 
 @keyframes sheet-in {
   from {
-    transform: translateY(16px);
     opacity: 0;
   }
 }
@@ -1329,9 +1339,7 @@ button {
 
 .sheet-title {
   margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-size: 1rem;
 }
 
@@ -1351,6 +1359,11 @@ button {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   margin: 10px 4px 0 0;
+}
+
+.cal-selected-cell {
+  outline: 2px solid var(--fg);
+  outline-offset: -2px;
 }
 
 .sheet-grid > div {

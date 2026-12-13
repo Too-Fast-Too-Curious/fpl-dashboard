@@ -85,7 +85,7 @@ export function MyTeamBar(p: Props) {
           <span className="swatch swatch-cmp" aria-hidden="true" />
           <span className="myteam-name">
             <span className="muted">เทียบกับ </span>
-            {name(p.compare)}
+            <span title={name(p.compare)}>{shortName(name(p.compare), 10)}</span>
           </span>
           <button type="button" className="link-btn" aria-label="ล้างทีมที่เทียบ" onClick={p.onClearCompare}>
             ล้าง

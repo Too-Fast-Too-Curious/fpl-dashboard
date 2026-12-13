@@ -119,6 +119,10 @@ export interface Takeaway {
 
 /** Shortest streak worth a sentence. */
 export const STREAK_MIN = 3;
+/** Longest team name in a takeaway sentence (keeps it to two lines on a phone). */
+export const TAKEAWAY_NAME = 12;
+/** Longest takeaway sentence, in UTF-16 units (a Thai mark counts too, so this is conservative). */
+export const TAKEAWAY_MAX = 60;
 /** Window for the position-change sentence. */
 export const MOVE_WINDOW = 5;
 
@@ -131,10 +135,21 @@ export const MOVE_WINDOW = 5;
  * Returns [] when there is no data.
  */
 export function takeaways(data: LeagueData, myId: number | null, compareId: number | null = null): Takeaway[] {
+  // Team names are cut to TAKEAWAY_NAME characters; if a sentence is still too long (two names plus
+  // the live note), cut harder until every sentence fits.
+  let out: Takeaway[] = [];
+  for (const cap of [TAKEAWAY_NAME, 8, 5]) {
+    out = buildTakeaways(data, myId, compareId, cap);
+    if (out.every((t) => t.text.length <= TAKEAWAY_MAX)) break;
+  }
+  return out;
+}
+
+function buildTakeaways(data: LeagueData, myId: number | null, compareId: number | null, cap: number): Takeaway[] {
   const ms = data.managers;
   const latest = data.max_gw;
   if (ms.length === 0 || latest < 1) return [];
-  const name = (id: number) => ms.find((m) => m.id === id)?.team_name ?? '';
+  const name = (id: number) => shortName(ms.find((m) => m.id === id)?.team_name ?? '', cap);
   const pos = tablePositions(data);
   const posOf = (id: number, gw: number) => pos.find((s) => s.id === id)?.values[gw - 1] ?? 0;
   const total = (id: number) => {
@@ -230,6 +245,14 @@ export function deOverlap(targets: readonly number[], gap: number, lo: number, h
   const out = new Array<number>(targets.length);
   order.forEach((o, k) => (out[o.i] = ys[k]!));
   return out;
+}
+
+/**
+ * End-label centers for a chart `height` tall: at least `pitch` apart and fully inside the chart
+ * (a label is `pitch` tall, so centers stay within [pitch / 2, height - pitch / 2]).
+ */
+export function spreadLabels(ys: readonly number[], pitch: number, height: number): number[] {
+  return deOverlap(ys, pitch, pitch / 2, height - pitch / 2);
 }
 
 /** Gridline step and lower bound for the gap axis (values <= 0), about 4 gridlines. */

@@ -6,6 +6,7 @@ import {
   gapToLeader,
   gwTicks,
   shortName,
+  spreadLabels,
   tablePositions,
   takeawayFor,
   takeaways,
@@ -172,6 +173,42 @@ describe('layout helpers', () => {
     expect(shortName('LongTeamName')).toBe('LongT…');
     expect(shortName('ทีมกาแฟเย็น')).toBe('ทีมกาแ…');
     expect(shortName('น้ำ')).toBe('น้ำ');
+  });
+  it('shortName with a cap of 4', () => {
+    expect(shortName('Alpha', 4)).toBe('Alp…');
+    expect(shortName('Abcd', 4)).toBe('Abcd');
+    expect(shortName('ทีมกาแฟเย็น', 4)).toBe('ทีมก…');
+    expect([...shortName('LongTeamName', 4)]).toHaveLength(4);
+  });
+  it('spreadLabels keeps the pitch for 8 crowded labels inside the chart bounds', () => {
+    for (const [pitch, height] of [
+      [44, 22 + 26 + 7 * 44],
+      [28, 22 + 26 + 7 * 28],
+    ] as const) {
+      const ys = spreadLabels([100, 102, 104, 106, 108, 110, 112, 114].map((v) => v * 0.35 + 20), pitch, height);
+      expect(ys).toHaveLength(8);
+      const sorted = [...ys].sort((a, b) => a - b);
+      for (let i = 1; i < sorted.length; i++) expect(sorted[i]! - sorted[i - 1]!).toBeGreaterThanOrEqual(pitch - 1e-9);
+      expect(sorted[0]!).toBeGreaterThanOrEqual(pitch / 2 - 1e-9);
+      expect(sorted[7]!).toBeLessThanOrEqual(height - pitch / 2 + 1e-9);
+    }
+  });
+});
+
+describe('takeaway length', () => {
+  it('every generated takeaway is at most 60 characters for 8 long-named teams', () => {
+    const raws = [90, 80, 70, 60, 50, 40, 30, 20];
+    const ms = raws.map((r, i) => ({
+      ...mgr(i + 1, hist(Array.from({ length: 8 }, (_, g) => (g < 2 ? 100 - r : r)))),
+      team_name: `Extraordinarily Long Synthetic Team Name Number ${i + 1}`,
+    }));
+    for (const d of [league(ms, 8, 8), league(ms, 8, 7)]) {
+      for (const [me, cmp] of [[null, null], [1, 8], [8, 1], [4, null], [2, 3]] as const) {
+        const list = takeaways(d, me, cmp);
+        expect(list.length).toBeGreaterThan(0);
+        for (const t of list) expect(t.text.length, t.text).toBeLessThanOrEqual(60);
+      }
+    }
   });
 });
 

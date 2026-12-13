@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { shortName, type CalendarCell, type CoffeeCalendar as Calendar } from '../lib/charts';
 import { FORM_LETTER, type Manager } from '../lib/league';
@@ -8,6 +8,7 @@ import { ZONES, ZONE_ORDER } from './zones';
 
 /** Rows shown before "ดูทั้งฤดูกาล". */
 const RECENT = 8;
+const DETAIL_ID = 'cal-detail';
 
 interface Props {
   calendar: Calendar;
@@ -39,7 +40,7 @@ function useAppHeaderHeight() {
 
 /**
  * Coffee calendar: a real <table> styled as a grid. Rows = GWs (newest first), columns = teams.
- * Cells show net points on the zone color; tapping one opens a details sheet that names the zone.
+ * Cells show net points on the zone color; tapping one opens an inline details row under that GW row.
  */
 export function CoffeeCalendar({ calendar, managers, supporters, selected, compare, onPick }: Props) {
   const [all, setAll] = useState(false);
@@ -84,7 +85,12 @@ export function CoffeeCalendar({ calendar, managers, supporters, selected, compa
                   onClick={() => onPick(m.id)}
                 >
                   <PlayerAvatar code={clubFor(supporters, m.id)?.code ?? null} look={lookFor(supporters, m.id)} size={28} />
-                  <span className="cal-name">{shortName(m.team_name)}</span>
+                  <span className="cal-name cal-head-label cal-name-s" aria-hidden="true">
+                    {shortName(m.team_name, 4)}
+                  </span>
+                  <span className="cal-name cal-head-label cal-name-l" aria-hidden="true">
+                    {shortName(m.team_name, 6)}
+                  </span>
                 </button>
               </th>
             ))}
@@ -92,28 +98,49 @@ export function CoffeeCalendar({ calendar, managers, supporters, selected, compa
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.gw} className={r.live ? 'is-live' : undefined}>
-              <th scope="row" className="cal-gw num">
-                {r.gw}
-                {r.live && <span className="cal-live">LIVE</span>}
-              </th>
-              {r.cells.map((c) => (
-                <td key={c.id} className={`cal-td${col(c.id)}`}>
-                  <button
-                    type="button"
-                    className={`cal-cell zone-${c.zone}`}
-                    aria-haspopup="dialog"
-                    aria-label={`${name(c.id)} GW${r.gw}${r.live ? ' ยังไม่จบ' : ''}: net ${c.net}, ${ZONES[c.zone].label}`}
-                    onClick={(e) => {
-                      trigger.current = e.currentTarget;
-                      setOpen({ gw: r.gw, live: r.live, cell: c });
-                    }}
-                  >
-                    {c.net}
-                  </button>
-                </td>
-              ))}
-            </tr>
+            <Fragment key={r.gw}>
+              <tr className={r.live ? 'is-live' : undefined}>
+                <th scope="row" className="cal-gw num">
+                  {r.gw}
+                  {r.live && <span className="cal-live">LIVE</span>}
+                </th>
+                {r.cells.map((c) => {
+                  const isOpen = open?.gw === r.gw && open.cell.id === c.id;
+                  return (
+                    <td key={c.id} className={`cal-td${col(c.id)}`}>
+                      <button
+                        type="button"
+                        className={`cal-cell zone-${c.zone}`}
+                        aria-expanded={isOpen}
+                        aria-controls={isOpen ? DETAIL_ID : undefined}
+                        aria-label={`${name(c.id)} GW${r.gw}${r.live ? ' ยังไม่จบ' : ''}: net ${c.net}, ${ZONES[c.zone].label}`}
+                        onClick={(e) => {
+                          trigger.current = e.currentTarget;
+                          setOpen(isOpen ? null : { gw: r.gw, live: r.live, cell: c });
+                        }}
+                      >
+                        {c.net}
+                      </button>
+                    </td>
+                  );
+                })}
+              </tr>
+              {open?.gw === r.gw && (
+                <tr className="cal-detail">
+                  <td colSpan={managers.length + 1}>
+                    <CellDetails
+                      open={open}
+                      team={name(open.cell.id)}
+                      supporters={supporters}
+                      onClose={() => {
+                        setOpen(null);
+                        trigger.current?.focus();
+                      }}
+                    />
+                  </td>
+                </tr>
+              )}
+            </Fragment>
           ))}
         </tbody>
         <tfoot>
@@ -141,22 +168,11 @@ export function CoffeeCalendar({ calendar, managers, supporters, selected, compa
           {all ? `ดูแค่ ${RECENT} GW ล่าสุด` : `ดูทั้งฤดูกาล (${calendar.rows.length} GW)`}
         </button>
       )}
-      {open && (
-        <CellSheet
-          open={open}
-          team={name(open.cell.id)}
-          supporters={supporters}
-          onClose={(restore) => {
-            setOpen(null);
-            if (restore) trigger.current?.focus();
-          }}
-        />
-      )}
     </div>
   );
 }
 
-function CellSheet({
+function CellDetails({
   open,
   team,
   supporters,
@@ -165,10 +181,9 @@ function CellSheet({
   open: Open;
   team: string;
   supporters: Supporters;
-  onClose: (restoreFocus: boolean) => void;
+  onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
   const close = useRef(onClose);
   const { cell, gw, live } = open;
 
@@ -176,26 +191,27 @@ function CellSheet({
     close.current = onClose;
   }, [onClose]);
 
+  // Focus moves into the row when it opens or changes cell; Escape closes it and returns focus
+  // to the cell (the parent does that).
   useEffect(() => {
-    closeRef.current?.focus();
+    ref.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close.current(true);
-    };
-    // Outside tap closes without moving focus back (the tap may land on another cell).
-    const onDown = (e: PointerEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) close.current(false);
+      if (e.key === 'Escape') close.current();
     };
     document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onDown);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('pointerdown', onDown);
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
   const z = ZONES[cell.zone];
   return (
-    <div ref={ref} className={`sheet zone-${cell.zone}`} role="dialog" aria-modal="false" aria-labelledby="sheet-title">
+    <div
+      ref={ref}
+      id={DETAIL_ID}
+      tabIndex={-1}
+      className={`sheet zone-${cell.zone}`}
+      role="region"
+      aria-labelledby="sheet-title"
+    >
       <div className="sheet-head">
         <PlayerAvatar code={clubFor(supporters, cell.id)?.code ?? null} look={lookFor(supporters, cell.id)} size={36} />
         <div className="sheet-title-wrap">
@@ -206,7 +222,7 @@ function CellSheet({
             GW{gw} · อันดับ {cell.rank} ของสัปดาห์{live && <span className="cal-live">LIVE</span>}
           </p>
         </div>
-        <button ref={closeRef} type="button" className="icon-btn" aria-label="ปิด" onClick={() => onClose(true)}>
+        <button type="button" className="icon-btn" aria-label="ปิด" onClick={() => onClose()}>
           <X size={20} aria-hidden="true" />
         </button>
       </div>
