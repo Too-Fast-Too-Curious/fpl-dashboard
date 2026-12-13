@@ -635,7 +635,34 @@
         2480809,
         4841479,
         5082652
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 111,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_conceded",
+              2,
+              -1
+            ],
+            [
+              "saves",
+              4,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 12,
+        "saves": 4,
+        "expected_goals_conceded": 1.04
+      }
     },
     {
       "el": 8,
@@ -659,7 +686,30 @@
       "bench": [
         2575232,
         8145626
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 111,
+          "s": [
+            [
+              "minutes",
+              45,
+              1
+            ],
+            [
+              "yellow_cards",
+              1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": -4,
+        "defensive_contribution": 3,
+        "expected_assists": 0.01,
+        "expected_goals_conceded": 0.45
+      }
     },
     {
       "el": 15,
@@ -673,7 +723,25 @@
         2480809
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 111,
+          "s": [
+            [
+              "minutes",
+              57,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 5,
+        "defensive_contribution": 3,
+        "expected_assists": 0.05,
+        "expected_goals_conceded": 0.78
+      }
     },
     {
       "el": 31,
@@ -687,7 +755,30 @@
         2575232
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 111,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_conceded",
+              2,
+              -1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 8,
+        "defensive_contribution": 6,
+        "expected_assists": 0.01,
+        "expected_goals_conceded": 1.04
+      }
     },
     {
       "el": 40,
@@ -707,7 +798,26 @@
         8145626
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 119,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 10,
+        "defensive_contribution": 3,
+        "expected_goals": 0.12,
+        "expected_assists": 0.14,
+        "expected_goals_conceded": 1.36
+      }
     },
     {
       "el": 47,
@@ -721,7 +831,36 @@
         2962757
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 116,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "yellow_cards",
+              1,
+              -1
+            ],
+            [
+              "defensive_contribution",
+              13,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 12,
+        "defensive_contribution": 13,
+        "expected_goals": 0.24,
+        "expected_assists": 0.03,
+        "expected_goals_conceded": 0.83
+      }
     },
     {
       "el": 53,
@@ -737,7 +876,41 @@
       "captains": [],
       "bench": [
         2480809
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 116,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "assists",
+              1,
+              3
+            ],
+            [
+              "bonus",
+              2,
+              2
+            ],
+            [
+              "defensive_contribution",
+              14,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 39,
+        "defensive_contribution": 14,
+        "expected_goals": 0.19,
+        "expected_assists": 0.39,
+        "expected_goals_conceded": 0.83
+      }
     },
     {
       "el": 67,
@@ -749,7 +922,26 @@
       "min": 76,
       "owners": [],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 115,
+          "s": [
+            [
+              "minutes",
+              76,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 8,
+        "defensive_contribution": 6,
+        "expected_goals": 0.19,
+        "expected_assists": 0.03,
+        "expected_goals_conceded": 1.09
+      }
     },
     {
       "el": 68,
@@ -769,7 +961,36 @@
         8145626
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 115,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_scored",
+              1,
+              5
+            ],
+            [
+              "bonus",
+              3,
+              3
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 38,
+        "defensive_contribution": 5,
+        "expected_goals": 0.37,
+        "expected_assists": 0.2,
+        "expected_goals_conceded": 1.6
+      }
     },
     {
       "el": 79,
@@ -791,7 +1012,36 @@
       "captains": [
         5082652
       ],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 115,
+          "s": [
+            [
+              "minutes",
+              84,
+              2
+            ],
+            [
+              "assists",
+              1,
+              3
+            ],
+            [
+              "bonus",
+              2,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 26,
+        "defensive_contribution": 2,
+        "expected_goals": 0.04,
+        "expected_assists": 0.16,
+        "expected_goals_conceded": 1.09
+      }
     },
     {
       "el": 82,
@@ -805,7 +1055,34 @@
         2480809
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 118,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "clean_sheets",
+              1,
+              4
+            ],
+            [
+              "saves",
+              5,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 36,
+        "saves": 5,
+        "expected_goals_conceded": 2.39
+      }
     },
     {
       "el": 109,
@@ -825,7 +1102,25 @@
       "bench": [
         2575232,
         8145626
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 112,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 8,
+        "saves": 1,
+        "expected_assists": 0.01,
+        "expected_goals_conceded": 1.0
+      }
     },
     {
       "el": 112,
@@ -840,7 +1135,36 @@
         8145626
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 120,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "clean_sheets",
+              1,
+              4
+            ],
+            [
+              "bonus",
+              1,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 29,
+        "defensive_contribution": 9,
+        "expected_goals": 0.02,
+        "expected_assists": 0.11,
+        "expected_goals_conceded": 0.71
+      }
     },
     {
       "el": 115,
@@ -860,7 +1184,26 @@
         8145626
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 112,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 2,
+        "defensive_contribution": 1,
+        "expected_goals": 0.18,
+        "expected_assists": 0.18,
+        "expected_goals_conceded": 1.0
+      }
     },
     {
       "el": 124,
@@ -878,7 +1221,26 @@
         8145626
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 112,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 9,
+        "defensive_contribution": 7,
+        "expected_goals": 0.46,
+        "expected_assists": 0.19,
+        "expected_goals_conceded": 1.0
+      }
     },
     {
       "el": 138,
@@ -890,7 +1252,30 @@
       "min": 23,
       "owners": [],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 112,
+          "s": [
+            [
+              "minutes",
+              23,
+              1
+            ],
+            [
+              "yellow_cards",
+              1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 4,
+        "defensive_contribution": 4,
+        "expected_assists": 0.01,
+        "expected_goals_conceded": 0.07
+      }
     },
     {
       "el": 154,
@@ -904,7 +1289,25 @@
         165116
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 119,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 16,
+        "defensive_contribution": 6,
+        "expected_assists": 0.03,
+        "expected_goals_conceded": 1.36
+      }
     },
     {
       "el": 166,
@@ -926,7 +1329,26 @@
         2962757,
         4841479
       ],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 116,
+          "s": [
+            [
+              "minutes",
+              82,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 16,
+        "defensive_contribution": 5,
+        "expected_goals": 0.31,
+        "expected_assists": 0.02,
+        "expected_goals_conceded": 0.66
+      }
     },
     {
       "el": 204,
@@ -940,7 +1362,29 @@
         2962757
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 113,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_conceded",
+              3,
+              -1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "defensive_contribution": 6,
+        "expected_assists": 0.02,
+        "expected_goals_conceded": 1.29
+      }
     },
     {
       "el": 229,
@@ -960,7 +1404,20 @@
         2480809,
         2962757,
         5082652
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 114,
+          "s": [
+            [
+              "minutes",
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "st": {}
     },
     {
       "el": 277,
@@ -980,7 +1437,36 @@
         165116,
         2575232,
         7523204
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 113,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_conceded",
+              2,
+              -1
+            ],
+            [
+              "yellow_cards",
+              1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": -3,
+        "defensive_contribution": 8,
+        "expected_goals": 0.03,
+        "expected_assists": 0.04,
+        "expected_goals_conceded": 1.14
+      }
     },
     {
       "el": 279,
@@ -997,7 +1483,35 @@
       "captains": [],
       "bench": [
         7523204
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 113,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_conceded",
+              2,
+              -1
+            ],
+            [
+              "defensive_contribution",
+              10,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 2,
+        "defensive_contribution": 10,
+        "expected_assists": 0.01,
+        "expected_goals_conceded": 1.14
+      }
     },
     {
       "el": 286,
@@ -1014,7 +1528,31 @@
       "captains": [],
       "bench": [
         4841479
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 113,
+          "s": [
+            [
+              "minutes",
+              83,
+              2
+            ],
+            [
+              "clean_sheets",
+              1,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 10,
+        "defensive_contribution": 3,
+        "expected_goals": 0.64,
+        "expected_assists": 0.01,
+        "expected_goals_conceded": 0.53
+      }
     },
     {
       "el": 290,
@@ -1028,7 +1566,46 @@
         5082652
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 113,
+          "s": [
+            [
+              "minutes",
+              86,
+              2
+            ],
+            [
+              "goals_scored",
+              1,
+              5
+            ],
+            [
+              "assists",
+              1,
+              3
+            ],
+            [
+              "clean_sheets",
+              1,
+              1
+            ],
+            [
+              "bonus",
+              2,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 40,
+        "defensive_contribution": 8,
+        "expected_goals": 0.22,
+        "expected_assists": 0.07,
+        "expected_goals_conceded": 0.56
+      }
     },
     {
       "el": 295,
@@ -1042,7 +1619,41 @@
         2480809
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 113,
+          "s": [
+            [
+              "minutes",
+              83,
+              2
+            ],
+            [
+              "goals_scored",
+              1,
+              4
+            ],
+            [
+              "assists",
+              1,
+              3
+            ],
+            [
+              "bonus",
+              3,
+              3
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 45,
+        "defensive_contribution": 5,
+        "expected_goals": 0.1,
+        "expected_assists": 0.04,
+        "expected_goals_conceded": 0.53
+      }
     },
     {
       "el": 305,
@@ -1058,7 +1669,41 @@
       "captains": [],
       "bench": [
         165116
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 116,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_scored",
+              1,
+              6
+            ],
+            [
+              "goals_conceded",
+              2,
+              -1
+            ],
+            [
+              "defensive_contribution",
+              10,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 22,
+        "defensive_contribution": 10,
+        "expected_goals": 0.17,
+        "expected_assists": 0.02,
+        "expected_goals_conceded": 2.21
+      }
     },
     {
       "el": 330,
@@ -1073,7 +1718,36 @@
         8145626
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 117,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "clean_sheets",
+              1,
+              4
+            ],
+            [
+              "yellow_cards",
+              1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 14,
+        "defensive_contribution": 3,
+        "expected_goals": 0.59,
+        "expected_assists": 0.04,
+        "expected_goals_conceded": 0.58
+      }
     },
     {
       "el": 346,
@@ -1090,7 +1764,36 @@
       "captains": [
         2480809
       ],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 117,
+          "s": [
+            [
+              "minutes",
+              76,
+              2
+            ],
+            [
+              "goals_scored",
+              1,
+              4
+            ],
+            [
+              "bonus",
+              1,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 43,
+        "defensive_contribution": 4,
+        "expected_goals": 0.49,
+        "expected_assists": 0.31,
+        "expected_goals_conceded": 0.55
+      }
     },
     {
       "el": 366,
@@ -1113,7 +1816,36 @@
         165116,
         8145626
       ],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 114,
+          "s": [
+            [
+              "minutes",
+              88,
+              2
+            ],
+            [
+              "assists",
+              1,
+              3
+            ],
+            [
+              "bonus",
+              2,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 32,
+        "defensive_contribution": 9,
+        "expected_goals": 0.31,
+        "expected_assists": 0.23,
+        "expected_goals_conceded": 0.62
+      }
     },
     {
       "el": 367,
@@ -1133,7 +1865,20 @@
         2962757,
         5082652,
         7523204
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 114,
+          "s": [
+            [
+              "minutes",
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "st": {}
     },
     {
       "el": 379,
@@ -1151,7 +1896,26 @@
       "captains": [
         2575232
       ],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 114,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 3,
+        "defensive_contribution": 3,
+        "expected_goals": 0.68,
+        "expected_assists": 0.22,
+        "expected_goals_conceded": 0.71
+      }
     },
     {
       "el": 384,
@@ -1167,7 +1931,39 @@
       "captains": [],
       "bench": [
         2962757
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 111,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_conceded",
+              2,
+              -1
+            ],
+            [
+              "yellow_cards",
+              1,
+              -1
+            ],
+            [
+              "saves",
+              4,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 4,
+        "saves": 4,
+        "expected_goals_conceded": 1.95
+      }
     },
     {
       "el": 391,
@@ -1182,7 +1978,36 @@
         7523204
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 111,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "assists",
+              1,
+              3
+            ],
+            [
+              "goals_conceded",
+              2,
+              -1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 12,
+        "defensive_contribution": 8,
+        "expected_goals": 0.19,
+        "expected_assists": 0.07,
+        "expected_goals_conceded": 1.95
+      }
     },
     {
       "el": 399,
@@ -1194,7 +2019,20 @@
       "min": 0,
       "owners": [],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 111,
+          "s": [
+            [
+              "minutes",
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "st": {}
     },
     {
       "el": 411,
@@ -1216,7 +2054,36 @@
       ],
       "bench": [
         8145626
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 111,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_scored",
+              1,
+              4
+            ],
+            [
+              "bonus",
+              3,
+              3
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 36,
+        "defensive_contribution": 8,
+        "expected_goals": 0.37,
+        "expected_assists": 0.03,
+        "expected_goals_conceded": 1.95
+      }
     },
     {
       "el": 427,
@@ -1230,7 +2097,26 @@
         5082652
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 118,
+          "s": [
+            [
+              "minutes",
+              45,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 12,
+        "defensive_contribution": 3,
+        "expected_goals": 0.15,
+        "expected_assists": 0.53,
+        "expected_goals_conceded": 1.64
+      }
     },
     {
       "el": 449,
@@ -1252,7 +2138,40 @@
         2962757,
         4841479,
         8145626
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 112,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "clean_sheets",
+              1,
+              4
+            ],
+            [
+              "bonus",
+              2,
+              2
+            ],
+            [
+              "defensive_contribution",
+              11,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 30,
+        "defensive_contribution": 11,
+        "expected_assists": 0.08,
+        "expected_goals_conceded": 1.73
+      }
     },
     {
       "el": 453,
@@ -1268,7 +2187,41 @@
       "captains": [],
       "bench": [
         2575232
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 112,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_scored",
+              1,
+              5
+            ],
+            [
+              "clean_sheets",
+              1,
+              1
+            ],
+            [
+              "bonus",
+              1,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 23,
+        "defensive_contribution": 4,
+        "expected_goals": 0.79,
+        "expected_assists": 0.07,
+        "expected_goals_conceded": 1.73
+      }
     },
     {
       "el": 473,
@@ -1284,7 +2237,20 @@
       "captains": [],
       "bench": [
         5082652
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 119,
+          "s": [
+            [
+              "minutes",
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "st": {}
     },
     {
       "el": 504,
@@ -1299,7 +2265,26 @@
         4841479
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 112,
+          "s": [
+            [
+              "minutes",
+              43,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": -5,
+        "defensive_contribution": 2,
+        "expected_goals": 0.07,
+        "expected_assists": 0.01,
+        "expected_goals_conceded": 0.91
+      }
     },
     {
       "el": 557,
@@ -1311,7 +2296,25 @@
       "min": 57,
       "owners": [],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 111,
+          "s": [
+            [
+              "minutes",
+              57,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 9,
+        "defensive_contribution": 3,
+        "expected_assists": 0.18,
+        "expected_goals_conceded": 0.78
+      }
     },
     {
       "el": 569,
@@ -1323,7 +2326,24 @@
       "min": 59,
       "owners": [],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 115,
+          "s": [
+            [
+              "minutes",
+              59,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 4,
+        "defensive_contribution": 4,
+        "expected_goals_conceded": 1.3
+      }
     },
     {
       "el": 572,
@@ -1344,7 +2364,29 @@
       "bench": [
         165116,
         7523204
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 113,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_conceded",
+              2,
+              -1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 10,
+        "saves": 2,
+        "expected_goals_conceded": 1.14
+      }
     },
     {
       "el": 597,
@@ -1358,7 +2400,34 @@
         2962757
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 116,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_conceded",
+              2,
+              -1
+            ],
+            [
+              "saves",
+              3,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 8,
+        "saves": 3,
+        "expected_goals_conceded": 0.83
+      }
     },
     {
       "el": 605,
@@ -1374,7 +2443,20 @@
       "captains": [],
       "bench": [
         165116
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 112,
+          "s": [
+            [
+              "minutes",
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "st": {}
     },
     {
       "el": 627,
@@ -1388,7 +2470,26 @@
         2575232
       ],
       "captains": [],
-      "bench": []
+      "bench": [],
+      "exp": [
+        {
+          "fx": 114,
+          "s": [
+            [
+              "minutes",
+              73,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 10,
+        "defensive_contribution": 8,
+        "expected_goals": 0.06,
+        "expected_assists": 0.09,
+        "expected_goals_conceded": 0.59
+      }
     },
     {
       "el": 650,
@@ -1404,7 +2505,30 @@
       "captains": [],
       "bench": [
         4841479
-      ]
+      ],
+      "exp": [
+        {
+          "fx": 115,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_conceded",
+              2,
+              -1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 3,
+        "defensive_contribution": 4,
+        "expected_goals": 0.37,
+        "expected_goals_conceded": 1.85
+      }
     }
   ],
   "squads": {
