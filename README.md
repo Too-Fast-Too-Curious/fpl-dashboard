@@ -8,6 +8,12 @@ A dashboard and a LINE bot for a Fantasy Premier League coffee league. Weekly ne
 - Bot: Python standard library only. Fetches FPL data, writes `data/`, and sends capped LINE
   updates (live scoring, banter, final results).
 
+## Architecture
+
+![Architecture: a scheduled GitHub Actions run gates on match times, runs the bot against the FPL API, pushes LINE messages, commits data/, then builds the dashboard and deploys it to GitHub Pages](docs/architecture.png)
+
+Source: [docs/architecture.html](docs/architecture.html).
+
 ## Layout
 
 | Path | Purpose |

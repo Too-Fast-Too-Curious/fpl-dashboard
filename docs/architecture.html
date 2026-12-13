@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FPL Coffee League architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Kanit:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Kanit', system-ui, sans-serif;
+      background: #f4f5f7;
+      color: #111827;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: 'Geist Mono', ui-monospace, monospace;
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #6b7280;
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: 'Barlow Condensed', 'Kanit', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #0b1f33;
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1000px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture</p>
+    <h1>How the coffee league runs</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 72 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+        <title id="architecture-title">FPL Coffee League architecture</title>
+        <desc id="architecture-desc">A scheduled GitHub Actions run gates on match times, runs the bot against the public FPL API, pushes LINE messages, commits data JSON, then builds the React dashboard and deploys it to GitHub Pages, where browsers hotlink Premier League images.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6b7280"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b45309"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2563eb"/></marker>
+        </defs>
+
+        <rect y="72" width="1000" height="480" fill="#f4f5f7"/>
+
+        <rect x="24" y="208" width="920" height="128" rx="8" fill="none" stroke="rgba(11,31,51,0.14)" stroke-width="0.8"/>
+        <rect x="68" y="212" width="180" height="12" rx="2" fill="#f4f5f7"/>
+        <text x="158" y="221" fill="rgba(11,31,51,0.50)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">GITHUB · UPDATE-AND-DEPLOY.YML</text>
+
+        <line x1="180" y1="272" x2="228" y2="272" stroke="#6b7280" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="368" y1="272" x2="416" y2="272" stroke="#6b7280" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="556" y1="272" x2="604" y2="272" stroke="#6b7280" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="744" y1="272" x2="792" y2="272" stroke="#6b7280" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="298" y1="160" x2="298" y2="240" stroke="#2563eb" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <line x1="298" y1="304" x2="298" y2="384" stroke="#b45309" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <line x1="862" y1="304" x2="862" y2="384" stroke="#2563eb" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <line x1="792" y1="416" x2="716" y2="416" stroke="#2563eb" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-link)"/>
+
+        <rect x="186" y="250" width="36" height="12" rx="2" fill="#f4f5f7"/>
+        <text x="204" y="259" fill="#6b7280" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DUE</text>
+
+        <rect x="372" y="250" width="40" height="12" rx="2" fill="#f4f5f7"/>
+        <text x="392" y="259" fill="#6b7280" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">COMMIT</text>
+
+        <rect x="562" y="250" width="36" height="12" rx="2" fill="#f4f5f7"/>
+        <text x="580" y="259" fill="#6b7280" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">COPY</text>
+
+        <rect x="748" y="250" width="40" height="12" rx="2" fill="#f4f5f7"/>
+        <text x="768" y="259" fill="#6b7280" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DEPLOY</text>
+
+        <rect x="306" y="176" width="36" height="12" rx="2" fill="#f4f5f7"/>
+        <text x="324" y="185" fill="#2563eb" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">JSON</text>
+
+        <rect x="306" y="348" width="36" height="12" rx="2" fill="#f4f5f7"/>
+        <text x="324" y="357" fill="#b45309" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PUSH</text>
+
+        <rect x="870" y="348" width="40" height="12" rx="2" fill="#f4f5f7"/>
+        <text x="890" y="357" fill="#2563eb" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">HTTPS</text>
+
+        <rect x="728" y="394" width="52" height="12" rx="2" fill="#f4f5f7"/>
+        <text x="754" y="403" fill="#2563eb" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">HOTLINK</text>
+
+        <rect x="40" y="240" width="140" height="64" rx="6" fill="#ffffff" stroke="rgba(11,31,51,0.35)" stroke-width="1"/>
+        <rect x="48" y="248" width="32" height="12" rx="2" fill="transparent" stroke="rgba(11,31,51,0.30)" stroke-width="0.8"/>
+        <text x="64" y="257" fill="#6b7280" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CRON</text>
+        <text x="110" y="278" fill="#0b1f33" font-size="12" font-weight="600" font-family="'Kanit', sans-serif" text-anchor="middle">Schedule gate</text>
+        <text x="110" y="294" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">:07 :37 · fpl.gate</text>
+
+        <rect x="228" y="240" width="140" height="64" rx="6" fill="#facc15" stroke="#0b1f33" stroke-width="1.2"/>
+        <rect x="236" y="248" width="28" height="12" rx="2" fill="transparent" stroke="rgba(11,31,51,0.45)" stroke-width="0.8"/>
+        <text x="250" y="257" fill="#0b1f33" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BOT</text>
+        <text x="298" y="278" fill="#0b1f33" font-size="12" font-weight="600" font-family="'Kanit', sans-serif" text-anchor="middle">Coffee bot</text>
+        <text x="298" y="294" fill="#0b1f33" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">python -m fpl</text>
+
+        <rect x="416" y="240" width="140" height="64" rx="6" fill="rgba(11,31,51,0.07)" stroke="rgba(11,31,51,0.45)" stroke-width="1"/>
+        <rect x="424" y="248" width="36" height="12" rx="2" fill="transparent" stroke="rgba(11,31,51,0.30)" stroke-width="0.8"/>
+        <text x="442" y="257" fill="#6b7280" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+        <text x="486" y="278" fill="#0b1f33" font-size="12" font-weight="600" font-family="'Kanit', sans-serif" text-anchor="middle">data/ JSON</text>
+        <text x="486" y="294" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">league · gw · season</text>
+
+        <rect x="604" y="240" width="140" height="64" rx="6" fill="#ffffff" stroke="rgba(11,31,51,0.35)" stroke-width="1"/>
+        <rect x="612" y="248" width="36" height="12" rx="2" fill="transparent" stroke="rgba(11,31,51,0.30)" stroke-width="0.8"/>
+        <text x="630" y="257" fill="#6b7280" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BUILD</text>
+        <text x="674" y="278" fill="#0b1f33" font-size="12" font-weight="600" font-family="'Kanit', sans-serif" text-anchor="middle">Web build</text>
+        <text x="674" y="294" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">React · Vite · tests</text>
+
+        <rect x="792" y="240" width="140" height="64" rx="6" fill="#0b1f33" stroke="#0b1f33" stroke-width="1"/>
+        <rect x="800" y="248" width="32" height="12" rx="2" fill="transparent" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/>
+        <text x="816" y="257" fill="rgba(255,255,255,0.80)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">HOST</text>
+        <text x="862" y="278" fill="#ffffff" font-size="12" font-weight="600" font-family="'Kanit', sans-serif" text-anchor="middle">GitHub Pages</text>
+        <text x="862" y="294" fill="rgba(255,255,255,0.80)" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">/fpl-dashboard/</text>
+
+        <rect x="228" y="96" width="140" height="64" rx="6" fill="rgba(37,99,235,0.06)" stroke="rgba(37,99,235,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="236" y="104" width="28" height="12" rx="2" fill="transparent" stroke="rgba(37,99,235,0.45)" stroke-width="0.8"/>
+        <text x="250" y="113" fill="#2563eb" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+        <text x="298" y="134" fill="#0b1f33" font-size="12" font-weight="600" font-family="'Kanit', sans-serif" text-anchor="middle">FPL API</text>
+        <text x="298" y="150" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">public · read only</text>
+
+        <rect x="228" y="384" width="140" height="64" rx="6" fill="rgba(37,99,235,0.06)" stroke="rgba(37,99,235,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="236" y="392" width="28" height="12" rx="2" fill="transparent" stroke="rgba(37,99,235,0.45)" stroke-width="0.8"/>
+        <text x="250" y="401" fill="#2563eb" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+        <text x="298" y="422" fill="#0b1f33" font-size="12" font-weight="600" font-family="'Kanit', sans-serif" text-anchor="middle">LINE group</text>
+        <text x="298" y="438" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">text + Flex card</text>
+
+        <rect x="576" y="384" width="140" height="64" rx="6" fill="rgba(37,99,235,0.06)" stroke="rgba(37,99,235,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="584" y="392" width="28" height="12" rx="2" fill="transparent" stroke="rgba(37,99,235,0.45)" stroke-width="0.8"/>
+        <text x="598" y="401" fill="#2563eb" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+        <text x="646" y="422" fill="#0b1f33" font-size="12" font-weight="600" font-family="'Kanit', sans-serif" text-anchor="middle">PL images</text>
+        <text x="646" y="438" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">hotlinked only</text>
+
+        <rect x="792" y="384" width="140" height="64" rx="6" fill="#ffffff" stroke="#0b1f33" stroke-width="1.2"/>
+        <rect x="800" y="392" width="32" height="12" rx="2" fill="transparent" stroke="rgba(11,31,51,0.45)" stroke-width="0.8"/>
+        <text x="816" y="401" fill="#0b1f33" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">USER</text>
+        <text x="862" y="422" fill="#0b1f33" font-size="12" font-weight="600" font-family="'Kanit', sans-serif" text-anchor="middle">Browser</text>
+        <text x="862" y="438" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">th default · ?lang=en</text>
+
+        <line x1="40" y1="496" x2="944" y2="496" stroke="rgba(11,31,51,0.12)" stroke-width="0.8"/>
+        <rect x="40" y="516" width="16" height="12" rx="2" fill="#facc15" stroke="#0b1f33" stroke-width="1"/>
+        <text x="62" y="525" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">Bot (focal)</text>
+        <rect x="148" y="516" width="16" height="12" rx="2" fill="rgba(11,31,51,0.07)" stroke="rgba(11,31,51,0.45)" stroke-width="1"/>
+        <text x="170" y="525" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">Store</text>
+        <rect x="224" y="516" width="16" height="12" rx="2" fill="rgba(37,99,235,0.06)" stroke="rgba(37,99,235,0.45)" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="246" y="525" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">External service</text>
+        <line x1="368" y1="522" x2="396" y2="522" stroke="#6b7280" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="404" y="525" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">Workflow step</text>
+        <line x1="500" y1="522" x2="528" y2="522" stroke="#b45309" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="536" y="525" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">LINE push (capped)</text>
+        <line x1="660" y1="522" x2="688" y2="522" stroke="#2563eb" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="696" y="525" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">HTTP</text>
+        <line x1="748" y1="522" x2="776" y2="522" stroke="#2563eb" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-link)"/>
+        <text x="784" y="525" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">Hotlink</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
