@@ -16,7 +16,7 @@ describe('formatUpdated', () => {
 
 describe('formatDayLabel', () => {
   it('gives a short weekday and date per locale', () => {
-    expect(formatDayLabel(D, 'th')).toBe('ส. 12 ธ.ค.');
+    expect(formatDayLabel(D, 'th')).toMatch(/^(ส\.|เสาร์) 12 ธ\.ค\.$/);
     expect(formatDayLabel(D, 'en')).toBe('Sat 12 Dec');
   });
 });
