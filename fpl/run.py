@@ -130,6 +130,26 @@ def _apply_tb(league, gw_file):
             rec["tb"] = tbs[m["id"]]
 
 
+def _apply_live_points(league, gw_file):
+    """While a GW is not final, take its raw/hit/net from the gw file's live standings.
+
+    FPL's entry history lags the live element points during matches, so without this the
+    league table showed fewer points than the squad view. ``total`` moves by the same
+    difference. Once the GW is final, FPL history is kept as is."""
+    if gw_file.get("final"):
+        return
+    gw = str(gw_file["gw"])
+    rows = {r["id"]: r for r in (gw_file.get("live") or {}).get("standings", [])}
+    for m in league["managers"]:
+        rec = m["history"].get(gw)
+        row = rows.get(m["id"])
+        if rec is None or row is None:
+            continue
+        if isinstance(rec.get("total"), int):
+            rec["total"] += row["net"] - rec["net"]
+        rec["raw"], rec["hit"], rec["net"] = row["raw"], row["hit"], row["net"]
+
+
 def _build_gw(api, n, fixtures_n, managers, elements, teams, transfers_of, now,
               skip_missing=False):
     live = {e["id"]: e for e in api.live(n).get("elements", [])}
@@ -419,6 +439,7 @@ def _run(env, api, line, root, now, clock, sent):
     _stabilize(cur_file, _read_dict(gw_path))
     _apply_captains(league, cur_file)
     _apply_tb(league, cur_file)
+    _apply_live_points(league, cur_file)
 
     base_url = env.get("DASHBOARD_URL") or DASHBOARD_URL
     fixtures_cache = {gw: fixtures}

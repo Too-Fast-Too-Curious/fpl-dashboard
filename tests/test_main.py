@@ -259,6 +259,41 @@ class MainTest(unittest.TestCase):
         self.assertEqual(league["managers"][1]["history"], {})
         self.assertNotIn("tb", league["managers"][2]["history"]["3"])
 
+    def test_apply_live_points_overrides_lagging_history(self):
+        league = {"managers": [
+            {"id": 1, "history": {"2": {"raw": 50, "hit": 0, "net": 50, "total": 50},
+                                  "3": {"raw": 20, "hit": 4, "net": 16, "total": 66}}},
+            {"id": 2, "history": {}},
+            {"id": 3, "history": {"3": {"raw": 9, "hit": 0, "net": 9, "total": 30}}}]}
+        gw_file = {"gw": 3, "final": False, "live": {"standings": [
+            {"id": 1, "raw": 25, "hit": 4, "net": 21},
+            {"id": 2, "raw": 7, "hit": 0, "net": 7},
+            {"id": 3, "raw": 9, "hit": 0, "net": 9}]}}
+        bot._apply_live_points(league, gw_file)
+        one = league["managers"][0]["history"]
+        self.assertEqual(one["3"], {"raw": 25, "hit": 4, "net": 21, "total": 71})
+        self.assertEqual(one["2"]["total"], 50)  # older GWs untouched
+        self.assertEqual(league["managers"][1]["history"], {})  # no history row: no new row
+        self.assertEqual(league["managers"][2]["history"]["3"]["total"], 30)
+
+    def test_apply_live_points_keeps_fpl_history_once_final(self):
+        league = {"managers": [{"id": 1, "history": {
+            "3": {"raw": 20, "hit": 0, "net": 20, "total": 66}}}]}
+        gw_file = {"gw": 3, "final": True, "live": {"standings": [
+            {"id": 1, "raw": 25, "hit": 0, "net": 25}]}}
+        bot._apply_live_points(league, gw_file)
+        self.assertEqual(league["managers"][0]["history"]["3"]["net"], 20)
+
+    def test_live_run_writes_live_points_to_league(self):
+        self.seed_state(last_notified=14)
+        self.run_main(FakeApi(fixtures_state="one_live"), FakeLine(), now=NIGHT)
+        league = json.loads((self.root / "data" / "league.json").read_text())
+        gw15 = json.loads((self.root / "data" / "gw" / "15.json").read_text())
+        nets = {r["id"]: r["net"] for r in gw15["live"]["standings"]}
+        for m in league["managers"]:
+            if "15" in m["history"]:
+                self.assertEqual(m["history"]["15"]["net"], nets[m["id"]])
+
     def test_has_squads_and_nothing_new_need_tb(self):
         data = self.root / "data"
         (data / "gw").mkdir(parents=True)
