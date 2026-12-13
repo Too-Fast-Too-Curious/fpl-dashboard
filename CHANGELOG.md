@@ -7,6 +7,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
 ### Added
 
 - A LINE reminder before each gameweek's transfer deadline, e.g. "⏰ GW16 ปิดเปลี่ยนตัววันนี้
@@ -92,6 +94,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/pksng/fpl-dashboard/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/pksng/fpl-dashboard/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/pksng/fpl-dashboard/releases/tag/v1.0.0
