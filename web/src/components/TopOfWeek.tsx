@@ -1,4 +1,5 @@
 import { Coffee } from 'lucide-react';
+import { useT } from '../i18n/I18nProvider';
 import type { RankedRow } from '../lib/league';
 import { clubFor, lookFor, type Supporters } from '../lib/supporters';
 import { PlayerFull } from './PlayerAvatar';
@@ -13,15 +14,16 @@ interface Props {
 
 /** "Top of the week" card: rank-1 manager of the selected GW with a celebrating cartoon. */
 export function TopOfWeek({ gw, top, live, supporters }: Props) {
+  const t = useT();
   const first = top[0];
   if (!first) return null;
   const firstClub = clubFor(supporters, first.id);
   return (
     <section className="potw" aria-labelledby="potw-heading">
       <h2 id="potw-heading" className="potw-tag">
-        <span lang="en">TOP OF GW{gw}</span>
+        <span lang="en">{t('potw.title', { gw })}</span>
         <Coffee size={14} strokeWidth={2.5} aria-hidden="true" />
-        {live && <span className="potw-prov">(ชั่วคราว)</span>}
+        {live && <span className="potw-prov">({t('common.provisional')})</span>}
       </h2>
       <ul className="potw-list">
         {top.map((r) => {
@@ -39,8 +41,8 @@ export function TopOfWeek({ gw, top, live, supporters }: Props) {
       </ul>
       <p className="potw-pts num">
         {first.net}
-        <small>pts</small>
-        {top.length > 1 && <span className="potw-tie">เสมอกัน {top.length} ทีม</span>}
+        <small>{t('common.pts')}</small>
+        {top.length > 1 && <span className="potw-tie">{t('potw.tie', { n: top.length })}</span>}
       </p>
       <PlayerFull code={firstClub?.code ?? null} look={lookFor(supporters, first.id)} />
     </section>

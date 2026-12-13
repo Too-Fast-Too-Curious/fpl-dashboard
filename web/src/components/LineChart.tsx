@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { useT } from '../i18n/I18nProvider';
 import { gapAxis, gwTicks, shortName, spreadLabels, type TeamSeries } from '../lib/charts';
 import { ZONE_SIZE, type Manager } from '../lib/league';
 import { clubFor, lookFor, type Supporters } from '../lib/supporters';
@@ -56,13 +57,13 @@ function useViewportAtLeast(px: number) {
   return on;
 }
 
-const fmtGap = (v: number) => (v === 0 ? 'นำ' : `${v}`);
-
 /**
  * Line chart for table position (bump) or gap to leader. Grey lines, my team in the strong color,
  * the compare team in amber. Every line has a wide invisible hit path; end labels are buttons.
  */
 export function LineChart({ kind, series, maxGw, liveGw, managers, supporters, selected, compare, onPick }: Props) {
+  const t = useT();
+  const fmtGap = (v: number) => (v === 0 ? t('chart.lead') : `${v}`);
   const [boxRef, width] = useWidth<HTMLDivElement>(340);
   const uid = useId();
   const n = series.length;
@@ -96,10 +97,11 @@ export function LineChart({ kind, series, maxGw, liveGw, managers, supporters, s
   );
   const points = (s: TeamSeries) => s.values.map((v, i) => `${x(i + 1).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
 
-  const valueText = (v: number) => (kind === 'position' ? `อันดับ ${v}` : v === 0 ? 'นำจ่าฝูง' : `ห่างจ่าฝูง ${-v} แต้ม`);
-  const title = kind === 'position' ? 'อันดับในตารางหลังจบแต่ละ GW' : 'แต้มรวมที่ห่างจากจ่าฝูงหลังแต่ละ GW';
+  const valueText = (v: number) =>
+    kind === 'position' ? t('chart.value_position', { v }) : v === 0 ? t('chart.value_leader') : t('chart.value_gap', { v: -v });
+  const title = t(kind === 'position' ? 'chart.title_position' : 'chart.title_gap');
   const desc =
-    `${n} ทีม GW1 ถึง GW${maxGw}${liveGw ? ` (GW${liveGw} ยังไม่จบ)` : ''}. ล่าสุด: ` +
+    t('chart.desc', { n, max: maxGw, live: liveGw ? ` (${t('common.gw_unfinished', { gw: liveGw })})` : '' }) +
     [...series]
       .sort((a, b) => (kind === 'position' ? last(a) - last(b) : last(b) - last(a)))
       .map((s) => `${name(s.id)} ${valueText(last(s))}`)
@@ -191,7 +193,7 @@ export function LineChart({ kind, series, maxGw, liveGw, managers, supporters, s
                 className={`lc-label lab-${r}`}
                 style={{ top: labelY[i]! - pitch / 2 }}
                 aria-pressed={r !== 'other'}
-                aria-label={`${name(s.id)} ${valueText(v)}${r === 'me' ? ' (ทีมที่เลือก)' : r === 'cmp' ? ' (ทีมที่เทียบ)' : ''}`}
+                aria-label={`${name(s.id)} ${valueText(v)}${r === 'me' ? ` (${t('chart.label_selected')})` : r === 'cmp' ? ` (${t('chart.label_compared')})` : ''}`}
                 onClick={() => onPick(s.id)}
               >
                 <PlayerAvatar code={clubFor(supporters, s.id)?.code ?? null} look={lookFor(supporters, s.id)} size={20} />
@@ -208,11 +210,11 @@ export function LineChart({ kind, series, maxGw, liveGw, managers, supporters, s
         <caption>{title}</caption>
         <thead>
           <tr>
-            <th scope="col">ทีม</th>
+            <th scope="col">{t('chart.table_team')}</th>
             {Array.from({ length: maxGw }, (_, i) => (
               <th key={i} scope="col">
                 GW{i + 1}
-                {liveGw === i + 1 ? ' (ยังไม่จบ)' : ''}
+                {liveGw === i + 1 ? ` (${t('common.unfinished')})` : ''}
               </th>
             ))}
           </tr>

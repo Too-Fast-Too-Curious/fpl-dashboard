@@ -1,9 +1,11 @@
 import { CloudOff } from 'lucide-react';
+import { useT } from '../i18n/I18nProvider';
 
 export function Skeleton() {
+  const t = useT();
   return (
     <div className="skeleton" aria-busy="true" aria-live="polite">
-      <span className="sr-only">กำลังโหลดข้อมูล…</span>
+      <span className="sr-only">{t('states.loading')}</span>
       <div className="sk sk-title" />
       {Array.from({ length: 8 }, (_, i) => (
         <div key={i} className="sk sk-row" />
@@ -13,13 +15,14 @@ export function Skeleton() {
 }
 
 export function ErrorState({ onRetry }: { onRetry: () => void }) {
+  const t = useT();
   return (
     <div className="card error" role="alert">
       <CloudOff size={32} aria-hidden="true" />
-      <h2>โหลดข้อมูลไม่สำเร็จ</h2>
-      <p>ตอนนี้ยังดึงตารางคะแนนไม่ได้ ลองใหม่อีกครั้ง หรือกลับมาดูภายหลังนะ</p>
+      <h2>{t('states.error_title')}</h2>
+      <p>{t('states.error_body')}</p>
       <button type="button" className="btn" onClick={onRetry}>
-        ลองใหม่
+        {t('common.retry')}
       </button>
     </div>
   );

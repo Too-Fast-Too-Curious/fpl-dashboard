@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type ReactNode, type TouchEvent } from 'react';
 import { clampGw, completedGw, formGuide, isLiveGw, rankGameweek, seasonSummary, type LeagueData } from './lib/league';
+import { useT } from './i18n/I18nProvider';
 import type { Supporters } from './lib/supporters';
 import { useSupporters } from './lib/useSupporters';
 import { useTheme, type ThemePref } from './lib/theme';
@@ -18,14 +19,15 @@ import { Tabs } from './components/Tabs';
 import { WeekPanel } from './components/WeekPanel';
 
 export default function App() {
+  const t = useT();
   const { state, reload } = useLeagueData();
   const supporters = useSupporters();
   const { pref, setPref } = useTheme();
-  const title = state.status === 'ready' ? state.data.league_name : 'FPL Coffee League';
+  const title = state.status === 'ready' ? state.data.league_name : t('app.default_title');
 
   useEffect(() => {
-    document.title = `${title} · FPL Dashboard`;
-  }, [title]);
+    document.title = t('app.doc_title', { title });
+  }, [title, t]);
 
   if (state.status === 'loading') {
     return (

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useT, type StringKey, type TFn } from '../i18n/I18nProvider';
 import { useGwFile } from '../lib/gwFile';
 import type { RankedRow } from '../lib/league';
 import { squadView, type SquadRow, type SquadView, type TransferRow } from '../lib/squad';
@@ -24,6 +25,7 @@ const SWIPE_CLOSE_PX = 80;
 const FOCUSABLE = 'a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])';
 
 export function SquadSheet({ gw, row, supporters, onClose }: Props) {
+  const t = useT();
   const titleId = useId();
   const sheetRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -138,34 +140,34 @@ export function SquadSheet({ gw, row, supporters, onClose }: Props) {
             <h2 id={titleId} className="sq-title">
               <span className="sq-team">{row.team_name}</span>
               {view?.chipLabel && (
-                <abbr className="sq-chip" title={chipName(view.chip)} aria-label={chipName(view.chip)}>
+                <abbr className="sq-chip" title={chipName(view.chip, t)} aria-label={chipName(view.chip, t)}>
                   {view.chipLabel}
                 </abbr>
               )}
             </h2>
             <p className="sq-sub">
-              {row.player_name} · GW {gw}
+              {t('sq.sub', { player: row.player_name, gw })}
             </p>
           </div>
           <div className="sq-score num">
-            <b aria-label={`net ${score.net} แต้ม`}>{score.net}</b>
+            <b aria-label={t('sq.net_aria', { net: score.net })}>{score.net}</b>
             <span>
-              raw {score.raw}
+              {t('common.raw')} {score.raw}
               {score.hit > 0 && <span className="sq-head-hit"> · {pointsText(-score.hit)}</span>}
             </span>
           </div>
-          <button ref={closeRef} type="button" className="sq-close" onClick={onClose} aria-label="ปิด">
+          <button ref={closeRef} type="button" className="sq-close" onClick={onClose} aria-label={t('common.close')}>
             <X size={22} aria-hidden="true" />
           </button>
         </header>
         <div className="sq-body">
           {state === 'loading' && <SheetSkeleton />}
-          {state === 'missing' && <p className="sq-note">ยังไม่มีข้อมูลทีมของสัปดาห์นี้</p>}
+          {state === 'missing' && <p className="sq-note">{t('sq.missing')}</p>}
           {state === 'error' && (
             <div className="sq-note" role="alert">
-              <p>โหลดข้อมูลทีมไม่สำเร็จ ลองใหม่อีกครั้งนะ</p>
+              <p>{t('sq.error')}</p>
               <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)}>
-                ลองใหม่
+                {t('common.retry')}
               </button>
             </div>
           )}
@@ -177,27 +179,28 @@ export function SquadSheet({ gw, row, supporters, onClose }: Props) {
   );
 }
 
-function chipName(chip: SquadView['chip']): string {
+function chipName(chip: SquadView['chip'], t: TFn): string {
   switch (chip) {
     case 'bboost':
-      return 'Bench Boost';
+      return t('chip.bboost');
     case '3xc':
-      return 'Triple Captain';
+      return t('chip.3xc');
     case 'freehit':
-      return 'Free Hit';
+      return t('chip.freehit');
     case 'wildcard':
-      return 'Wildcard';
+      return t('chip.wildcard');
     case 'manager':
-      return 'Assistant Manager';
+      return t('chip.manager');
     default:
       return '';
   }
 }
 
 function SheetSkeleton() {
+  const t = useT();
   return (
     <div aria-busy="true" aria-live="polite" className="sq-skel">
-      <span className="sr-only">กำลังโหลดข้อมูลทีม…</span>
+      <span className="sr-only">{t('sq.loading')}</span>
       {Array.from({ length: 7 }, (_, i) => (
         <div key={i} className="sk sq-sk-row" />
       ))}
@@ -221,12 +224,13 @@ function Photo({ code, fallbackKey, supporters }: { code: number | null; fallbac
 /** Remembered for the session so reopening another manager keeps the chosen view. */
 let sessionView: SheetView | null = null;
 
-const TABS: { id: SheetView; label: string }[] = [
-  { id: 'lineup', label: 'ไลน์อัพ' },
-  { id: 'list', label: 'รายชื่อ' },
+const TABS: { id: SheetView; label: StringKey }[] = [
+  { id: 'lineup', label: 'sq.tab_lineup' },
+  { id: 'list', label: 'sq.tab_list' },
 ];
 
 function SquadList({ view, supporters }: { view: SquadView; supporters: Supporters }) {
+  const t = useT();
   const baseId = useId();
   const [sv, setSv] = useState<SheetView>(() =>
     window.location.search.includes('sv=') ? parseSheetView(window.location.search) : (sessionView ?? 'lineup'),
@@ -263,24 +267,24 @@ function SquadList({ view, supporters }: { view: SquadView; supporters: Supporte
   const hasTransfers = view.transfersIn.length > 0 || view.transfersOut.length > 0;
   return (
     <>
-      <div className="sv-tabs" role="tablist" aria-label="มุมมองทีม">
-        {TABS.map((t, i) => (
+      <div className="sv-tabs" role="tablist" aria-label={t('sq.tabs_label')}>
+        {TABS.map((tab, i) => (
           <button
-            key={t.id}
+            key={tab.id}
             ref={(el) => {
               tabRefs.current[i] = el;
             }}
             type="button"
             role="tab"
-            id={`${baseId}-tab-${t.id}`}
-            aria-selected={sv === t.id}
+            id={`${baseId}-tab-${tab.id}`}
+            aria-selected={sv === tab.id}
             aria-controls={`${baseId}-panel`}
-            tabIndex={sv === t.id ? 0 : -1}
+            tabIndex={sv === tab.id ? 0 : -1}
             className="sv-tab"
-            onClick={() => choose(t.id)}
+            onClick={() => choose(tab.id)}
             onKeyDown={(e) => onKey(e, i)}
           >
-            {t.label}
+            {t(tab.label)}
           </button>
         ))}
       </div>
@@ -288,21 +292,21 @@ function SquadList({ view, supporters }: { view: SquadView; supporters: Supporte
         {sv === 'lineup' ? <LineupPitch view={view} supporters={supporters} /> : <ListView view={view} supporters={supporters} />}
       </div>
       {hasTransfers && (
-        <section className="sq-sec" aria-label="Transfers">
+        <section className="sq-sec" aria-label={t('sq.transfers')}>
           <h3 className="sq-h">
-            <span>Transfers</span>
+            <span>{t('sq.transfers')}</span>
             {view.hitLabel && (
-              <span className="sq-hit num" aria-label={`โดนหัก ${view.hit} แต้ม`}>
+              <span className="sq-hit num" aria-label={t('sq.hit_aria', { hit: view.hit })}>
                 {view.hitLabel}
               </span>
             )}
           </h3>
           <ul className="sq-list">
-            {view.transfersIn.map((t) => (
-              <TransferItem key={`i${t.el}`} t={t} dir="in" supporters={supporters} />
+            {view.transfersIn.map((tr) => (
+              <TransferItem key={`i${tr.el}`} tr={tr} dir="in" supporters={supporters} />
             ))}
-            {view.transfersOut.map((t) => (
-              <TransferItem key={`o${t.el}`} t={t} dir="out" supporters={supporters} />
+            {view.transfersOut.map((tr) => (
+              <TransferItem key={`o${tr.el}`} tr={tr} dir="out" supporters={supporters} />
             ))}
           </ul>
         </section>
@@ -312,11 +316,12 @@ function SquadList({ view, supporters }: { view: SquadView; supporters: Supporte
 }
 
 function ListView({ view, supporters }: { view: SquadView; supporters: Supporters }) {
+  const t = useT();
   return (
     <>
-      <section className="sq-sec" aria-label="Starting XI">
+      <section className="sq-sec" aria-label={t('sq.xi')}>
         <h3 className="sq-h">
-          <span>{hasBench(view) ? 'ตัวจริง' : 'ตัวจริง + สำรอง (Bench Boost)'}</span>
+          <span>{hasBench(view) ? t('sq.xi') : t('sq.xi_bench_boost')}</span>
         </h3>
         {view.xi.map(
           (g) =>
@@ -335,9 +340,9 @@ function ListView({ view, supporters }: { view: SquadView; supporters: Supporter
         )}
       </section>
       {hasBench(view) && (
-        <section className="sq-sec sq-bench" aria-label="Bench">
+        <section className="sq-sec sq-bench" aria-label={t('sq.bench')}>
           <h3 className="sq-h">
-            <span>ตัวสำรอง</span>
+            <span>{t('sq.bench')}</span>
           </h3>
           <ul className="sq-list">
             {view.bench.map((r) => (
@@ -350,31 +355,33 @@ function ListView({ view, supporters }: { view: SquadView; supporters: Supporter
   );
 }
 
-function TransferItem({ t, dir, supporters }: { t: TransferRow; dir: 'in' | 'out'; supporters: Supporters }) {
-  const posLabel = ['', 'GK', 'DEF', 'MID', 'FWD'][t.pos] ?? '';
+function TransferItem({ tr, dir, supporters }: { tr: TransferRow; dir: 'in' | 'out'; supporters: Supporters }) {
+  const t = useT();
+  const posLabel = ['', 'GK', 'DEF', 'MID', 'FWD'][tr.pos] ?? '';
   return (
     <li className={`sq-p sq-t-${dir}`}>
       <span className="sq-sign" aria-hidden="true">
         {dir === 'in' ? '+' : '−'}
       </span>
-      <Photo code={t.code} fallbackKey={t.el} supporters={supporters} />
+      <Photo code={tr.code} fallbackKey={tr.el} supporters={supporters} />
       <span className="sq-name">
         <span className="sq-nm">
-          <span className="sr-only">{dir === 'in' ? 'เข้า ' : 'ออก '}</span>
-          {t.name}
+          <span className="sr-only">{t(dir === 'in' ? 'sq.transfer_in' : 'sq.transfer_out')} </span>
+          {tr.name}
         </span>
         <span className="sq-meta" lang="en">
           {posLabel}
         </span>
       </span>
-      <span className="sq-pts num">{pointsText(t.pts)}</span>
+      <span className="sq-pts num">{pointsText(tr.pts)}</span>
     </li>
   );
 }
 
 function PlayerItem({ r, bench, supporters }: { r: SquadRow; bench: boolean; supporters: Supporters }) {
+  const t = useT();
   const band = armband(r);
-  const mark = autosubMark(r.autosub);
+  const mark = autosubMark(r.autosub, t);
   const cls = ['sq-p'];
   if (r.autosub === 'out') cls.push('sq-out');
   if (bench && r.autosub !== 'in') cls.push('sq-dim');
@@ -395,7 +402,7 @@ function PlayerItem({ r, bench, supporters }: { r: SquadRow; bench: boolean; sup
       </span>
       {band.badge && (
         <span className="sq-arm">
-          <span className={`sq-badge sq-badge-${band.badge}`} aria-label={band.badge === 'C' ? 'กัปตัน' : 'รองกัปตัน'}>
+          <span className={`sq-badge sq-badge-${band.badge}`} aria-label={band.badge === 'C' ? t('sq.captain') : t('sq.vice')}>
             {band.badge}
           </span>
           {band.mult && <span className="sq-mult num">{band.mult}</span>}

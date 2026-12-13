@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import './fonts.css';
 import './styles.css';
 import { applyThemePref, readThemePref } from './lib/theme';
+import { I18nProvider } from './i18n/I18nProvider';
 import App from './App';
 
 // Apply a saved light/dark choice before the first render.
@@ -11,6 +12,8 @@ applyThemePref(readThemePref());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <I18nProvider>
+      <App />
+    </I18nProvider>
   </StrictMode>,
 );

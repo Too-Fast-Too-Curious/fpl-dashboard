@@ -1,4 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react';
+import { useT, type StringKey } from '../i18n/I18nProvider';
 import type { Tab } from '../lib/useUrlState';
 
 export interface TabItem<T extends string> {
@@ -53,13 +54,15 @@ export function TabList<T extends string>({ items, value, onChange, label, idPre
   );
 }
 
-const ITEMS: TabItem<Tab>[] = [
-  { id: 'week', label: 'สัปดาห์นี้' },
-  { id: 'fixtures', label: 'ฟิกซ์เจอร์' },
-  { id: 'season', label: 'ทั้งฤดูกาล' },
-  { id: 'chart', label: 'กราฟ' },
+const ITEMS: { id: Tab; label: StringKey }[] = [
+  { id: 'week', label: 'tabs.week' },
+  { id: 'fixtures', label: 'tabs.fixtures' },
+  { id: 'season', label: 'tabs.season' },
+  { id: 'chart', label: 'tabs.chart' },
 ];
 
 export function Tabs({ value, onChange }: { value: Tab; onChange: (t: Tab) => void }) {
-  return <TabList items={ITEMS} value={value} onChange={onChange} label="มุมมอง" />;
+  const t = useT();
+  const items = ITEMS.map((i) => ({ id: i.id, label: t(i.label) }));
+  return <TabList items={items} value={value} onChange={onChange} label={t('tabs.label')} />;
 }

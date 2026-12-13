@@ -1,12 +1,13 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import { useT } from '../i18n/I18nProvider';
 import { shortName, type CalendarCell, type CoffeeCalendar as Calendar } from '../lib/charts';
 import { FORM_LETTER, type Manager } from '../lib/league';
 import { clubFor, lookFor, type Supporters } from '../lib/supporters';
 import { PlayerAvatar } from './PlayerAvatar';
-import { ZONES, ZONE_ORDER } from './zones';
+import { zoneText, ZONE_ORDER } from './zones';
 
-/** Rows shown before "ดูทั้งฤดูกาล". */
+/** Rows shown before "show full season". */
 const RECENT = 8;
 const DETAIL_ID = 'cal-detail';
 
@@ -43,6 +44,7 @@ function useAppHeaderHeight() {
  * Cells show net points on the zone color; tapping one opens an inline details row under that GW row.
  */
 export function CoffeeCalendar({ calendar, managers, supporters, selected, compare, onPick }: Props) {
+  const t = useT();
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState<Open | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
@@ -54,20 +56,20 @@ export function CoffeeCalendar({ calendar, managers, supporters, selected, compa
 
   return (
     <div className="cal-wrap">
-      <p className="cal-legend" aria-label="ความหมายของสี">
+      <p className="cal-legend" aria-label={t('cal.legend_aria')}>
         {ZONE_ORDER.map((z) => (
           <span key={z} className="cal-key">
             <span className={`f f-${z}`} aria-hidden="true">
               {FORM_LETTER[z]}
             </span>
-            {ZONES[z].label}
+            {zoneText(z, t).label}
           </span>
         ))}
-        <span className="cal-key muted">ตัวเลข = net · แตะช่องดูรายละเอียด</span>
+        <span className="cal-key muted">{t('cal.legend_hint')}</span>
       </p>
       <table className="cal">
         <caption className="sr-only">
-          ปฏิทินกาแฟ: แต้ม net ของแต่ละทีมในแต่ละ GW, GW ล่าสุดอยู่บน, สีของช่องคือโซน กินฟรี เสมอตัว หรือจ่าย
+          {t('cal.caption')}
         </caption>
         <thead>
           <tr>
@@ -102,7 +104,7 @@ export function CoffeeCalendar({ calendar, managers, supporters, selected, compa
               <tr className={r.live ? 'is-live' : undefined}>
                 <th scope="row" className="cal-gw num">
                   {r.gw}
-                  {r.live && <span className="cal-live">LIVE</span>}
+                  {r.live && <span className="cal-live">{t('common.live')}</span>}
                 </th>
                 {r.cells.map((c) => {
                   const isOpen = open?.gw === r.gw && open.cell.id === c.id;
@@ -113,7 +115,12 @@ export function CoffeeCalendar({ calendar, managers, supporters, selected, compa
                         className={`cal-cell zone-${c.zone}`}
                         aria-expanded={isOpen}
                         aria-controls={isOpen ? DETAIL_ID : undefined}
-                        aria-label={`${name(c.id)} GW${r.gw}${r.live ? ' ยังไม่จบ' : ''}: net ${c.net}, ${ZONES[c.zone].label}`}
+                        aria-label={t(r.live ? 'cal.cell_aria_live' : 'cal.cell_aria', {
+                          team: name(c.id),
+                          gw: r.gw,
+                          net: c.net,
+                          zone: zoneText(c.zone, t).label,
+                        })}
                         onClick={(e) => {
                           trigger.current = e.currentTarget;
                           setOpen(isOpen ? null : { gw: r.gw, live: r.live, cell: c });
@@ -146,17 +153,17 @@ export function CoffeeCalendar({ calendar, managers, supporters, selected, compa
         <tfoot>
           <tr>
             <th scope="row" className="cal-gw">
-              รวม
+              {t('cal.total')}
             </th>
-            {calendar.tally.map((t) => (
-              <td key={t.id} className={`cal-tf${col(t.id)}`}>
+            {calendar.tally.map((tl) => (
+              <td key={tl.id} className={`cal-tf${col(tl.id)}`}>
                 <span aria-hidden="true">
-                  <span className="b-win">F{t.free}</span>
-                  <span className="b-even">E{t.even}</span>
-                  <span className="b-lose">P{t.paid}</span>
+                  <span className="b-win">F{tl.free}</span>
+                  <span className="b-even">E{tl.even}</span>
+                  <span className="b-lose">P{tl.paid}</span>
                 </span>
                 <span className="sr-only">
-                  {name(t.id)} ทั้งฤดูกาล กินฟรี {t.free} เสมอตัว {t.even} จ่าย {t.paid}
+                  {t('cal.total_sr', { team: name(tl.id), free: tl.free, even: tl.even, paid: tl.paid })}
                 </span>
               </td>
             ))}
@@ -165,7 +172,7 @@ export function CoffeeCalendar({ calendar, managers, supporters, selected, compa
       </table>
       {calendar.rows.length > RECENT && (
         <button type="button" className="link-btn cal-more" aria-expanded={all} onClick={() => setAll((a) => !a)}>
-          {all ? `ดูแค่ ${RECENT} GW ล่าสุด` : `ดูทั้งฤดูกาล (${calendar.rows.length} GW)`}
+          {all ? t('cal.show_recent', { n: RECENT }) : t('cal.show_all', { n: calendar.rows.length })}
         </button>
       )}
     </div>
@@ -183,6 +190,7 @@ function CellDetails({
   supporters: Supporters;
   onClose: () => void;
 }) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   const { cell, gw, live } = open;
@@ -202,7 +210,7 @@ function CellDetails({
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const z = ZONES[cell.zone];
+  const z = zoneText(cell.zone, t);
   return (
     <div
       ref={ref}
@@ -219,34 +227,34 @@ function CellDetails({
             {team}
           </h3>
           <p className="sheet-sub num">
-            GW{gw} · อันดับ {cell.rank} ของสัปดาห์{live && <span className="cal-live">LIVE</span>}
+            {t('cal.detail_sub', { gw, rank: cell.rank })}{live && <span className="cal-live">{t('common.live')}</span>}
           </p>
         </div>
-        <button type="button" className="icon-btn" aria-label="ปิด" onClick={() => onClose()}>
+        <button type="button" className="icon-btn" aria-label={t('common.close')} onClick={() => onClose()}>
           <X size={20} aria-hidden="true" />
         </button>
       </div>
       <dl className="sheet-grid num">
         <div>
-          <dt>net</dt>
+          <dt>{t('common.net')}</dt>
           <dd>{cell.net}</dd>
         </div>
         <div>
-          <dt>raw</dt>
+          <dt>{t('common.raw')}</dt>
           <dd>{cell.raw}</dd>
         </div>
         <div>
-          <dt>hit</dt>
+          <dt>{t('common.hit')}</dt>
           <dd className={cell.hit ? 'hit' : undefined}>{cell.hit ? `-${cell.hit}` : 0}</dd>
         </div>
         <div className="sheet-zone">
-          <dt>โซน</dt>
+          <dt>{t('cal.zone')}</dt>
           <dd>
             <span className={`f f-${cell.zone}`} aria-hidden="true">
               {FORM_LETTER[cell.zone]}
             </span>
             {z.label} <small>{z.sub}</small>
-            {live && <small> (ชั่วคราว)</small>}
+            {live && <small> ({t('common.provisional')})</small>}
           </dd>
         </div>
       </dl>

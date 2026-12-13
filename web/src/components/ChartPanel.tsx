@@ -1,17 +1,27 @@
 import { useMemo, useState } from 'react';
-import { coffeeCalendar, gapToLeader, tablePositions, takeawayFor, takeaways, type ChartView } from '../lib/charts';
+import { useLocale, useT, type StringKey } from '../i18n/I18nProvider';
+import {
+  coffeeCalendar,
+  gapToLeader,
+  tablePositions,
+  takeawayFor,
+  takeaways,
+  TAKEAWAY_MAX,
+  TAKEAWAY_MAX_EN,
+  type ChartView,
+} from '../lib/charts';
 import { completedGw, type LeagueData } from '../lib/league';
 import type { Supporters } from '../lib/supporters';
 import { useMyTeam } from '../lib/useMyTeam';
 import { CoffeeCalendar } from './CoffeeCalendar';
 import { LineChart } from './LineChart';
 import { MyTeamBar } from './MyTeamBar';
-import { TabList, type TabItem } from './Tabs';
+import { TabList } from './Tabs';
 
-const VIEWS: TabItem<ChartView>[] = [
-  { id: 'calendar', label: 'ปฏิทินกาแฟ' },
-  { id: 'position', label: 'อันดับ' },
-  { id: 'gap', label: 'ห่างจ่าฝูง' },
+const VIEWS: { id: ChartView; label: StringKey }[] = [
+  { id: 'calendar', label: 'chart.view_calendar' },
+  { id: 'position', label: 'chart.view_position' },
+  { id: 'gap', label: 'chart.view_gap' },
 ];
 
 interface Props {
@@ -26,6 +36,8 @@ interface Props {
  * "my team" highlight (localStorage) and an optional compare team (this visit only).
  */
 export function ChartPanel({ data, supporters, view, onView }: Props) {
+  const t = useT();
+  const { locale } = useLocale();
   const { pref, choose, dismiss } = useMyTeam();
   const [changing, setChanging] = useState(false);
   const [focus, setFocus] = useState<number | null>(null); // highlight when no team is chosen
@@ -39,7 +51,10 @@ export function ChartPanel({ data, supporters, view, onView }: Props) {
   const calendar = useMemo(() => coffeeCalendar(data), [data]);
   const positions = useMemo(() => tablePositions(data), [data]);
   const gaps = useMemo(() => gapToLeader(data), [data]);
-  const sentences = useMemo(() => takeaways(data, selected, cmp), [data, selected, cmp]);
+  const sentences = useMemo(
+    () => takeaways(data, selected, cmp, t, locale === 'en' ? TAKEAWAY_MAX_EN : TAKEAWAY_MAX),
+    [data, selected, cmp, t, locale],
+  );
   const takeaway = takeawayFor(sentences, view);
   const done = completedGw(data);
   const liveGw = data.max_gw > done ? data.max_gw : null;
@@ -59,7 +74,7 @@ export function ChartPanel({ data, supporters, view, onView }: Props) {
   return (
     <section className="card chart-card" aria-labelledby="chart-heading">
       <h2 id="chart-heading" className="panel-title">
-        กราฟ <span className="card-sub num">GW1–GW{data.max_gw}</span>
+        {t('chart.title')} <span className="card-sub num">GW1–GW{data.max_gw}</span>
       </h2>
       <MyTeamBar
         managers={data.managers}
@@ -81,7 +96,14 @@ export function ChartPanel({ data, supporters, view, onView }: Props) {
         onChange={() => setChanging(true)}
         onClearCompare={() => setCompare(null)}
       />
-      <TabList items={VIEWS} value={view} onChange={onView} label="ชนิดกราฟ" idPrefix="chart-" className="subtabs" />
+      <TabList
+        items={VIEWS.map((v) => ({ id: v.id, label: t(v.label) }))}
+        value={view}
+        onChange={onView}
+        label={t('chart.type_label')}
+        idPrefix="chart-"
+        className="subtabs"
+      />
       <div role="tabpanel" id={`chart-panel-${view}`} aria-labelledby={`chart-tab-${view}`}>
         {takeaway && <p className="takeaway">{takeaway.text}</p>}
         {view === 'calendar' && <CoffeeCalendar calendar={calendar} {...common} />}

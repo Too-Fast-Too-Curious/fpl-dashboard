@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { armband, autosubMark, hasBench, headerScore, pointsText, shownPoints } from './squadSheet';
+import { tFor } from '../i18n/I18nProvider';
 import { squadView, type SquadRow } from './squad';
 import { gwSample } from './testdata/gwSample';
 
@@ -28,9 +29,9 @@ describe('armband', () => {
 
 describe('autosubMark', () => {
   it('maps in and out to arrows with a Thai label', () => {
-    expect(autosubMark('in')).toEqual({ glyph: '↑', label: 'ลงแทน' });
-    expect(autosubMark('out')).toEqual({ glyph: '↓', label: 'ถูกเปลี่ยนออก' });
-    expect(autosubMark(null)).toBeNull();
+    expect(autosubMark('in', tFor('th'))).toEqual({ glyph: '↑', label: 'ลงแทน' });
+    expect(autosubMark('out', tFor('th'))).toEqual({ glyph: '↓', label: 'ถูกเปลี่ยนออก' });
+    expect(autosubMark(null, tFor('th'))).toBeNull();
   });
 });
 

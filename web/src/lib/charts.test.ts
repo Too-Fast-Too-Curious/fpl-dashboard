@@ -8,11 +8,15 @@ import {
   shortName,
   spreadLabels,
   tablePositions,
+  TAKEAWAY_MAX_EN,
   takeawayFor,
-  takeaways,
+  takeaways as takeawaysWith,
   type Takeaway,
 } from './charts';
+import { tFor } from '../i18n/I18nProvider';
 import type { GwRecord, LeagueData, Manager } from './league';
+
+const takeaways = (d: LeagueData, me: number | null, cmp: number | null = null) => takeawaysWith(d, me, cmp, tFor('th'));
 
 // Synthetic data only.
 function mgr(id: number, history: Record<string, GwRecord>): Manager {
@@ -220,5 +224,37 @@ describe('parseMyTeam', () => {
     expect(parseMyTeam(null)).toEqual({ kind: 'unset' });
     expect(parseMyTeam('<x>')).toEqual({ kind: 'unset' });
     expect(parseMyTeam('0')).toEqual({ kind: 'unset' });
+  });
+});
+
+describe('takeaways in English', () => {
+  const raws: Record<number, number[]> = {
+    1: [0, 90, 90, 90, 90, 90],
+    2: [70, 80, 80, 80, 80, 80],
+    3: [60, 70, 70, 70, 70, 70],
+    4: [50, 60, 60, 60, 60, 60],
+    5: [40, 50, 50, 50, 50, 50],
+    6: [30, 40, 40, 40, 40, 40],
+    7: [80, 10, 10, 10, 10, 10],
+  };
+  const ms = Object.entries(raws).map(([id, r]) => mgr(Number(id), hist(r)));
+  const d = league(ms, 6, 6);
+  const en = tFor('en');
+  const by = (list: Takeaway[]) => Object.fromEntries(list.map((x) => [x.kind, x.text]));
+
+  it('uses the "you" form with a chosen team and the team name without one', () => {
+    const mine = by(takeawaysWith(d, 1, null, en, TAKEAWAY_MAX_EN));
+    expect(mine.gap).toBe('You are 20 pts behind leader Team 2');
+    expect(mine.streak).toBe('You have had free coffee 5 GW in a row');
+    expect(mine.move).toBe('You rose from #7 to #2 in the last 5 GW');
+    expect(by(takeawaysWith(d, null, null, en, TAKEAWAY_MAX_EN)).gap).toBe('Team 2 tops the table, 20 pts clear of 2nd (Team 1)');
+  });
+
+  it('marks a live GW and stays within the English length cap', () => {
+    const live = by(takeawaysWith(league(ms, 6, 5), 1, null, en, TAKEAWAY_MAX_EN));
+    expect(live.gap).toContain('(GW6 in progress)');
+    for (const me of [null, 1, 2, 7]) {
+      for (const x of takeawaysWith(league(ms, 6, 5), me, 3, en, TAKEAWAY_MAX_EN)) expect(x.text.length, x.text).toBeLessThanOrEqual(TAKEAWAY_MAX_EN);
+    }
   });
 });

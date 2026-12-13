@@ -2,6 +2,7 @@
  * Pure data for the chart tab (coffee calendar, table position, gap to leader, takeaways).
  * No DOM, no React. Built on the ranking rules in league.ts.
  */
+import type { StringKey, TFn } from '../i18n/I18nProvider';
 import { compareGw, completedGw, getRecord, isLiveGw, rankGameweek, type LeagueData, type Manager, type Zone } from './league';
 
 export type ChartView = 'calendar' | 'position' | 'gap';
@@ -122,29 +123,37 @@ export const STREAK_MIN = 3;
 export const TAKEAWAY_NAME = 12;
 /** Longest takeaway sentence, in UTF-16 units (a Thai mark counts too, so this is conservative). */
 export const TAKEAWAY_MAX = 60;
+/** English sentences are longer (spaces between words, no combining marks). */
+export const TAKEAWAY_MAX_EN = 80;
 /** Window for the position-change sentence. */
 export const MOVE_WINDOW = 5;
 
 /**
- * Short Thai sentences about `myId` (or, with no team chosen, about the current leader):
+ * Short sentences (in the language of `t`) about `myId` (or, with no team chosen, about the current leader):
  * - gap: lead or deficit vs `compareId`, else vs the leader (or runner-up when leading);
  * - streak: current free or pay streak of STREAK_MIN+ completed GWs (live GW excluded);
  * - move: table position now vs MOVE_WINDOW GWs earlier.
  * gap and move use the latest GW (the live one included, marked in the text).
  * Returns [] when there is no data.
  */
-export function takeaways(data: LeagueData, myId: number | null, compareId: number | null = null): Takeaway[] {
+export function takeaways(
+  data: LeagueData,
+  myId: number | null,
+  compareId: number | null,
+  t: TFn,
+  maxLen: number = TAKEAWAY_MAX,
+): Takeaway[] {
   // Team names are cut to TAKEAWAY_NAME characters; if a sentence is still too long (two names plus
   // the live note), cut harder until every sentence fits.
   let out: Takeaway[] = [];
   for (const cap of [TAKEAWAY_NAME, 8, 5]) {
-    out = buildTakeaways(data, myId, compareId, cap);
-    if (out.every((t) => t.text.length <= TAKEAWAY_MAX)) break;
+    out = buildTakeaways(data, myId, compareId, cap, t);
+    if (out.every((x) => x.text.length <= maxLen)) break;
   }
   return out;
 }
 
-function buildTakeaways(data: LeagueData, myId: number | null, compareId: number | null, cap: number): Takeaway[] {
+function buildTakeaways(data: LeagueData, myId: number | null, compareId: number | null, cap: number, t: TFn): Takeaway[] {
   const ms = data.managers;
   const latest = data.max_gw;
   if (ms.length === 0 || latest < 1) return [];
@@ -159,9 +168,11 @@ function buildTakeaways(data: LeagueData, myId: number | null, compareId: number
   const leader = byPos[0]!;
   const me = myId !== null && ms.some((m) => m.id === myId) ? myId : null;
   const subject = me ?? leader.id;
-  // Thai needs no space after คุณ; a team name gets one.
-  const who = me !== null ? 'คุณ' : `${name(subject)} `;
-  const liveNote = isLiveGw(data, latest) ? ` (GW${latest} ยังไม่จบ)` : '';
+  // Each sentence has a "you" and a "team" form (verb agreement, spacing), picked by the suffix.
+  const who = me !== null ? 'you' : 'team';
+  const subjectName = name(subject);
+  const key = (kind: string) => `takeaway.${kind}.${who}` as StringKey;
+  const liveNote = isLiveGw(data, latest) ? ` (${t('common.gw_unfinished', { gw: latest })})` : '';
   const out: Takeaway[] = [];
 
   // Gap
@@ -173,14 +184,12 @@ function buildTakeaways(data: LeagueData, myId: number | null, compareId: number
         : { id: leader.id, label: name(leader.id), vsLeader: true };
   if (other) {
     const d = total(subject) - total(other.id);
+    const say = (kind: string, n: number) =>
+      t(key(kind), { name: subjectName, other: other.label, d: n });
     let text: string;
-    if (d === 0) text = `${who}แต้มรวมเท่ากับ ${other.label}`;
-    else if (d > 0)
-      text =
-        subject === leader.id && other.id === byPos[1]?.id
-          ? `${who}นำจ่าฝูง ห่างอันดับ 2 (${other.label}) ${d} แต้ม`
-          : `${who}นำ ${other.label} อยู่ ${d} แต้ม`;
-    else text = other.vsLeader ? `${who}ตามจ่าฝูง ${other.label} อยู่ ${-d} แต้ม` : `${who}ตามหลัง ${other.label} อยู่ ${-d} แต้ม`;
+    if (d === 0) text = say('gap_tie', 0);
+    else if (d > 0) text = subject === leader.id && other.id === byPos[1]?.id ? say('gap_lead_second', d) : say('gap_lead', d);
+    else text = other.vsLeader ? say('gap_behind_leader', -d) : say('gap_behind', -d);
     out.push({ kind: 'gap', text: text + liveNote });
   }
 
@@ -197,7 +206,10 @@ function buildTakeaways(data: LeagueData, myId: number | null, compareId: number
   if (streak >= STREAK_MIN && streakZone) {
     out.push({
       kind: 'streak',
-      text: streakZone === 'win' ? `${who}กินฟรีติดกัน ${streak} GW แล้ว` : `${who}จ่ายค่ากาแฟติดกัน ${streak} GW แล้ว`,
+      text: t(key(streakZone === 'win' ? 'streak_free' : 'streak_pay'), {
+        name: subjectName,
+        n: streak,
+      }),
     });
   }
 
@@ -207,12 +219,8 @@ function buildTakeaways(data: LeagueData, myId: number | null, compareId: number
     const span = latest - from;
     const a = posOf(subject, from);
     const b = posOf(subject, latest);
-    const text =
-      b < a
-        ? `${who}ขึ้นจากอันดับ ${a} เป็น ${b} ใน ${span} GW ล่าสุด`
-        : b > a
-          ? `${who}ร่วงจากอันดับ ${a} เป็น ${b} ใน ${span} GW ล่าสุด`
-          : `${who}อยู่อันดับ ${b} เท่ากับเมื่อ ${span} GW ก่อน`;
+    const kind = b < a ? 'move_up' : b > a ? 'move_down' : 'move_same';
+    const text = t(key(kind), { name: subjectName, from: a, to: b, span });
     out.push({ kind: 'move', text: text + liveNote });
   }
   return out;

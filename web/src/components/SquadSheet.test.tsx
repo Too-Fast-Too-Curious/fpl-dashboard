@@ -59,7 +59,7 @@ describe('SquadSheet tabs', () => {
   it('puts the tabs before the transfers block', async () => {
     renderSheet(1001);
     const tabs = await screen.findByRole('tablist');
-    const transfers = screen.getByLabelText('Transfers');
+    const transfers = screen.getByLabelText('ทรานส์เฟอร์');
     expect(tabs.compareDocumentPosition(transfers) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

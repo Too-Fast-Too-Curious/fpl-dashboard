@@ -6,6 +6,10 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: '/fpl-dashboard/',
   plugins: [react()],
+  server: {
+    // The locale files live at the repo root (locales/web), one level above web/.
+    fs: { allow: ['..'] },
+  },
   build: {
     target: 'es2022',
   },

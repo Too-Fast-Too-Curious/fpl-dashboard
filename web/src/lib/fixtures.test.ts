@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { tFor } from '../i18n/I18nProvider';
 import { fixtureDays } from './fixtures';
 import { gwSample } from './testdata/gwSample';
 
@@ -9,7 +10,7 @@ const owners = new Map([
 ]);
 
 describe('fixtureDays', () => {
-  const days = fixtureDays(gwSample, owners);
+  const days = fixtureDays(gwSample, owners, tFor('th'), 'th');
 
   it('excludes the postponed fixture (no kickoff) from the day blocks', () => {
     const ids = days.flatMap((d) => d.fixtures.map((f) => f.id));
@@ -68,7 +69,7 @@ describe('fixtureDays', () => {
   });
 
   it('skips owners that are not in the lookup', () => {
-    const only = fixtureDays(gwSample, new Map([[1002, { short: 'Bee' }]]));
+    const only = fixtureDays(gwSample, new Map([[1002, { short: 'Bee' }]]), tFor('th'), 'th');
     expect(only.flatMap((d) => d.fixtures).every((f) => f.owners.every((o) => o.id === 1002))).toBe(true);
   });
 

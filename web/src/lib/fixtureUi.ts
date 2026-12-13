@@ -1,3 +1,4 @@
+import type { TFn } from '../i18n/I18nProvider';
 import type { FixturePlayerRow, FixtureRow } from './fixtures';
 
 export type StatusTone = 'done' | 'live' | 'wait' | 'pre';
@@ -16,25 +17,23 @@ export interface StatusView {
  * Status per fixture-feature README section 9. A `pre` fixture whose kickoff has passed
  * means it kicked off after the last data run: say so, and never show a 0-0 score.
  */
-export function statusView(row: Pick<FixtureRow, 'status' | 'ko' | 'statusLabel'>, now: Date): StatusView {
+export function statusView(row: Pick<FixtureRow, 'status' | 'ko' | 'statusLabel'>, now: Date, t: TFn): StatusView {
   switch (row.status) {
     case 'ft':
-      return { tone: 'done', label: 'FT', note: null, showScore: true };
+      return { tone: 'done', label: t('fx.status_ft'), note: null, showScore: true };
     case 'ft_provisional':
-      return { tone: 'done', label: 'FT', note: 'โบนัสยังไม่ยืนยัน', showScore: true };
+      return { tone: 'done', label: t('fx.status_ft'), note: t('fx.status_bonus_pending'), showScore: true };
     case 'live':
       return { tone: 'live', label: row.statusLabel, note: null, showScore: true };
     default: {
       const ko = new Date(row.ko).getTime();
       if (!Number.isNaN(ko) && ko <= now.getTime()) {
-        return { tone: 'wait', label: 'กำลังแข่ง · รออัปเดต', note: null, showScore: false };
+        return { tone: 'wait', label: t('fx.status_waiting'), note: null, showScore: false };
       }
       return { tone: 'pre', label: row.statusLabel, note: null, showScore: false };
     }
   }
 }
-
-export const NO_OWNERS_TEXT = 'ไม่มีใครในลีกมีนักเตะ';
 
 /** True when at least one league manager owns a player in the fixture. */
 export function hasOwners(row: Pick<FixtureRow, 'players' | 'owners'>): boolean {
@@ -48,18 +47,21 @@ export interface StatPart {
 }
 
 /** Non-zero goal, assist and bonus figures for one player in one fixture. */
-export function statParts(p: Pick<FixturePlayerRow, 'goals' | 'assists' | 'bonus'>): StatPart[] {
+export function statParts(p: Pick<FixturePlayerRow, 'goals' | 'assists' | 'bonus'>, t: TFn): StatPart[] {
   const parts: StatPart[] = [
-    { key: 'goals', label: 'ประตู', value: p.goals },
-    { key: 'assists', label: 'แอสซิสต์', value: p.assists },
-    { key: 'bonus', label: 'โบนัส', value: p.bonus },
+    { key: 'goals', label: t('fx.stat_goals'), value: p.goals },
+    { key: 'assists', label: t('fx.stat_assists'), value: p.assists },
+    { key: 'bonus', label: t('fx.stat_bonus'), value: p.bonus },
   ];
   return parts.filter((x) => x.value > 0);
 }
 
 /** Accessible one-line summary of a score row. */
-export function rowAriaLabel(row: FixtureRow, view: StatusView): string {
-  const score = view.showScore && row.homeScore !== null && row.awayScore !== null ? `${row.homeScore} ต่อ ${row.awayScore}` : 'ยังไม่มีสกอร์';
+export function rowAriaLabel(row: FixtureRow, view: StatusView, t: TFn): string {
+  const score =
+    view.showScore && row.homeScore !== null && row.awayScore !== null
+      ? t('fx.score_aria', { home: row.homeScore, away: row.awayScore })
+      : t('fx.score_none');
   return `${row.homeShort} ${score} ${row.awayShort}, ${view.label}`;
 }
 

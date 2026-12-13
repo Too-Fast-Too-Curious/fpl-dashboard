@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureDays } from './fixtures';
-import { hasOwners, ownerInitials, NO_OWNERS_TEXT, statParts, statusView } from './fixtureUi';
+import { tFor } from '../i18n/I18nProvider';
+import { hasOwners, ownerInitials, statParts, statusView } from './fixtureUi';
 import { gwSample } from './testdata/gwSample';
 
 const owners = new Map([
@@ -8,39 +9,40 @@ const owners = new Map([
   [1002, { short: 'Bee' }],
   [1003, { short: 'Cat' }],
 ]);
-const rows = fixtureDays(gwSample, owners).flatMap((d) => d.fixtures);
+const t = tFor('th');
+const rows = fixtureDays(gwSample, owners, t, 'th').flatMap((d) => d.fixtures);
 const byId = (id: number) => rows.find((r) => r.id === id)!;
 const NOW = new Date('2026-12-13T13:00:00Z');
 
 describe('statusView', () => {
   it('ft shows score with no note', () => {
-    expect(statusView(byId(501), NOW)).toEqual({ tone: 'done', label: 'FT', note: null, showScore: true });
+    expect(statusView(byId(501), NOW, t)).toEqual({ tone: 'done', label: 'FT', note: null, showScore: true });
   });
   it('ft_provisional flags unconfirmed bonus', () => {
-    const v = statusView(byId(502), NOW);
+    const v = statusView(byId(502), NOW, t);
     expect(v.note).toBe('โบนัสยังไม่ยืนยัน');
     expect(v.showScore).toBe(true);
   });
   it('live keeps the LIVE ณ label and the score', () => {
-    expect(statusView(byId(503), NOW)).toMatchObject({ tone: 'live', label: 'LIVE ณ 20:15', showScore: true });
+    expect(statusView(byId(503), NOW, t)).toMatchObject({ tone: 'live', label: 'LIVE ณ 20:15', showScore: true });
   });
   it('future kickoff shows the time and no score', () => {
-    const v = statusView(byId(505), new Date('2026-12-13T13:00:00Z'));
+    const v = statusView(byId(505), new Date('2026-12-13T13:00:00Z'), t);
     expect(v).toMatchObject({ tone: 'pre', label: '02:00', showScore: false });
   });
   it('pre with kickoff in the past says in play, waiting, with no score', () => {
-    const v = statusView(byId(505), new Date(new Date(byId(505).ko).getTime() + 60_000));
+    const v = statusView(byId(505), new Date(new Date(byId(505).ko).getTime() + 60_000), t);
     expect(v).toEqual({ tone: 'wait', label: 'กำลังแข่ง · รออัปเดต', note: null, showScore: false });
   });
 });
 
 describe('row expansion data', () => {
   it('statParts keeps only non-zero figures in goals, assists, bonus order', () => {
-    expect(statParts({ goals: 1, assists: 0, bonus: 3 }).map((p) => [p.key, p.value])).toEqual([
+    expect(statParts({ goals: 1, assists: 0, bonus: 3 }, t).map((p) => [p.key, p.value])).toEqual([
       ['goals', 1],
       ['bonus', 3],
     ]);
-    expect(statParts({ goals: 0, assists: 0, bonus: 0 })).toEqual([]);
+    expect(statParts({ goals: 0, assists: 0, bonus: 0 }, t)).toEqual([]);
   });
   it('hasOwners is true for a fixture with owned players, with players sorted by GW pts', () => {
     const f = byId(501);
@@ -51,10 +53,10 @@ describe('row expansion data', () => {
   it('shows the empty state when nobody in the league owns a player', () => {
     const none = { players: [], owners: [] };
     expect(hasOwners(none)).toBe(false);
-    expect(NO_OWNERS_TEXT).toBe('ไม่มีใครในลีกมีนักเตะ');
+    expect(t('fx.no_owners')).toBe('ไม่มีใครในลีกมีนักเตะ');
   });
   it('a fixture whose players have no known owners is also empty', () => {
-    const f = fixtureDays(gwSample, new Map()).flatMap((d) => d.fixtures)[0]!;
+    const f = fixtureDays(gwSample, new Map(), t, 'th').flatMap((d) => d.fixtures)[0]!;
     expect(hasOwners(f)).toBe(false);
   });
 });
@@ -64,8 +66,8 @@ describe('statusView clock', () => {
     const f = byId(505);
     const before = new Date(new Date(f.ko).getTime() - 60_000);
     const after = new Date(new Date(f.ko).getTime() + 60_000);
-    expect(statusView(f, before).tone).toBe('pre');
-    expect(statusView(f, after).tone).toBe('wait');
+    expect(statusView(f, before, t).tone).toBe('pre');
+    expect(statusView(f, after, t).tone).toBe('wait');
   });
 });
 
@@ -100,5 +102,21 @@ describe('ownerInitials', () => {
   });
   it('falls back to a placeholder for an empty name', () => {
     expect(init([''])).toEqual(['?']);
+  });
+});
+
+describe('English labels', () => {
+  const en = tFor('en');
+  const enRows = fixtureDays(gwSample, owners, en, 'en').flatMap((d) => d.fixtures);
+  const enById = (id: number) => enRows.find((r) => r.id === id)!;
+  it('live label, bonus note and waiting status', () => {
+    expect(enById(503).statusLabel).toBe('LIVE at 20:15');
+    expect(statusView(enById(502), NOW, en).note).toBe('Bonus not confirmed');
+    const f = enById(505);
+    expect(statusView(f, new Date(new Date(f.ko).getTime() + 60_000), en).label).toBe('In play · awaiting update');
+  });
+  it('day labels use en-GB names', () => {
+    const days = fixtureDays(gwSample, owners, en, 'en');
+    expect(days.every((d) => /^[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}$/.test(d.label))).toBe(true);
   });
 });

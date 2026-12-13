@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useT } from '../i18n/I18nProvider';
 
 interface Props {
   gw: number;
@@ -8,14 +9,15 @@ interface Props {
 }
 
 export function GwStepper({ gw, maxGw, live, onChange }: Props) {
+  const t = useT();
   return (
-    <div className="stepper" role="group" aria-label="เลือก Gameweek">
+    <div className="stepper" role="group" aria-label={t('stepper.group')}>
       <button
         type="button"
         className="icon-btn"
         onClick={() => onChange(gw - 1)}
         disabled={gw <= 1}
-        aria-label="Gameweek ก่อนหน้า"
+        aria-label={t('stepper.prev')}
       >
         <ChevronLeft size={22} aria-hidden="true" />
       </button>
@@ -30,7 +32,7 @@ export function GwStepper({ gw, maxGw, live, onChange }: Props) {
         className="icon-btn"
         onClick={() => onChange(gw + 1)}
         disabled={gw >= maxGw}
-        aria-label="Gameweek ถัดไป"
+        aria-label={t('stepper.next')}
       >
         <ChevronRight size={22} aria-hidden="true" />
       </button>
@@ -39,10 +41,11 @@ export function GwStepper({ gw, maxGw, live, onChange }: Props) {
 }
 
 export function LivePill() {
+  const t = useT();
   return (
     <span className="live-pill">
       <span className="live-dot" aria-hidden="true" />
-      LIVE
+      {t('common.live')}
     </span>
   );
 }

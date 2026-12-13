@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { formatDayLabel, formatNumber, formatSigned, formatUpdated } from './format';
+
+// 2026-12-12 (Saturday) 20:15 in Bangkok.
+const D = new Date('2026-12-12T13:15:00Z');
+
+describe('formatUpdated', () => {
+  it('uses Thai month names in th and en-GB in en, always Asia/Bangkok', () => {
+    expect(formatUpdated(D, 'th')).toBe('12 ธ.ค. 20:15');
+    expect(formatUpdated(D, 'en')).toBe('12 Dec, 20:15');
+  });
+  it('stays in Asia/Bangkok across midnight UTC', () => {
+    expect(formatUpdated(new Date('2026-12-12T18:30:00Z'), 'en')).toBe('13 Dec, 01:30');
+  });
+});
+
+describe('formatDayLabel', () => {
+  it('gives a short weekday and date per locale', () => {
+    expect(formatDayLabel(D, 'th')).toBe('ส. 12 ธ.ค.');
+    expect(formatDayLabel(D, 'en')).toBe('Sat 12 Dec');
+  });
+});
+
+describe('formatNumber and formatSigned', () => {
+  it('uses Latin digits in both locales', () => {
+    expect(formatNumber(1234, 'th')).toBe('1,234');
+    expect(formatNumber(1234, 'en')).toBe('1,234');
+  });
+  it('signs a balance', () => {
+    expect(formatSigned(3, 'en')).toBe('+3');
+    expect(formatSigned(-2, 'th')).toBe('-2');
+    expect(formatSigned(0, 'th')).toBe('0');
+  });
+});

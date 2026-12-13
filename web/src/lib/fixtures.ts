@@ -1,3 +1,6 @@
+import { formatDayLabel } from '../i18n/format';
+import type { TFn } from '../i18n/I18nProvider';
+import type { Locale } from '../i18n/translate';
 import type { FixtureStatus, GwFile, GwFixture, GwPlayer } from './gwFile';
 
 const TZ = 'Asia/Bangkok';
@@ -30,7 +33,7 @@ export interface FixtureRow {
   status: FixtureStatus;
   /** Kickoff, ISO 8601 as in the file. */
   ko: string;
-  /** "FT", "LIVE ณ HH:MM" (file update time) or the Bangkok kickoff time. */
+  /** "FT", "LIVE at HH:MM" (file update time) or the Bangkok kickoff time. */
   statusLabel: string;
   homeShort: string;
   awayShort: string;
@@ -45,7 +48,7 @@ export interface FixtureRow {
 export interface FixtureDay {
   /** Bangkok date, YYYY-MM-DD. */
   key: string;
-  /** Thai weekday and date, e.g. "ส. 12 ธ.ค.". */
+  /** Weekday and date in the active locale (Bangkok time). */
   label: string;
   fixtures: FixtureRow[];
 }
@@ -66,18 +69,14 @@ function bangkokTime(d: Date): string {
   return `${p.hour}:${p.minute}`;
 }
 
-function dayLabel(d: Date): string {
-  return new Intl.DateTimeFormat('th-TH', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).format(d);
-}
-
-function statusLabel(fx: GwFixture, ko: Date, updatedAt: string): string {
+function statusLabel(fx: GwFixture, ko: Date, updatedAt: string, t: TFn): string {
   switch (fx.status) {
     case 'ft':
     case 'ft_provisional':
-      return 'FT';
+      return t('fx.status_ft');
     case 'live': {
       const u = new Date(updatedAt);
-      return Number.isNaN(u.getTime()) ? 'LIVE' : `LIVE ณ ${bangkokTime(u)}`;
+      return Number.isNaN(u.getTime()) ? t('fx.status_live') : t('fx.status_live_at', { time: bangkokTime(u) });
     }
     default:
       return bangkokTime(ko);
@@ -107,7 +106,7 @@ function chipsFor(players: GwPlayer[], owners: Map<number, { short: string }>): 
 }
 
 /** Fixture day blocks in Bangkok time. Fixtures without a kickoff (postponed) are left out. */
-export function fixtureDays(file: GwFile, ownersById: Map<number, { short: string }>): FixtureDay[] {
+export function fixtureDays(file: GwFile, ownersById: Map<number, { short: string }>, t: TFn, locale: Locale): FixtureDay[] {
   const dated = file.fixtures
     .filter((fx): fx is GwFixture & { ko: string } => fx.ko !== null && !Number.isNaN(new Date(fx.ko).getTime()))
     .sort((a, b) => new Date(a.ko).getTime() - new Date(b.ko).getTime() || a.id - b.id);
@@ -116,7 +115,7 @@ export function fixtureDays(file: GwFile, ownersById: Map<number, { short: strin
   for (const fx of dated) {
     const ko = new Date(fx.ko);
     const key = bangkokDayKey(ko);
-    const day = days.get(key) ?? { key, label: dayLabel(ko), fixtures: [] };
+    const day = days.get(key) ?? { key, label: formatDayLabel(ko, locale), fixtures: [] };
     days.set(key, day);
 
     const inFixture = file.players.filter((p) => (p.team === fx.home || p.team === fx.away) && p.owners.length > 0);
@@ -124,7 +123,7 @@ export function fixtureDays(file: GwFile, ownersById: Map<number, { short: strin
       id: fx.id,
       status: fx.status,
       ko: fx.ko,
-      statusLabel: statusLabel(fx, ko, file.updated_at),
+      statusLabel: statusLabel(fx, ko, file.updated_at, t),
       homeShort: file.teams[String(fx.home)]?.short ?? `#${fx.home}`,
       awayShort: file.teams[String(fx.away)]?.short ?? `#${fx.away}`,
       homeCode: file.teams[String(fx.home)]?.code ?? null,

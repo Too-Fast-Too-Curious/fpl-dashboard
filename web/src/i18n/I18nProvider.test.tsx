@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { I18nProvider, useT } from './I18nProvider';
+import { LangToggle } from './LangToggle';
+import { LANG_STORAGE_KEY } from './locale';
+
+function Probe() {
+  const t = useT();
+  return <p data-testid="probe">{t('zone.win')}</p>;
+}
+
+function setup(url = '/fpl-dashboard/?gw=3') {
+  window.history.replaceState(null, '', url);
+  return render(
+    <I18nProvider>
+      <LangToggle />
+      <Probe />
+    </I18nProvider>,
+  );
+}
+
+beforeEach(() => {
+  window.localStorage.clear();
+  document.documentElement.lang = 'th';
+});
+afterEach(cleanup);
+
+describe('I18nProvider', () => {
+  it('defaults to Thai and sets <html lang>', () => {
+    setup();
+    expect(screen.getByTestId('probe').textContent).toBe('กินฟรี');
+    expect(document.documentElement.lang).toBe('th');
+    expect(window.location.search).toBe('?gw=3');
+  });
+
+  it('switches to English: text, html lang, ?lang=en and localStorage', () => {
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: 'English' }));
+    expect(screen.getByTestId('probe').textContent).toBe('Free coffee');
+    expect(document.documentElement.lang).toBe('en');
+    expect(window.location.search).toBe('?gw=3&lang=en');
+    expect(window.localStorage.getItem(LANG_STORAGE_KEY)).toBe('en');
+    expect(screen.getByRole('button', { name: 'English' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('switching back to Thai drops ?lang from the URL', () => {
+    setup('/fpl-dashboard/?lang=en&gw=3');
+    expect(screen.getByTestId('probe').textContent).toBe('Free coffee');
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'ภาษาไทย' })));
+    expect(window.location.search).toBe('?gw=3');
+    expect(window.localStorage.getItem(LANG_STORAGE_KEY)).toBe('th');
+  });
+
+  it('remembers the choice on the next visit', () => {
+    window.localStorage.setItem(LANG_STORAGE_KEY, 'en');
+    setup('/fpl-dashboard/');
+    expect(screen.getByTestId('probe').textContent).toBe('Free coffee');
+  });
+});

@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { useT } from '../i18n/I18nProvider';
 import { shortName } from '../lib/charts';
 import type { Manager } from '../lib/league';
 import { clubFor, lookFor, type Supporters } from '../lib/supporters';
@@ -11,7 +12,7 @@ interface Props {
   prompt: boolean;
   myId: number | null;
   compare: number | null;
-  /** The picker was opened from "เปลี่ยน" (close = cancel, not dismiss). */
+  /** The picker was opened from the change button (close = cancel, not dismiss). */
   canCancel: boolean;
   onChoose: (id: number) => void;
   onClose: () => void;
@@ -24,6 +25,7 @@ function Avatar({ id, supporters, size }: { id: number; supporters: Supporters; 
 }
 
 export function MyTeamBar(p: Props) {
+  const t = useT();
   const name = (id: number) => p.managers.find((m) => m.id === id)?.team_name ?? '';
 
   if (p.prompt) {
@@ -31,9 +33,9 @@ export function MyTeamBar(p: Props) {
       <div className="myteam-prompt" role="group" aria-labelledby="myteam-q">
         <div className="myteam-head">
           <p id="myteam-q" className="myteam-q">
-            ทีมไหนคือคุณ?
+            {t('myteam.question')}
           </p>
-          <button type="button" className="icon-btn" aria-label={p.canCancel ? 'ยกเลิก' : 'ปิด ไม่เลือกทีม'} onClick={p.onClose}>
+          <button type="button" className="icon-btn" aria-label={p.canCancel ? t('myteam.cancel') : t('myteam.dismiss')} onClick={p.onClose}>
             <X size={18} aria-hidden="true" />
           </button>
         </div>
@@ -53,7 +55,7 @@ export function MyTeamBar(p: Props) {
             </button>
           ))}
         </div>
-        <p className="myteam-note">ไฮไลต์ทีมคุณในทุกกราฟ จำไว้ในเครื่องนี้เท่านั้น</p>
+        <p className="myteam-note">{t('myteam.note')}</p>
       </div>
     );
   }
@@ -65,34 +67,34 @@ export function MyTeamBar(p: Props) {
           <span className="swatch swatch-me" aria-hidden="true" />
           <Avatar id={p.myId} supporters={p.supporters} size={24} />
           <span className="myteam-name">
-            <span className="sr-only">ทีมคุณ: </span>
+            <span className="sr-only">{t('myteam.yours_sr')} </span>
             {name(p.myId)}
           </span>
         </span>
       ) : (
-        <span className="myteam-who muted">ยังไม่ได้เลือกทีมคุณ</span>
+        <span className="myteam-who muted">{t('myteam.none')}</span>
       )}
       <button
         type="button"
         className="link-btn"
-        aria-label={p.myId !== null ? 'เปลี่ยนทีมของคุณ' : 'เลือกทีมของคุณ'}
+        aria-label={p.myId !== null ? t('myteam.change_aria') : t('myteam.choose_aria')}
         onClick={p.onChange}
       >
-        {p.myId !== null ? 'เปลี่ยน' : 'เลือกทีม'}
+        {p.myId !== null ? t('myteam.change') : t('myteam.choose')}
       </button>
       {p.compare !== null ? (
         <span className="myteam-who">
           <span className="swatch swatch-cmp" aria-hidden="true" />
           <span className="myteam-name">
-            <span className="muted">เทียบกับ </span>
+            <span className="muted">{t('myteam.compare_with')} </span>
             <span title={name(p.compare)}>{shortName(name(p.compare), 10)}</span>
           </span>
-          <button type="button" className="link-btn" aria-label="ล้างทีมที่เทียบ" onClick={p.onClearCompare}>
-            ล้าง
+          <button type="button" className="link-btn" aria-label={t('myteam.clear_compare_aria')} onClick={p.onClearCompare}>
+            {t('myteam.clear')}
           </button>
         </span>
       ) : (
-        <span className="myteam-hint">{p.myId !== null ? 'แตะทีมอื่นเพื่อเทียบ' : 'แตะทีมเพื่อไฮไลต์'}</span>
+        <span className="myteam-hint">{p.myId !== null ? t('myteam.hint_compare') : t('myteam.hint_highlight')}</span>
       )}
     </div>
   );

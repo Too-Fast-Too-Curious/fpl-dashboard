@@ -257,6 +257,40 @@ button {
   cursor: not-allowed;
 }
 
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+}
+
+.lang-btn {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  opacity: 0.65;
+  cursor: pointer;
+  transition: opacity var(--dur) ease;
+}
+
+.lang-btn[aria-pressed='true'] {
+  opacity: 1;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.lang-btn:hover {
+  opacity: 1;
+}
+
 .updated {
   font-size: 0.75rem;
   opacity: 0.8;

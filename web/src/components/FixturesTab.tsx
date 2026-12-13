@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { useLocale, useT } from '../i18n/I18nProvider';
 import { fixtureDays, type FixturePlayerRow, type FixtureRow, type OwnerChip } from '../lib/fixtures';
-import { hasOwners, NO_OWNERS_TEXT, ownerInitials, rowAriaLabel, statParts, statusView } from '../lib/fixtureUi';
+import { hasOwners, ownerInitials, rowAriaLabel, statParts, statusView } from '../lib/fixtureUi';
 import { useGwFile } from '../lib/gwFile';
 import type { Manager } from '../lib/league';
 import { PlImage } from './PlImage';
@@ -38,6 +39,7 @@ function Badge({ code, short }: { code: number | null; short: string }) {
 type Names = ReadonlyMap<number, string>;
 
 function Chips({ chips, names, onOpen }: { chips: OwnerChip[]; names: Names; onOpen: (id: number) => void }) {
+  const t = useT();
   return (
     <ul className="fx-chips">
       {chips.map((c) => (
@@ -47,7 +49,9 @@ function Chips({ chips, names, onOpen }: { chips: OwnerChip[]; names: Names; onO
             className={`fx-chip${c.captain ? ' is-cap' : ''}${c.bench ? ' is-bench' : ''}`}
             aria-haspopup="dialog"
             title={names.get(c.id) ?? c.short}
-            aria-label={`${names.get(c.id) ?? c.short}${c.captain ? ' (กัปตัน)' : c.bench ? ' (สำรอง)' : ''} — ดูทีม`}
+            aria-label={t(c.captain ? 'fx.chip_aria_captain' : c.bench ? 'fx.chip_aria_bench' : 'fx.chip_aria', {
+              name: names.get(c.id) ?? c.short,
+            })}
             onClick={() => onOpen(c.id)}
           >
             {c.short}
@@ -59,7 +63,8 @@ function Chips({ chips, names, onOpen }: { chips: OwnerChip[]; names: Names; onO
 }
 
 function PlayerLine({ p, names, onOpen }: { p: FixturePlayerRow; names: Names; onOpen: (id: number) => void }) {
-  const stats = statParts(p);
+  const t = useT();
+  const stats = statParts(p, t);
   return (
     <li className="fx-player">
       <PlImage
@@ -77,13 +82,13 @@ function PlayerLine({ p, names, onOpen }: { p: FixturePlayerRow; names: Names; o
       <div className="fx-player-main">
         <div className="fx-player-top">
           <span className="fx-player-name">{p.name}</span>
-          <span className="fx-pts num" title="คะแนนรวมทั้ง GW (ไม่ใช่เฉพาะนัดนี้)">
-            รวม GW <strong>{p.gwPts}</strong>
+          <span className="fx-pts num" title={t('fx.gw_total_title')}>
+            {t('fx.gw_total')} <strong>{p.gwPts}</strong>
           </span>
         </div>
         <div className="fx-stats">
           {stats.length === 0 ? (
-            <span className="fx-muted">ไม่มีประตู/แอสซิสต์/โบนัสในนัดนี้</span>
+            <span className="fx-muted">{t('fx.no_stats')}</span>
           ) : (
             stats.map((s) => (
               <span key={s.key} className="fx-stat">
@@ -99,8 +104,9 @@ function PlayerLine({ p, names, onOpen }: { p: FixturePlayerRow; names: Names; o
 }
 
 function FixtureItem({ row, now, names, onOpen }: { row: FixtureRow; now: Date; names: Names; onOpen: (id: number) => void }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
-  const view = statusView(row, now);
+  const view = statusView(row, now, t);
   const owned = hasOwners(row);
   const panelId = `fx-${row.id}`;
   const score = view.showScore && row.homeScore !== null && row.awayScore !== null;
@@ -111,14 +117,14 @@ function FixtureItem({ row, now, names, onOpen }: { row: FixtureRow; now: Date; 
         className="fx-main"
         aria-expanded={open}
         aria-controls={open && owned ? panelId : undefined}
-        aria-label={rowAriaLabel(row, view)}
+        aria-label={rowAriaLabel(row, view, t)}
         onClick={() => setOpen((v) => !v)}
       >
         <span className="fx-team fx-home">
           <span className="fx-short">{row.homeShort}</span>
           <Badge code={row.homeCode} short={row.homeShort} />
         </span>
-        <span className="fx-score num">{score ? `${row.homeScore} – ${row.awayScore}` : 'vs'}</span>
+        <span className="fx-score num">{score ? `${row.homeScore} – ${row.awayScore}` : t('fx.vs')}</span>
         <span className="fx-team fx-away">
           <Badge code={row.awayCode} short={row.awayShort} />
           <span className="fx-short">{row.awayShort}</span>
@@ -129,7 +135,7 @@ function FixtureItem({ row, now, names, onOpen }: { row: FixtureRow; now: Date; 
         </span>
         <ChevronDown size={16} aria-hidden="true" className="fx-caret" />
       </button>
-      {owned ? <Chips chips={row.owners} names={names} onOpen={onOpen} /> : <p className="fx-empty">{NO_OWNERS_TEXT}</p>}
+      {owned ? <Chips chips={row.owners} names={names} onOpen={onOpen} /> : <p className="fx-empty">{t('fx.no_owners')}</p>}
       {open && owned && (
         <div id={panelId} className="fx-detail">
           <ul className="fx-players">
@@ -144,6 +150,8 @@ function FixtureItem({ row, now, names, onOpen }: { row: FixtureRow; now: Date; 
 }
 
 export function FixturesTab({ gw, managers, onOpen, now }: Props) {
+  const t = useT();
+  const { locale } = useLocale();
   const file = useGwFile(gw);
   const [tick, setTick] = useState(() => new Date());
   useEffect(() => {
@@ -157,18 +165,18 @@ export function FixturesTab({ gw, managers, onOpen, now }: Props) {
     if (file.state !== 'ready' || !file.file) return null;
     const initials = ownerInitials(managers);
     const owners = new Map(managers.map((m) => [m.id, { short: initials.get(m.id) ?? '?' }]));
-    return fixtureDays(file.file, owners);
-  }, [file, managers]);
+    return fixtureDays(file.file, owners, t, locale);
+  }, [file, managers, t, locale]);
 
   return (
     <section className="panel fx" aria-labelledby="fx-heading">
       <h2 id="fx-heading" className="panel-title">
-        ฟิกซ์เจอร์ GW {gw} <span className="card-sub">แตะแถวเพื่อดูนักเตะ</span>
+        {t('fx.title', { gw })} <span className="card-sub">{t('fx.hint')}</span>
       </h2>
-      {file.state === 'loading' && <p className="fx-note">กำลังโหลด…</p>}
-      {file.state === 'missing' && <p className="fx-note">ยังไม่มีข้อมูลฟิกซ์เจอร์ของ GW นี้</p>}
-      {file.state === 'error' && <p className="fx-note">โหลดข้อมูลฟิกซ์เจอร์ไม่สำเร็จ ลองใหม่อีกครั้งภายหลัง</p>}
-      {days && days.length === 0 && <p className="fx-note">ไม่มีนัดในสัปดาห์นี้</p>}
+      {file.state === 'loading' && <p className="fx-note">{t('fx.loading')}</p>}
+      {file.state === 'missing' && <p className="fx-note">{t('fx.missing')}</p>}
+      {file.state === 'error' && <p className="fx-note">{t('fx.error')}</p>}
+      {days && days.length === 0 && <p className="fx-note">{t('fx.empty')}</p>}
       {days?.map((d) => (
         <div key={d.key} className="fx-day">
           <h3 className="fx-day-head">{d.label}</h3>

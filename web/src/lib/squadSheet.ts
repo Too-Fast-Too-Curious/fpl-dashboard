@@ -1,3 +1,4 @@
+import type { TFn } from '../i18n/I18nProvider';
 import type { SquadRow, SquadView } from './squad';
 
 /** Armband badge from the API flags; the multiplier text always comes from `mult` (flags do not move). */
@@ -6,9 +7,9 @@ export function armband(r: SquadRow): { badge: 'C' | 'V' | null; mult: string | 
   return { badge, mult: badge && r.mult > 1 ? `×${r.mult}` : null };
 }
 
-export function autosubMark(a: SquadRow['autosub']): { glyph: string; label: string } | null {
-  if (a === 'in') return { glyph: '↑', label: 'ลงแทน' };
-  if (a === 'out') return { glyph: '↓', label: 'ถูกเปลี่ยนออก' };
+export function autosubMark(a: SquadRow['autosub'], t: TFn): { glyph: string; label: string } | null {
+  if (a === 'in') return { glyph: '↑', label: t('sq.autosub_in') };
+  if (a === 'out') return { glyph: '↓', label: t('sq.autosub_out') };
   return null;
 }
 
