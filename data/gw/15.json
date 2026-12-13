@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 15,
-  "updated_at": "2026-12-13T23:37:17+07:00",
+  "updated_at": "2026-12-13T23:42:35+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -452,7 +452,7 @@
       "home_score": 0,
       "away_score": 0,
       "status": "live",
-      "minutes": 5,
+      "minutes": 10,
       "goals": [],
       "assists": [],
       "bonus": []
@@ -687,7 +687,7 @@
       "pos": 3,
       "code": 226944,
       "pts": 1,
-      "min": 5,
+      "min": 10,
       "owners": [
         2962757
       ],
@@ -699,15 +699,16 @@
           "s": [
             [
               "minutes",
-              5,
+              10,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 3,
-        "expected_goals_conceded": 0.04
+        "bps": 5,
+        "defensive_contribution": 4,
+        "expected_goals_conceded": 0.09
       }
     },
     {
@@ -717,7 +718,7 @@
       "pos": 3,
       "code": 614071,
       "pts": 1,
-      "min": 5,
+      "min": 10,
       "owners": [],
       "captains": [],
       "bench": [],
@@ -727,7 +728,7 @@
           "s": [
             [
               "minutes",
-              5,
+              10,
               1
             ]
           ]
@@ -735,7 +736,7 @@
       ],
       "st": {
         "bps": 4,
-        "expected_goals_conceded": 0.04
+        "expected_goals_conceded": 0.09
       }
     },
     {
@@ -1160,7 +1161,7 @@
       "pos": 4,
       "code": 517052,
       "pts": 1,
-      "min": 5,
+      "min": 10,
       "owners": [
         165116,
         2575232,
@@ -1181,7 +1182,7 @@
           "s": [
             [
               "minutes",
-              5,
+              10,
               1
             ]
           ]
@@ -1189,7 +1190,7 @@
       ],
       "st": {
         "bps": 3,
-        "expected_goals_conceded": 0.04
+        "expected_goals_conceded": 0.09
       }
     },
     {
@@ -2141,7 +2142,7 @@
       "pos": 1,
       "code": 433969,
       "pts": 1,
-      "min": 5,
+      "min": 10,
       "owners": [
         2962757
       ],
@@ -2153,7 +2154,7 @@
           "s": [
             [
               "minutes",
-              5,
+              10,
               1
             ]
           ]
@@ -2161,7 +2162,7 @@
       ],
       "st": {
         "bps": 3,
-        "expected_goals_conceded": 0.04
+        "expected_goals_conceded": 0.09
       }
     },
     {
