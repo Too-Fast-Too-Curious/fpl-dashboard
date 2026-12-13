@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 15,
-  "updated_at": "2026-12-14T01:17:50+07:00",
+  "updated_at": "2026-12-14T01:23:06+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -450,16 +450,16 @@
       "home": 7,
       "away": 2,
       "home_score": 0,
-      "away_score": 5,
+      "away_score": 6,
       "status": "live",
-      "minutes": 85,
+      "minutes": 90,
       "goals": [
         [
-          52,
-          2
+          166,
+          3
         ],
         [
-          166,
+          52,
           2
         ],
         [
@@ -468,6 +468,10 @@
         ]
       ],
       "assists": [
+        [
+          41,
+          1
+        ],
         [
           45,
           1
@@ -729,8 +733,8 @@
       "team": 2,
       "pos": 3,
       "code": 226944,
-      "pts": 3,
-      "min": 85,
+      "pts": 5,
+      "min": 90,
       "owners": [
         2962757
       ],
@@ -742,20 +746,25 @@
           "s": [
             [
               "minutes",
-              85,
+              90,
               2
             ],
             [
               "clean_sheets",
               1,
               1
+            ],
+            [
+              "defensive_contribution",
+              12,
+              2
             ]
           ]
         }
       ],
       "st": {
         "bps": 10,
-        "defensive_contribution": 11,
+        "defensive_contribution": 12,
         "expected_goals": 0.02,
         "expected_goals_conceded": 1.0
       }
@@ -1237,8 +1246,8 @@
       "team": 2,
       "pos": 4,
       "code": 517052,
-      "pts": 16,
-      "min": 85,
+      "pts": 20,
+      "min": 90,
       "owners": [
         165116,
         2575232,
@@ -1259,13 +1268,13 @@
           "s": [
             [
               "minutes",
-              85,
+              90,
               2
             ],
             [
               "goals_scored",
-              2,
-              8
+              3,
+              12
             ],
             [
               "assists",
@@ -1281,9 +1290,9 @@
         }
       ],
       "st": {
-        "bps": 68,
+        "bps": 94,
         "defensive_contribution": 1,
-        "expected_goals": 1.48,
+        "expected_goals": 2.29,
         "expected_assists": 0.03,
         "expected_goals_conceded": 1.0
       }
@@ -2237,7 +2246,7 @@
       "pos": 1,
       "code": 433969,
       "pts": 6,
-      "min": 85,
+      "min": 90,
       "owners": [
         2962757
       ],
@@ -2249,7 +2258,7 @@
           "s": [
             [
               "minutes",
-              85,
+              90,
               2
             ],
             [
@@ -3331,62 +3340,62 @@
     "standings": [
       {
         "id": 2962757,
-        "raw": 75,
+        "raw": 81,
         "hit": 0,
-        "net": 75,
+        "net": 81,
         "captain_points": 12,
         "tb": [
           6,
           3,
-          4
+          5
         ]
       },
       {
         "id": 4841479,
-        "raw": 66,
+        "raw": 70,
         "hit": 0,
-        "net": 66,
+        "net": 70,
         "captain_points": 12,
         "tb": [
           6,
           3,
-          4
+          5
         ]
       },
       {
         "id": 8145626,
-        "raw": 59,
+        "raw": 63,
         "hit": 0,
-        "net": 59,
+        "net": 63,
         "captain_points": 12,
         "tb": [
           6,
           3,
+          5
+        ]
+      },
+      {
+        "id": 5082652,
+        "raw": 62,
+        "hit": 0,
+        "net": 62,
+        "captain_points": 40,
+        "tb": [
+          20,
+          6,
           4
         ]
       },
       {
         "id": 165116,
-        "raw": 55,
+        "raw": 59,
         "hit": 0,
-        "net": 55,
+        "net": 59,
         "captain_points": 6,
         "tb": [
           3,
           2,
-          4
-        ]
-      },
-      {
-        "id": 5082652,
-        "raw": 54,
-        "hit": 0,
-        "net": 54,
-        "captain_points": 32,
-        "tb": [
-          16,
-          6,
-          3
+          5
         ]
       },
       {
