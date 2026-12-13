@@ -51,7 +51,11 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           GATE_DUE: ${{ steps.gate.outputs.due }}
+          GATE_OUTCOME: ${{ steps.gate.outcome }}
         run: |
+          if [ "$GATE_OUTCOME" = "failure" ]; then
+            echo "::warning title=gate::schedule gate crashed; running the bot anyway"
+          fi
           if [ "$EVENT" = "schedule" ] && [ "$GATE_DUE" = "false" ]; then
             echo "due=false" >> "$GITHUB_OUTPUT"
           else

@@ -7,6 +7,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- A crashed schedule gate now shows a warning on the run instead of passing silently.
+
 ## [1.0.1] - 2026-12-13
 
 ### Changed
