@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 15,
-  "updated_at": "2026-12-13T23:33:36+07:00",
+  "updated_at": "2026-12-13T23:37:17+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -452,7 +452,7 @@
       "home_score": 0,
       "away_score": 0,
       "status": "live",
-      "minutes": 1,
+      "minutes": 5,
       "goals": [],
       "assists": [],
       "bonus": []
@@ -687,7 +687,7 @@
       "pos": 3,
       "code": 226944,
       "pts": 1,
-      "min": 1,
+      "min": 5,
       "owners": [
         2962757
       ],
@@ -699,14 +699,15 @@
           "s": [
             [
               "minutes",
-              1,
+              5,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 3
+        "bps": 3,
+        "expected_goals_conceded": 0.04
       }
     },
     {
@@ -716,7 +717,7 @@
       "pos": 3,
       "code": 614071,
       "pts": 1,
-      "min": 1,
+      "min": 5,
       "owners": [],
       "captains": [],
       "bench": [],
@@ -726,14 +727,15 @@
           "s": [
             [
               "minutes",
-              1,
+              5,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 3
+        "bps": 4,
+        "expected_goals_conceded": 0.04
       }
     },
     {
@@ -1158,7 +1160,7 @@
       "pos": 4,
       "code": 517052,
       "pts": 1,
-      "min": 1,
+      "min": 5,
       "owners": [
         165116,
         2575232,
@@ -1179,14 +1181,15 @@
           "s": [
             [
               "minutes",
-              1,
+              5,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 3
+        "bps": 3,
+        "expected_goals_conceded": 0.04
       }
     },
     {
@@ -2138,7 +2141,7 @@
       "pos": 1,
       "code": 433969,
       "pts": 1,
-      "min": 1,
+      "min": 5,
       "owners": [
         2962757
       ],
@@ -2150,14 +2153,15 @@
           "s": [
             [
               "minutes",
-              1,
+              5,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 3
+        "bps": 3,
+        "expected_goals_conceded": 0.04
       }
     },
     {
