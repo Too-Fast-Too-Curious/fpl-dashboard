@@ -7,6 +7,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Finished gameweeks get the full points breakdown too: the bot adds the missing `exp` to final
+  GW files (only that field, at most 5 GWs a run, only when the lines add up to the player's
+  points), so tapping a player in GW1–14 shows minutes, goals, assists, clean sheets, defensive
+  contribution, saves, cards and bonus that sum to the total.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added

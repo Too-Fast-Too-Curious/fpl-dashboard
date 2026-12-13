@@ -429,6 +429,83 @@ class ExplainTest(unittest.TestCase):
         self.assertNotIn("points_modification", text)
 
 
+class AddBreakdownsTest(unittest.TestCase):
+    def frozen(self, gw, *players, final=True):
+        return {"schema_version": 1, "gw": gw, "final": final, "fixtures": [],
+                "players": [dict(p) for p in players], "squads": {}}
+
+    def write(self, root, data):
+        gwdir = root / "data" / "gw"
+        gwdir.mkdir(parents=True, exist_ok=True)
+        path = gwdir / ("%d.json" % data["gw"])
+        path.write_text(export._dumps(data), encoding="utf-8")
+        return path
+
+    def live(self, el, *blocks):
+        return {el: {"id": el, "stats": {}, "explain": list(blocks)}}
+
+    def test_adds_only_exp_and_keeps_everything_else(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            old = self.frozen(3, {"el": 9001, "name": "Striker", "pts": 10, "min": 90})
+            path = self.write(root, old)
+            live = self.live(9001, explain(145, ("minutes", 90, 2), ("goals_scored", 2, 8),
+                                           ("bps", 40, 0)))
+            done = export.add_breakdowns(root, [3], lambda n: live)
+            self.assertEqual(done, [3])
+            text = path.read_text(encoding="utf-8")
+            self.assertFalse(text.endswith("\n"))
+            new = json.loads(text)
+            player = new["players"][0]
+            self.assertEqual(player["exp"], [{"fx": 145, "s": [
+                ["minutes", 90, 2], ["goals_scored", 2, 8]]}])
+            self.assertEqual(list(player)[-1], "exp")
+            del player["exp"]
+            self.assertEqual(new, old)
+
+    def test_skips_a_player_whose_breakdown_does_not_add_up(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            path = self.write(root, self.frozen(
+                3, {"el": 9001, "pts": 7}, {"el": 9002, "pts": 2}))
+            live = {**self.live(9001, explain(145, ("minutes", 90, 2))),
+                    **self.live(9002, explain(145, ("minutes", 90, 2)))}
+            export.add_breakdowns(root, [3], lambda n: live)
+            players = {p["el"]: p for p in json.loads(path.read_text())["players"]}
+            self.assertNotIn("exp", players[9001])
+            self.assertEqual(players[9002]["exp"], [{"fx": 145, "s": [["minutes", 90, 2]]}])
+
+    def test_blank_player_gets_an_empty_breakdown(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            path = self.write(root, self.frozen(3, {"el": 9010, "pts": 0}))
+            export.add_breakdowns(root, [3], lambda n: {})
+            self.assertEqual(json.loads(path.read_text())["players"][0]["exp"], [])
+
+    def test_skips_live_files_and_files_that_have_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.write(root, self.frozen(1, {"el": 9001, "pts": 0}, final=False))
+            self.write(root, self.frozen(2, {"el": 9001, "pts": 0, "exp": []}))
+            fetched = []
+            done = export.add_breakdowns(root, [1, 2, 3], lambda n: fetched.append(n) or {})
+            self.assertEqual((done, fetched), ([], []))
+
+    def test_limit_and_stop_on_failed_fetch(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for n in range(1, 5):
+                self.write(root, self.frozen(n, {"el": 9001, "pts": 0}))
+            fetched = []
+            done = export.add_breakdowns(root, range(1, 5), lambda n: fetched.append(n) or {},
+                                         limit=2)
+            self.assertEqual((done, fetched), ([1, 2], [1, 2]))
+            done = export.add_breakdowns(root, range(1, 5), lambda n: None)
+            self.assertEqual(done, [])
+            self.assertNotIn("exp", json.loads(
+                (root / "data" / "gw" / "3.json").read_text())["players"][0])
+
+
 class BackfillTest(unittest.TestCase):
     def test_backfill_limited_and_skips_existing(self):
         with tempfile.TemporaryDirectory() as d:

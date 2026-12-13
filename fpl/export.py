@@ -313,6 +313,48 @@ def gw_file_complete(data):
     return all("tb" in row for row in standings)
 
 
+def _needs_breakdown(data):
+    return (isinstance(data, dict) and data.get("final") is True
+            and any(isinstance(p, dict) and "exp" not in p for p in data.get("players") or []))
+
+
+def add_breakdowns(root, gws, live_of, *, limit=5):
+    """Add the ``exp`` points breakdown to final GW files written before it existed.
+
+    Only the missing ``exp`` of each player is added; every other field stays as it is, so a
+    frozen file is never otherwise rewritten. ``live_of(n)`` returns ``{element id: live
+    element}`` for GW ``n``, or None to stop (for example after an API error). A player's breakdown is added only when its points add up to the
+    stored ``pts`` (a final GW has no provisional bonus); otherwise that player keeps none and
+    the dashboard shows the shorter fallback. At most ``limit`` GWs are fetched per call.
+    Returns the GWs whose file changed.
+    """
+    gw_dir = Path(root) / "data" / "gw"
+    done, attempts = [], 0
+    for n in sorted(gws):
+        if attempts >= limit:
+            break
+        path = gw_dir / f"{n}.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not _needs_breakdown(data):
+            continue
+        attempts += 1
+        live = live_of(n)
+        if live is None:
+            break
+        for p in data["players"]:
+            if not isinstance(p, dict) or "exp" in p:
+                continue
+            exp = _explain(live.get(p.get("el")), {})
+            if sum(line[2] for item in exp for line in item["s"]) == p.get("pts"):
+                p["exp"] = exp
+        if write_if_changed(path, data):
+            done.append(n)
+    return done
+
+
 def backfill_gw_files(root, gws, build_gw, *, limit=5):
     gw_dir = Path(root) / "data" / "gw"
     done, attempts = [], 0

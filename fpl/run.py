@@ -537,6 +537,18 @@ def _run(env, api, line, root, now, clock, sent):
         _apply_tb(league, filled_file)
     if filled:
         log("Backfilled GWs: %s" % filled)
+    def live_of(n):
+        try:
+            return {e["id"]: e for e in api.live(n).get("elements", [])}
+        except FplError as exc:
+            log("Points breakdown backfill stopped early (%s); will retry next run" % exc)
+            return None
+
+    explained = export.add_breakdowns(root, range(1, gw), live_of, limit=BACKFILL_LIMIT)
+    for n in explained:
+        files_gw[str(n)] = stamp
+    if explained:
+        log("Added points breakdowns to GWs: %s" % explained)
 
     teams_out = {"schema_version": export.SCHEMA_VERSION, "season": season,
                  "teams": [{"id": t["id"], "short": t["short_name"], "name": t["name"],
