@@ -299,11 +299,24 @@ def _send(line, token, target, bp, catalog, fmt):
 
 # ---- main ------------------------------------------------------------------
 
-def main(env=os.environ, api=fpl_api, line=fpl_line, root=Path("."), now=None):
+def _utc_now():
+    return datetime.now(timezone.utc)
+
+
+def main(env=os.environ, api=fpl_api, line=fpl_line, root=Path("."), now=None,
+         clock=None):
+    # clock() is read right before each scheduled push; a fixed `now` pins it for tests.
+    sent = []
+    if clock is None:
+        clock = (lambda: now) if now else _utc_now
     try:
-        _run(env, api, line, Path(root), now or datetime.now(timezone.utc))
+        _run(env, api, line, Path(root), now or _utc_now(), clock, sent)
     except FplError as exc:
-        log("FPL API failure; nothing sent, nothing written: %s" % exc)
+        if sent:
+            log("FPL API failure; %d push(es) already sent (state saved), "
+                "the rest of the run was skipped: %s" % (len(sent), exc))
+        else:
+            log("FPL API failure; nothing sent, nothing written: %s" % exc)
     except Exception as exc:  # never fail the workflow; no message, no locals
         frames = ["%s:%d in %s" % (os.path.basename(f.filename), f.lineno, f.name)
                   for f in traceback.extract_tb(exc.__traceback__)]
@@ -313,7 +326,7 @@ def main(env=os.environ, api=fpl_api, line=fpl_line, root=Path("."), now=None):
     return 0
 
 
-def _run(env, api, line, root, now):
+def _run(env, api, line, root, now, clock, sent):
     dry = env.get("DRY_RUN") == "1"
     league_id = env.get("FPL_LEAGUE_ID")
     token = env.get("LINE_CHANNEL_ACCESS_TOKEN")
@@ -338,7 +351,8 @@ def _run(env, api, line, root, now):
         state = replace(state, last_notified_gw=latest_final)
     fixtures = api.fixtures(gw)
     force = (env.get("BOT_SEND") or "").strip().lower()
-    if force in ("live", "final"):
+    force_send = force in ("live", "final")
+    if force_send:
         plans = decide.forced_plans(force, current, fixtures, latest_final)
     else:
         plans = decide.plan_sends(state, events, current, fixtures, now)
@@ -441,12 +455,17 @@ def _run(env, api, line, root, now):
             if plan["kind"] == "final":
                 break  # keep finals in order; retry on the next run
             continue
+        if not force_send and decide.is_quiet(clock()):
+            log("Quiet hours began during the run; not sending %s for GW%d"
+                % (plan["kind"], plan["gw"]))
+            break
         try:
             _send(line, token, target, bp, catalog, fmt)
         except LineError as exc:
             log("LINE push failed (%s); state not advanced" % exc)
             break
         pushed_members += quota.members
+        sent.append(plan["kind"])
         state = decide.record_push(state, plan, now, ids)
         log("Sent %s for GW%d" % (plan["kind"], plan["gw"]))
         _save_state(root, state, gw, now)

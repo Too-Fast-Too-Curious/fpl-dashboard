@@ -133,7 +133,7 @@ def hit_totals(league, upto_gw):
 
 
 def awards(league, gw):
-    has = {m["id"]: m.get("history", {}).get(str(gw)) for m in league["managers"]}
+    has = {m["id"]: (m.get("history") or {}).get(str(gw)) for m in league["managers"]}
     rows = [r for r in rank_gw(league, gw) if has.get(r["id"])]
 
     def pick_best(key, ok):

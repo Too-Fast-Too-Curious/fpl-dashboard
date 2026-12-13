@@ -19,6 +19,7 @@ HTTP is injected: ``get(url, headers) -> (status, body_dict)`` and
 returned, not raised. Secrets rule: the token and the raw target id never
 appear in exception messages or logs.
 """
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -90,7 +91,7 @@ def recipient_count(target_id, get=default_get, token=None):
         raise LineError("unsupported LINE target id prefix")
     try:
         status, body = get(url, _auth(token) if token else {})
-    except (OSError, ValueError):
+    except (OSError, ValueError, http.client.HTTPException):
         raise LineError("member count request failed") from None
     count = body.get("count")
     if not 200 <= status < 300 or not isinstance(count, int):
@@ -101,7 +102,7 @@ def recipient_count(target_id, get=default_get, token=None):
 def _get_int(get, path, key, token):
     try:
         status, body = get(f"{BASE_URL}{path}", _auth(token))
-    except (OSError, ValueError):
+    except (OSError, ValueError, http.client.HTTPException):
         return None, None
     if not 200 <= status < 300:
         return None, None
@@ -148,7 +149,7 @@ def push(token, target_id, messages, post=default_post):
     headers = {"Content-Type": "application/json", **_auth(token)}
     try:
         status, _ = post(f"{BASE_URL}/message/push", headers, payload)
-    except (OSError, ValueError):
+    except (OSError, ValueError, http.client.HTTPException):
         raise LineError("LINE push request failed") from None
     if not 200 <= status < 300:
         raise LineError(f"LINE push failed (HTTP {status})", status=status)

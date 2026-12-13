@@ -168,6 +168,12 @@ class AwardsTests(unittest.TestCase):
         self.assertEqual(a["bench_hero"], {"id": 2, "value": 9})
         self.assertIsNone(a["captain_fail"])
 
+    def test_awards_manager_with_null_history(self):
+        league = lg([mgr(1, {1: rec(50, 0, bench=0)}), mgr(2, {})])
+        league["managers"][1]["history"] = None
+        a = stats.awards(league, 1)
+        self.assertEqual(a["top_scorer"], {"id": 1, "value": 50})
+
     def test_awards_empty_league(self):
         a = stats.awards(lg([]), 1)
         self.assertEqual(set(a), {"top_scorer", "worst_hit", "captain_fail", "bench_hero"})

@@ -128,6 +128,18 @@ class PushTests(unittest.TestCase):
             line.push(TOKEN, GROUP, "x", lambda u, h, p: (400, {}))
         self.assertEqual(cm.exception.status, 400)
 
+    def test_http_exception_becomes_line_error_without_body(self):
+        import http.client
+
+        def post(u, h, p):
+            raise http.client.IncompleteRead(("partial " + TOKEN).encode())
+        with self.assertRaises(line.LineError) as cm:
+            line.push(TOKEN, GROUP, "x", post)
+        self.assertNotIn(TOKEN, str(cm.exception))
+        self.assertNotIn("partial", str(cm.exception))
+        self.assertIsNone(cm.exception.__cause__)
+        self.assertTrue(cm.exception.__suppress_context__)
+
     def test_push_raises_on_429(self):
         with self.assertRaises(line.LineError):
             line.push(TOKEN, GROUP, "x", lambda u, h, p: (429, {}))

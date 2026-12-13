@@ -161,11 +161,11 @@ class MainTest(unittest.TestCase):
         (self.root / "data").mkdir(exist_ok=True)
         (self.root / "data" / "league.json").write_text(json.dumps(body))
 
-    def run_main(self, api, line, env=None, now=MORNING):
+    def run_main(self, api, line, env=None, now=MORNING, clock=None):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             rc = bot.main(env=self.env if env is None else env, api=api,
-                                line=line, root=self.root, now=now)
+                                line=line, root=self.root, now=now, clock=clock)
         self.assertEqual(rc, 0)
         return buf.getvalue()
 
@@ -189,6 +189,20 @@ class MainTest(unittest.TestCase):
             self.assertFalse((self.root / "data" / "meta.json").exists(), name)
             self.assertEqual((self.root / "data" / "league.json").read_text(), before, name)
             self.assertIn("nothing sent", out)
+
+    def test_fpl_failure_after_a_push_logs_that_it_was_sent(self):
+        class SecondFinalDown(FakeApi):
+            def fixtures(self, gw):
+                if gw == 14:
+                    raise FplError("synthetic outage")
+                return super().fixtures(gw)
+        self.seed_state(last_notified=12)
+        line = FakeLine()
+        out = self.run_main(SecondFinalDown(), line)
+        self.assertEqual(len(line.pushed), 1)
+        self.assertEqual(self.meta()["last_notified_gw"], 13)
+        self.assertIn("FPL API failure; 1 push(es) already sent", out)
+        self.assertNotIn("nothing sent", out)
 
     def test_final_push_success_advances_state_and_exports(self):
         self.seed_state(last_notified=14)
@@ -388,6 +402,34 @@ class MainTest(unittest.TestCase):
                           line, now=now)
             self.assertEqual(line.pushed, [])
             self.assertEqual(self.meta()["last_notified_gw"], 14)
+
+    def test_run_started_before_23_does_not_push_after_23(self):
+        self.seed_state(last_notified=14)
+        line = FakeLine()
+        started = datetime(2026, 12, 13, 15, 55, tzinfo=timezone.utc)  # 22:55 Bangkok
+        late = datetime(2026, 12, 13, 16, 5, tzinfo=timezone.utc)      # 23:05 Bangkok
+        out = self.run_main(FakeApi(finished_events={15}, fixtures_state="all_done"),
+                            line, now=started, clock=lambda: late)
+        self.assertEqual(line.pushed, [])
+        self.assertEqual(self.meta()["last_notified_gw"], 14)
+        self.assertIn("Quiet hours began", out)
+
+    def test_run_still_in_hours_at_push_time_sends(self):
+        self.seed_state(last_notified=14)
+        line = FakeLine()
+        started = datetime(2026, 12, 13, 15, 55, tzinfo=timezone.utc)
+        early = datetime(2026, 12, 13, 15, 58, tzinfo=timezone.utc)    # 22:58 Bangkok
+        self.run_main(FakeApi(finished_events={15}, fixtures_state="all_done"),
+                      line, now=started, clock=lambda: early)
+        self.assertEqual(len(line.pushed), 1)
+
+    def test_forced_send_skips_the_quiet_hours_recheck(self):
+        self.seed_state(last_notified=14)
+        line = FakeLine()
+        late = datetime(2026, 12, 13, 16, 5, tzinfo=timezone.utc)
+        self.run_main(FakeApi(), line, env=dict(self.env, BOT_SEND="live"),
+                      now=MORNING, clock=lambda: late)
+        self.assertEqual(len(line.pushed), 1)
 
     def test_remaining_finals_mentioned_in_last_final(self):
         self.seed_state(last_notified=11)
