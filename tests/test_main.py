@@ -311,17 +311,6 @@ class MainTest(unittest.TestCase):
             self.assertEqual(line.pushed, [])
             self.assertEqual(self.meta()["last_notified_gw"], 14)
 
-    def test_bot_run_gate_only_morning_pushes(self):
-        self.seed_state(last_notified=14)
-        line = FakeLine()
-        env = dict(self.env, BOT_RUN="evening")
-        self.run_main(FakeApi(finished_events={15}, fixtures_state="all_done"), line, env=env)
-        self.assertEqual(line.pushed, [])
-        self.assertEqual(self.meta()["last_notified_gw"], 14)
-        env = dict(self.env, BOT_RUN="morning")
-        self.run_main(FakeApi(finished_events={15}, fixtures_state="all_done"), line, env=env)
-        self.assertEqual(len(line.pushed), 1)
-
     def test_remaining_finals_mentioned_in_last_final(self):
         self.seed_state(last_notified=11)
         line = FakeLine()
@@ -380,8 +369,9 @@ class MainTest(unittest.TestCase):
         self.assertEqual(len(line.pushed), 1)
         self.assertIn("2/3", line.pushed[0])
         self.assertEqual(self.meta()["bot"]["last_live_block_key"], "15:2")
-        self.run_main(FakeApi(), line, now=MORNING)  # cap: one live per GW
+        self.run_main(FakeApi(), line, now=MORNING)  # cap: one live per Bangkok day
         self.assertEqual(len(line.pushed), 1)
+        self.assertEqual(self.meta()["bot"]["last_live_day"], "2026-12-13")
 
     def test_fixture_in_progress_blocks_live(self):
         self.seed_state(last_notified=14)

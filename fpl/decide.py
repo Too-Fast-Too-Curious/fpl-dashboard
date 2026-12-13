@@ -1,14 +1,16 @@
 """Send decisions and bot state (standard library only; Python 3.10 compatible).
 
-Rules (user decisions of 2026-12-13, see ideas/bot-analytics-enhancement/design.md 5.4):
+Rules (user decisions of 2026-12-13, see .superpowers/sdd/plan/task-7d-brief.md):
+- Quiet hours: nothing is pushed while 23:00 <= t < 08:00 Asia/Bangkok.
 - Finals: every finished and data-checked GW after ``last_notified_gw``, oldest
-  first, at most ``MAX_FINALS_PER_RUN`` per run. A final never counts against the
-  live cap.
-- Live: at most one per GW, only on the morning run (Bangkok 07:00 <= t < 10:00,
-  tolerance for cron drift), when no fixture is in progress and more fixtures have
-  finished than at the last live of that GW. The 00:45 and 05:30 runs never push.
+  first, at most ``MAX_FINALS_PER_RUN`` per run, planned first, outside quiet hours.
+- Live: at most one per Bangkok calendar day (``last_live_day``), only when more
+  fixtures have finished than at the last live of that GW, no fixture is in
+  progress and the GW is not finished. Several lives per GW are fine.
 - State is read from ``data/meta.json`` (``bot`` block plus the top-level
   ``last_*`` fields) and falls back to ``data/league.json`` and then the legacy root ``data.json``.
+  ``last_live_day`` lives in the ``bot`` block; when absent it is migrated from the
+  Bangkok date of ``updated_at`` if a live was already sent (last_live_finished_count > 0).
 """
 import json
 from dataclasses import dataclass, field, replace
@@ -18,8 +20,8 @@ from pathlib import Path
 from fpl.line import QUOTA_FRACTION
 
 MAX_FINALS_PER_RUN = 2
-MORNING_START_HOUR = 7
-MORNING_END_HOUR = 10
+QUIET_START_HOUR = 23
+QUIET_END_HOUR = 8
 RECENT_WINDOW = 20
 
 try:
@@ -34,6 +36,7 @@ class State:
     last_notified_gw: int = 0
     last_live_gw: int = 0
     last_live_finished_count: int = 0
+    last_live_day: str = ""  # Bangkok date (YYYY-MM-DD) of the last live push
     month: str = ""
     pushes_this_month: int = 0
     pushes_this_gw: int = 0
@@ -49,6 +52,7 @@ class State:
             "pushes_this_gw": self.pushes_this_gw,
             "pushes_gw": self.pushes_gw,
             "last_live_block_key": self.last_live_block_key,
+            "last_live_day": self.last_live_day,
             "recent_template_ids": list(self.recent_template_ids[-RECENT_WINDOW:]),
         }
 
@@ -65,6 +69,16 @@ def _read_dict(path):
     return data if isinstance(data, dict) else None
 
 
+def _updated_day(src):
+    stamp = src.get("updated_at")
+    if not isinstance(stamp, str):
+        return ""
+    try:
+        return bangkok_day(datetime.fromisoformat(stamp))
+    except ValueError:
+        return ""
+
+
 def load_state(root):
     root = Path(root)
     src = _read_dict(root / "data" / "meta.json")
@@ -76,7 +90,13 @@ def load_state(root):
         return State(fresh=True)
     bot = src.get("bot") if isinstance(src.get("bot"), dict) else {}
     recent = bot.get("recent_template_ids")
+    live_count = _int(src.get("last_live_finished_count"))
+    if isinstance(bot.get("last_live_day"), str):
+        live_day = bot["last_live_day"]
+    else:  # migration: a live already recorded counts as sent on the day of the last save
+        live_day = _updated_day(src) if live_count > 0 else ""
     return State(
+        last_live_day=live_day,
         last_notified_gw=_int(src.get("last_notified_gw")),
         last_live_gw=_int(src.get("last_live_gw")),
         last_live_finished_count=_int(src.get("last_live_finished_count")),
@@ -109,8 +129,14 @@ def roll_month(state, now):
     return replace(state, month=key, pushes_this_month=0)
 
 
-def is_morning_run(now):
-    return MORNING_START_HOUR <= to_bangkok(now).hour < MORNING_END_HOUR
+def bangkok_day(now):
+    return to_bangkok(now).strftime("%Y-%m-%d")
+
+
+def is_quiet(now):
+    """23:00 <= t < 08:00 Bangkok: no pushes."""
+    hour = to_bangkok(now).hour
+    return hour >= QUIET_START_HOUR or hour < QUIET_END_HOUR
 
 
 def is_finished_fixture(fx):
@@ -125,11 +151,6 @@ def any_in_progress(gw_fixtures):
     return any(fx.get("started") and not is_finished_fixture(fx) for fx in gw_fixtures)
 
 
-def live_already_sent(state, gw):
-    return (state.last_live_block_key.startswith("%d:" % gw)
-            or (state.last_live_gw == gw and state.last_live_finished_count > 0))
-
-
 def pending_finals(state, events):
     return sorted(e["id"] for e in events
                   if e.get("finished") and e.get("data_checked")
@@ -137,8 +158,8 @@ def pending_finals(state, events):
 
 
 def plan_sends(state, events, current_event, gw_fixtures, now):
-    """Only the morning run pushes anything (finals first, then at most one live)."""
-    if not is_morning_run(now):
+    """Finals first, then at most one live per Bangkok day; nothing in quiet hours."""
+    if is_quiet(now):
         return []
     plans = [{"kind": "final", "gw": gw}
              for gw in pending_finals(state, events)[:MAX_FINALS_PER_RUN]]
@@ -151,7 +172,7 @@ def plan_sends(state, events, current_event, gw_fixtures, now):
         return plans  # all played: the final is next, no live
     prev = state.last_live_finished_count if state.last_live_gw == gw else 0
     if (done > 0 and done > prev and not any_in_progress(fixtures)
-            and not live_already_sent(state, gw)):
+            and state.last_live_day != bangkok_day(now)):
         plans.append({"kind": "live", "gw": gw, "block_key": "%d:%d" % (gw, done)})
     return plans
 
@@ -183,5 +204,6 @@ def record_push(state, plan, now, template_ids):
     else:
         done = int(plan["block_key"].split(":")[1])
         s = replace(s, last_live_gw=gw, last_live_finished_count=done,
-                    last_live_block_key=plan["block_key"])
+                    last_live_block_key=plan["block_key"],
+                    last_live_day=bangkok_day(now))
     return s

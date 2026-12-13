@@ -312,11 +312,7 @@ def _run(env, api, line, root, now):
     if state.fresh:  # no state at all: start from now, no backlog (design 7.3)
         state = replace(state, last_notified_gw=latest_final)
     fixtures = api.fixtures(gw)
-    run_kind = env.get("BOT_RUN")
-    if run_kind and run_kind != "morning":
-        plans = []  # the workflow marks non-morning crons: they never push
-    else:
-        plans = decide.plan_sends(state, events, current, fixtures, now)
+    plans = decide.plan_sends(state, events, current, fixtures, now)
     log("gw=%d finished=%d/%d last_notified=%d plans=%s" % (
         gw, decide.finished_count(fixtures), len(fixtures), state.last_notified_gw,
         [(p["kind"], p["gw"]) for p in plans]))
@@ -448,15 +444,14 @@ def _run(env, api, line, root, now):
                  "teams": [{"id": t["id"], "short": t["short_name"], "name": t["name"],
                             "code": t["code"]} for t in bootstrap["teams"]]}
     sf_path = root / "data" / "season" / "fixtures.json"
-    season_fixtures = _read_dict(sf_path)
-    if season_fixtures is None or decide.is_morning_run(now):
-        season_fixtures = {"schema_version": export.SCHEMA_VERSION, "season": season,
-                           "fixtures": [
-                               {"id": f["id"], "gw": f["event"], "ko": f.get("kickoff_time"),
-                                "home": f["team_h"], "away": f["team_a"],
-                                "fdr_home": f.get("team_h_difficulty"),
-                                "fdr_away": f.get("team_a_difficulty")}
-                               for f in api.all_fixtures() if f.get("event") is not None]}
+    # Refresh the calendar on every full run: kickoffs move and the gate reads it.
+    season_fixtures = {"schema_version": export.SCHEMA_VERSION, "season": season,
+                       "fixtures": [
+                           {"id": f["id"], "gw": f["event"], "ko": f.get("kickoff_time"),
+                            "home": f["team_h"], "away": f["team_a"],
+                            "fdr_home": f.get("team_h_difficulty"),
+                            "fdr_away": f.get("team_a_difficulty")}
+                           for f in api.all_fixtures() if f.get("event") is not None]}
 
     def changed(path, obj):
         return _read_dict(path) != obj
