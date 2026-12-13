@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyUrlUpdate, gwCeiling, parseDayParam, parseManagerParam, shouldDropManager, tabChange } from './urlParams';
+import { applyUrlUpdate, gwCeiling, gwStep, parseDayParam, parseManagerParam, shouldDropManager, tabChange } from './urlParams';
 
 describe('parseManagerParam', () => {
   it('accepts positive integers', () => {
@@ -94,5 +94,22 @@ describe('future GW rules', () => {
   it('does not touch gw otherwise', () => {
     expect(tabChange('week', 15, 15)).toEqual({ tab: 'week' });
     expect(tabChange('fixtures', 20, 15)).toEqual({ tab: 'fixtures' });
+  });
+});
+
+describe('gwStep', () => {
+  it('into a future GW sets the fixtures tab and clears the day', () => {
+    expect(gwStep(16, 15, 15, false)).toEqual({ gw: 16, tab: 'fixtures', day: null });
+    expect(gwStep(16, 15, 15, true)).toEqual({ gw: 16, tab: 'fixtures', day: null });
+  });
+  it('desktop: back from a future GW to the current GW or earlier removes the tab', () => {
+    expect(gwStep(15, 16, 15, true)).toEqual({ gw: 15, tab: null, day: null });
+    expect(applyUrlUpdate('gw=16&tab=fixtures&lang=en', gwStep(15, 16, 15, true))).toBe('gw=15&lang=en');
+  });
+  it('mobile keeps the fixtures tab when stepping back', () => {
+    expect(gwStep(15, 16, 15, false)).toEqual({ gw: 15, day: null });
+  });
+  it('within past GWs only the gw and day change', () => {
+    expect(gwStep(14, 15, 15, true)).toEqual({ gw: 14, day: null });
   });
 });

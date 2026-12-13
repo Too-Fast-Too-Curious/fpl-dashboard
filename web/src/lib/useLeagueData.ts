@@ -5,7 +5,8 @@ import { parseLeagueData, type LeagueData } from './league';
 export type LoadState =
   | { status: 'loading' }
   | { status: 'error' }
-  | { status: 'ready'; data: LeagueData; updatedAt: Date | null };
+  /** `reloadFailed`: the last reload failed; `data` is still the last good load. */
+  | { status: 'ready'; data: LeagueData; updatedAt: Date | null; reloadFailed: boolean };
 
 /** Fetch data/league.json relative to the deploy base path, with cache-busting. */
 export function useLeagueData(): { state: LoadState; reload: () => void } {
@@ -21,12 +22,18 @@ export function useLeagueData(): { state: LoadState; reload: () => void } {
         const data = parseLeagueData(await res.json());
         const lm = res.headers.get('last-modified');
         const updatedAt = lm ? new Date(lm) : null;
-        setState({ status: 'ready', data, updatedAt: updatedAt && !Number.isNaN(updatedAt.getTime()) ? updatedAt : null });
+        setState({
+          status: 'ready',
+          data,
+          updatedAt: updatedAt && !Number.isNaN(updatedAt.getTime()) ? updatedAt : null,
+          reloadFailed: false,
+        });
       })
       .catch((err: unknown) => {
         if (ctrl.signal.aborted) return;
         console.error('Failed to load data/league.json', err);
-        setState({ status: 'error' });
+        // Keep data already shown: a failed reload is a notice, not the error card.
+        setState((s) => (s.status === 'ready' ? { ...s, reloadFailed: true } : { status: 'error' }));
       });
     return () => ctrl.abort();
   }, [nonce]);

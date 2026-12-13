@@ -10,13 +10,16 @@ interface Props {
 
 export function GwStepper({ gw, maxGw, live, onChange }: Props) {
   const t = useT();
+  // aria-disabled, not disabled: a disabled button drops keyboard focus to the page at GW1 or the last GW.
+  const atFirst = gw <= 1;
+  const atLast = gw >= maxGw;
   return (
     <div className="stepper" role="group" aria-label={t('stepper.group')}>
       <button
         type="button"
         className="icon-btn"
-        onClick={() => onChange(gw - 1)}
-        disabled={gw <= 1}
+        onClick={() => !atFirst && onChange(gw - 1)}
+        aria-disabled={atFirst || undefined}
         aria-label={t('stepper.prev')}
       >
         <ChevronLeft size={22} aria-hidden="true" />
@@ -30,8 +33,8 @@ export function GwStepper({ gw, maxGw, live, onChange }: Props) {
       <button
         type="button"
         className="icon-btn"
-        onClick={() => onChange(gw + 1)}
-        disabled={gw >= maxGw}
+        onClick={() => !atLast && onChange(gw + 1)}
+        aria-disabled={atLast || undefined}
         aria-label={t('stepper.next')}
       >
         <ChevronRight size={22} aria-hidden="true" />

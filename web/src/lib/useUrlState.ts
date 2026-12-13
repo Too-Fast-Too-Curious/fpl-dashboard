@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CHART_VIEWS, type ChartView } from './charts';
+import { applySheetView } from './sheetView';
 import { applyUrlUpdate, parseManagerParam, type Tab, type UrlUpdate } from './urlParams';
 
 export type { Tab, UrlUpdate };
@@ -68,14 +69,15 @@ export function useUrlState(): [UrlState, (next: UrlUpdate) => void, () => void,
     setState(read());
   }, []);
 
-  /** Close the sheet: step back if this page opened it, otherwise just drop `m` in place. */
+  /** Close the sheet: step back if this page opened it, otherwise drop `m` and the sheet view `sv` in place. */
   const closeSheet = useCallback(() => {
     if ((window.history.state as { sheet?: boolean } | null)?.sheet) {
       if (!closing.current) window.history.back();
       closing.current = true;
       return;
     }
-    const url = `${window.location.pathname}?${applyUrlUpdate(window.location.search, { m: null })}${window.location.hash}`;
+    const query = applySheetView(applyUrlUpdate(window.location.search, { m: null }), 'lineup');
+    const url = `${window.location.pathname}?${query}${window.location.hash}`;
     window.history.replaceState(null, '', url);
     setState(read());
   }, []);

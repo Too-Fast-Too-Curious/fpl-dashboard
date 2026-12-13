@@ -7,7 +7,7 @@ import { useTheme, type ThemePref } from './lib/theme';
 import { useLeagueData } from './lib/useLeagueData';
 import { useMediaQuery } from './lib/useMediaQuery';
 import { useSeasonCalendar } from './lib/fixturesSeason';
-import { gwCeiling, shouldDropManager, tabChange } from './lib/urlParams';
+import { gwCeiling, gwStep, shouldDropManager, tabChange } from './lib/urlParams';
 import { useUrlState, type Tab } from './lib/useUrlState';
 import { FixturesTab } from './components/FixturesTab';
 import { GwStepper } from './components/GwStepper';
@@ -49,6 +49,7 @@ export default function App() {
     <Dashboard
       data={state.data}
       updatedAt={state.updatedAt}
+      reloadFailed={state.reloadFailed}
       onReload={reload}
       supporters={supporters}
       themePref={pref}
@@ -74,19 +75,23 @@ function Shell({ header, children }: { header: ReactNode; children: ReactNode })
 interface DashboardProps {
   data: LeagueData;
   updatedAt: Date | null;
+  /** The last reload failed: keep the dashboard, show a small notice. */
+  reloadFailed: boolean;
   onReload: () => void;
   supporters: Supporters;
   themePref: ThemePref;
   onTheme: (p: ThemePref) => void;
 }
 
-function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }: DashboardProps) {
+function Dashboard({ data, updatedAt, reloadFailed, onReload, supporters, themePref, onTheme }: DashboardProps) {
+  const t = useT();
   const [url, setUrl, closeSheet, dropManager, dropDay] = useUrlState();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   // Future GWs (after the current one) exist only on the fixtures tab, built from the season calendar.
   const calendar = useSeasonCalendar(isDesktop || url.tab === 'fixtures');
   const seasonLast = calendar.state === 'ready' ? calendar.calendar.lastGw : calendar.state === 'error' ? null : 'loading';
-  const gw = clampGw(url.gw ?? data.max_gw, gwCeiling(data.max_gw, url.tab, seasonLast));
+  // Desktop shows every panel, so a deep link may name a future GW without tab=fixtures.
+  const gw = clampGw(url.gw ?? data.max_gw, gwCeiling(data.max_gw, isDesktop ? 'fixtures' : url.tab, seasonLast));
   const future = gw > data.max_gw;
   const dataGw = Math.min(gw, data.max_gw);
   // The desktop layout shows every panel, so its arrows may enter the future (which then shows fixtures only).
@@ -106,8 +111,7 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
       : null;
 
   const setGw = (n: number, max: number) => {
-    const next = clampGw(n, max);
-    setUrl(next > data.max_gw ? { gw: next, tab: 'fixtures', day: null } : { gw: next, day: null });
+    setUrl(gwStep(clampGw(n, max), gw, data.max_gw, isDesktop));
   };
   const swipe = useSwipe((dir) => setGw(gw + dir, data.max_gw));
 
@@ -164,6 +168,9 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
         </>
       }
     >
+      <p className="reload-note" role="status">
+        {reloadFailed ? t('states.reload_failed') : ''}
+      </p>
       {isDesktop && future ? (
         <div className="stack">{fixturesPanel}</div>
       ) : isDesktop ? (

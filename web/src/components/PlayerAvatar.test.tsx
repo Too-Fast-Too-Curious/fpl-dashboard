@@ -153,5 +153,7 @@ describe('fallback without shared defs', () => {
       expect(el.hasAttribute('clip-path')).toBe(false);
     }
     expect((container.querySelector('svg') as SVGElement).style.getPropertyValue('--stripes')).toBe('#141414');
+    // The middle hero stripe stops inside the torso hem (about y 106.5 at x 61).
+    expect(stripes[1]!.getAttribute('d')).toContain('M61 75v31M');
   });
 });

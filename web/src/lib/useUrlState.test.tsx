@@ -35,4 +35,16 @@ describe('closeSheet', () => {
     act(() => result.current[2]());
     expect(back).toHaveBeenCalledTimes(2);
   });
+
+  it('closing a deep-linked sheet drops m and sv in place', () => {
+    window.history.replaceState(null, '', '/fpl-dashboard/?gw=15&m=1001&sv=list&lang=en');
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+    const { result } = renderHook(() => useUrlState());
+    const before = window.history.length;
+    act(() => result.current[2]());
+    expect(back).not.toHaveBeenCalled();
+    expect(window.location.search).toBe('?gw=15&lang=en');
+    expect(window.history.length).toBe(before);
+    expect(result.current[0].m).toBeNull();
+  });
 });

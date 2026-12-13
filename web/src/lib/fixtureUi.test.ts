@@ -81,7 +81,7 @@ describe('ownerInitials', () => {
     expect(init(['bhahbhah'])).toEqual(['Bh']);
   });
   it('keeps Thai combining marks attached', () => {
-    expect(init(['กาแฟ เย็น'])).toEqual(['กเ']);
+    expect(init(['กาแฟ ร้อน'])).toEqual(['กร้']);
     expect(init(['กาแฟ'])).toEqual(['กา']);
     expect(init(['ที่หนึ่ง'])).toEqual(['ที่ห']);
   });
@@ -99,6 +99,13 @@ describe('ownerInitials', () => {
   it('is stable regardless of input order', () => {
     const a = [{ id: 1, team_name: 'Red Fox' }, { id: 2, team_name: 'Rapid Frogs' }];
     expect(ownerInitials(a)).toEqual(ownerInitials([...a].reverse()));
+  });
+  it('skips a leading Thai vowel (เ แ โ ใ ไ) when choosing the initial', () => {
+    expect(init(['กาแฟ เย็น'])).toEqual(['กย็']);
+    expect(init(['เพลง ใบ ไข'])).toEqual(['พบข']);
+    expect(init(['แมวป่า'])).toEqual(['มว']);
+    expect(init(['โต๊ะ'])).toEqual(['ต๊ะ']);
+    expect(init(['เ'])).toEqual(['เ']);
   });
   it('falls back to a placeholder for an empty name', () => {
     expect(init([''])).toEqual(['?']);

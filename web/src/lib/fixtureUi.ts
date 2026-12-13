@@ -75,16 +75,25 @@ function graphemes(s: string): string[] {
 
 const upper = (g: string) => g.toLocaleUpperCase('en-US');
 
+/** Thai leading vowels are written before the consonant they follow in speech: skip one as an initial. */
+const LEADING_VOWEL = /^[\u0E40-\u0E44]/; // sara e, ae, o, ai maimuan, ai maimalai
+
+/** Graphemes of a word, without a leading Thai vowel unless that is the whole word. */
+function letters(word: string): string[] {
+  const g = graphemes(word);
+  return g.length > 1 && LEADING_VOWEL.test(g[0]!) ? g.slice(1) : g;
+}
+
 /** Initials at extension level `level` (0 = default). */
 function initialsAt(name: string, level: number): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return '?';
   if (words.length === 1) {
-    const g = graphemes(words[0]!);
+    const g = letters(words[0]!);
     return upper(g[0]!) + g.slice(1, 2 + level).join('');
   }
-  const firsts = words.slice(0, 3).map((w) => upper(graphemes(w)[0]!));
-  return firsts.join('') + graphemes(words[0]!).slice(1, 1 + level).join('');
+  const firsts = words.slice(0, 3).map((w) => upper(letters(w)[0]!));
+  return firsts.join('') + letters(words[0]!).slice(1, 1 + level).join('');
 }
 
 /**

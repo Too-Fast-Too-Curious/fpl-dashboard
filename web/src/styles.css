@@ -244,15 +244,16 @@ button {
   transition: background-color var(--dur) ease;
 }
 
-.icon-btn:hover:not(:disabled) {
+.icon-btn:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--muted);
 }
 
-.app-header .icon-btn:hover:not(:disabled) {
+.app-header .icon-btn:hover:not(:disabled, [aria-disabled='true']) {
   background: rgba(255, 255, 255, 0.12);
 }
 
-.icon-btn:disabled {
+.icon-btn:disabled,
+.icon-btn[aria-disabled='true'] {
   opacity: 0.3;
   cursor: not-allowed;
 }
@@ -1404,11 +1405,6 @@ button {
   margin: 10px 4px 0 0;
 }
 
-.cal-selected-cell {
-  outline: 2px solid var(--fg);
-  outline-offset: -2px;
-}
-
 .sheet-grid > div {
   padding: 6px 8px;
   border-radius: var(--radius-sm);
@@ -1476,6 +1472,16 @@ button {
   to {
     background-position: 0 0;
   }
+}
+
+.reload-note {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  color: var(--fg-muted);
+}
+
+.reload-note:empty {
+  display: none;
 }
 
 .error {

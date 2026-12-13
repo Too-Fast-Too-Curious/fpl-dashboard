@@ -146,12 +146,22 @@ describe('future gameweek', () => {
     await select();
     expect(heads()).toHaveLength(3);
     expect(heads().at(-1)).toBe('ยังไม่กำหนดวัน');
-    expect(screen.queryAllByRole('button', { expanded: false })).toHaveLength(0);
+    expect(document.querySelectorAll('.fx-row button')).toHaveLength(0);
+    expect(document.querySelectorAll('.fx-row [aria-expanded]')).toHaveLength(0);
     expect(document.querySelectorAll('.fx-chip')).toHaveLength(0);
     const first = document.querySelector('.fx-row')!;
     expect(within(first as HTMLElement).getByText('19:30')).toBeTruthy();
     expect(within(first as HTMLElement).getByText('ARS')).toBeTruthy();
     expect(document.querySelector('.fx-score')!.textContent).toBe('vs');
+  });
+
+  it('a row whose kickoff has passed without a score uses the waiting tone and label', async () => {
+    mount({ gw: 16, future: true, day: '2026-12-19', now: new Date('2026-12-19T13:00:00Z') });
+    await select();
+    const row = document.querySelector('.fx-row')!;
+    expect(row.classList.contains('tone-wait')).toBe(true);
+    expect(row.classList.contains('tone-pre')).toBe(false);
+    expect(within(row as HTMLElement).getByText('กำลังแข่ง · รออัปเดต')).toBeTruthy();
   });
 
   it('shows a loading note and an error note while the calendar is not ready', async () => {
@@ -163,5 +173,33 @@ describe('future gameweek', () => {
       <FixturesTab gw={16} future season={{ state: 'error' }} managers={managers} onOpen={() => {}} day={null} onDay={() => {}} onDropDay={() => {}} />,
     );
     expect(screen.getByText(/โหลดปฏิทินฤดูกาลไม่สำเร็จ/)).toBeTruthy();
+  });
+});
+
+describe('fixture with no owners', () => {
+  // Nobody owns a player of FFF (6) or GGG (7): fixture 503 has no owners.
+  const unowned = {
+    ...gwSample,
+    players: gwSample.players.map((p) => (p.team === 6 || p.team === 7 ? { ...p, owners: [], captains: [], bench: [] } : p)),
+  };
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify(unowned), { status: 200, headers: { 'content-type': 'application/json' } })),
+    );
+  });
+
+  it('is not a toggle: no button and no aria-expanded', async () => {
+    mount({ day: 'all', now: new Date('2026-12-13T13:00:00Z') });
+    await select();
+    const rows = [...document.querySelectorAll<HTMLElement>('.fx-row')];
+    const row = rows.find((r) => within(r).queryByText('FFF'))!;
+    expect(row.querySelector('button')).toBeNull();
+    expect(row.querySelector('[aria-expanded]')).toBeNull();
+    expect(within(row).getByText('ไม่มีใครในลีกมีนักเตะ')).toBeTruthy();
+    expect(row.classList.contains('tone-live')).toBe(true);
+    // Owned rows stay toggles.
+    const owned = rows.find((r) => within(r).queryByText('AAA') && within(r).queryByText('BBB'))!;
+    expect(owned.querySelector('button[aria-expanded="false"]')).not.toBeNull();
   });
 });

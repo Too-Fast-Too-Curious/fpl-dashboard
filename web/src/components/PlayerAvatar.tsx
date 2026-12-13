@@ -221,7 +221,7 @@ export function PlayerFull({ code, look }: Omit<Props, 'size'>) {
         <rect x="53" y="62" width="14" height="14" rx="5" opacity=".22" />
         <path d={TORSO} fill="var(--kit)" />
         {kit.stripes && (
-          <path className="p3-stripes" d="M47 79v24M54 76v30M61 75v32M68 76v30M75 79v24" stroke="var(--stripes)" strokeWidth="3.4" />
+          <path className="p3-stripes" d="M47 79v24M54 76v30M61 75v31M68 76v30M75 79v24" stroke="var(--stripes)" strokeWidth="3.4" />
         )}
         <path d={TORSO} fill="url(#p3-cloth) none" />
         <path className="p3-rim" d="M79 86Q80.5 95 78 103" />

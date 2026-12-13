@@ -37,6 +37,7 @@
     "states.loading": "Loading data…",
     "states.error_title": "Could not load data",
     "states.error_body": "The standings are not available right now. Try again, or check back later.",
+    "states.reload_failed": "Could not refresh. Showing the last loaded data.",
 
     "tabs.label": "Views",
     "tabs.week": "This week",

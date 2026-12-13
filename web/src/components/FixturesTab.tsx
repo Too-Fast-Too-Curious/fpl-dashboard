@@ -121,25 +121,31 @@ function FixtureItem({ row, now, names, onOpen }: { row: FixtureRow; now: Date; 
   const owned = hasOwners(row);
   const panelId = `fx-${row.id}`;
   const score = view.showScore && row.homeScore !== null && row.awayScore !== null;
-  if (row.calendar) {
+  const teams = (
+    <>
+      <span className="fx-team fx-home">
+        <span className="fx-short">{row.homeShort}</span>
+        <Badge code={row.homeCode} short={row.homeShort} />
+      </span>
+      <span className="fx-score num">{score ? `${row.homeScore} – ${row.awayScore}` : t('fx.vs')}</span>
+      <span className="fx-team fx-away">
+        <Badge code={row.awayCode} short={row.awayShort} />
+        <span className="fx-short">{row.awayShort}</span>
+      </span>
+      {view.label && (
+        <span className="fx-status">
+          <span className="fx-status-label num">{view.label}</span>
+          {view.note && <small>{view.note}</small>}
+        </span>
+      )}
+    </>
+  );
+  // Calendar rows and rows nobody owns have nothing to expand: not a toggle.
+  if (row.calendar || !owned) {
     return (
-      <li className="fx-row tone-pre">
-        <div className="fx-main fx-static">
-          <span className="fx-team fx-home">
-            <span className="fx-short">{row.homeShort}</span>
-            <Badge code={row.homeCode} short={row.homeShort} />
-          </span>
-          <span className="fx-score num">{t('fx.vs')}</span>
-          <span className="fx-team fx-away">
-            <Badge code={row.awayCode} short={row.awayShort} />
-            <span className="fx-short">{row.awayShort}</span>
-          </span>
-          {view.label && (
-            <span className="fx-status">
-              <span className="fx-status-label num">{view.label}</span>
-            </span>
-          )}
-        </div>
+      <li className={`fx-row tone-${view.tone}`}>
+        <div className="fx-main fx-static">{teams}</div>
+        {!row.calendar && <p className="fx-empty">{t('fx.no_owners')}</p>}
       </li>
     );
   }
@@ -149,27 +155,15 @@ function FixtureItem({ row, now, names, onOpen }: { row: FixtureRow; now: Date; 
         type="button"
         className="fx-main"
         aria-expanded={open}
-        aria-controls={open && owned ? panelId : undefined}
+        aria-controls={open ? panelId : undefined}
         aria-label={rowAriaLabel(row, view, t)}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="fx-team fx-home">
-          <span className="fx-short">{row.homeShort}</span>
-          <Badge code={row.homeCode} short={row.homeShort} />
-        </span>
-        <span className="fx-score num">{score ? `${row.homeScore} – ${row.awayScore}` : t('fx.vs')}</span>
-        <span className="fx-team fx-away">
-          <Badge code={row.awayCode} short={row.awayShort} />
-          <span className="fx-short">{row.awayShort}</span>
-        </span>
-        <span className="fx-status">
-          <span className="fx-status-label num">{view.label}</span>
-          {view.note && <small>{view.note}</small>}
-        </span>
+        {teams}
         <ChevronDown size={16} aria-hidden="true" className="fx-caret" />
       </button>
-      {owned ? <Chips chips={row.owners} names={names} onOpen={onOpen} /> : <p className="fx-empty">{t('fx.no_owners')}</p>}
-      {open && owned && (
+      <Chips chips={row.owners} names={names} onOpen={onOpen} />
+      {open && (
         <div id={panelId} className="fx-detail">
           <ul className="fx-players">
             {row.players.map((p) => (

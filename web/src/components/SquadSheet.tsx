@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useT, type StringKey, type TFn } from '../i18n/I18nProvider';
@@ -242,8 +242,9 @@ function SquadList({ view, supporters }: { view: SquadView; supporters: Supporte
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
-  // A list chosen earlier in the session must also show in the URL of a newly opened sheet.
-  useEffect(() => {
+  // A list chosen earlier in the session must also show in the URL of a newly opened sheet. A layout effect, so it
+  // cannot run late, after a close has already removed `m` and `sv`, and put `sv` back.
+  useLayoutEffect(() => {
     if (sv === 'list' && parseSheetView(window.location.search) !== 'list') {
       const qs = applySheetView(window.location.search, 'list');
       window.history.replaceState(window.history.state, '', `${window.location.pathname}?${qs}${window.location.hash}`);

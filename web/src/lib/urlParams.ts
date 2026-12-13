@@ -4,7 +4,8 @@ export type Tab = 'week' | 'fixtures' | 'season' | 'chart';
 
 export interface UrlUpdate {
   gw?: number;
-  tab?: Tab;
+  /** null removes the param (the week tab). */
+  tab?: Tab | null;
   view?: ChartView;
   /** Manager id of the open squad sheet; null removes the param. */
   m?: number | null;
@@ -34,6 +35,16 @@ export function tabChange(tab: Tab, gw: number, currentMax: number): UrlUpdate {
   return tab !== 'fixtures' && gw > currentMax ? { tab, gw: currentMax } : { tab };
 }
 
+/**
+ * URL update for a GW step from `from` to `next`. A future GW exists only on the fixtures tab. On desktop the tab
+ * param only marks the future layout, so stepping back from the future removes it again.
+ */
+export function gwStep(next: number, from: number, currentMax: number, isDesktop: boolean): UrlUpdate {
+  if (next > currentMax) return { gw: next, tab: 'fixtures', day: null };
+  if (isDesktop && from > currentMax) return { gw: next, tab: null, day: null };
+  return { gw: next, day: null };
+}
+
 /** Manager id from `?m=`: digits only, positive safe integer, else null. */
 export function parseManagerParam(v: string | null): number | null {
   if (v === null || !/^[0-9]+$/.test(v)) return null;
@@ -45,7 +56,10 @@ export function parseManagerParam(v: string | null): number | null {
 export function applyUrlUpdate(search: string, next: UrlUpdate): string {
   const p = new URLSearchParams(search);
   if (next.gw !== undefined) p.set('gw', String(next.gw));
-  if (next.tab !== undefined) p.set('tab', next.tab);
+  if (next.tab !== undefined) {
+    if (next.tab === null) p.delete('tab');
+    else p.set('tab', next.tab);
+  }
   if (next.view !== undefined) p.set('view', next.view);
   if (next.m !== undefined) {
     if (next.m === null) p.delete('m');
