@@ -110,7 +110,7 @@ def league_json(meta, league):
 
 
 def write_league(root, meta, league):
-    """Same bytes as fetch_fpl.py's ``json.dump(..., indent=2)``: no trailing newline."""
+    """Same bytes as the bot's original ``json.dump(..., indent=2)``: no trailing newline."""
     return _write_text(Path(root) / "data" / "league.json", _dumps(league_json(meta, league)))
 
 

@@ -1,4 +1,4 @@
-"""Bot entry point: fetch FPL data, export data/, and push capped LINE updates.
+"""Bot entry point (``python -m fpl``): fetch FPL data, export data/, send capped LINE pushes.
 
 Order of a run: load state -> bootstrap + fixtures (early exit when nothing is
 new) -> standings, histories, picks, live -> plan -> for each send: quota check,
@@ -483,5 +483,5 @@ def _run(env, api, line, root, now):
     log("Exported %d changed file(s)" % len(paths))
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # python -m fpl is the entry point
     sys.exit(main())

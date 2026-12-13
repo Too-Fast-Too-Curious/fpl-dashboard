@@ -1,13 +1,16 @@
 import contextlib
 import io
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
-import fetch_fpl
+from fpl import run as bot
 from fpl import line as real_line
 from fpl.api import FplError
 from fpl.line import LineError, Quota
@@ -152,7 +155,7 @@ class MainTest(unittest.TestCase):
     def run_main(self, api, line, env=None, now=MORNING):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            rc = fetch_fpl.main(env=self.env if env is None else env, api=api,
+            rc = bot.main(env=self.env if env is None else env, api=api,
                                 line=line, root=self.root, now=now)
         self.assertEqual(rc, 0)
         return buf.getvalue()
@@ -228,7 +231,7 @@ class MainTest(unittest.TestCase):
                                {"id": 3, "history": {"3": {"raw": 2}}}]}
         gw_file = {"gw": 3, "live": {"standings": [
             {"id": 1, "tb": [6, 2, 1]}, {"id": 2, "tb": [1, 1, 1]}, {"id": 3}]}}
-        fetch_fpl._apply_tb(league, gw_file)
+        bot._apply_tb(league, gw_file)
         self.assertEqual(league["managers"][0]["history"]["3"]["tb"], [6, 2, 1])
         self.assertEqual(league["managers"][1]["history"], {})
         self.assertNotIn("tb", league["managers"][2]["history"]["3"])
@@ -251,11 +254,11 @@ class MainTest(unittest.TestCase):
 
         write(1, tb=False)
         write(2, tb=True)
-        self.assertIsNone(fetch_fpl._has_squads(self.root, 1))
-        self.assertFalse(fetch_fpl._nothing_new(self.root, 2, fx))
+        self.assertIsNone(bot._has_squads(self.root, 1))
+        self.assertFalse(bot._nothing_new(self.root, 2, fx))
         write(1, tb=True)
-        self.assertIsNotNone(fetch_fpl._has_squads(self.root, 1))
-        self.assertTrue(fetch_fpl._nothing_new(self.root, 2, fx))
+        self.assertIsNotNone(bot._has_squads(self.root, 1))
+        self.assertTrue(bot._nothing_new(self.root, 2, fx))
 
     def test_push_failure_does_not_advance_state(self):
         self.seed_state(last_notified=14)
@@ -353,12 +356,12 @@ class MainTest(unittest.TestCase):
         fx = [fixture(1, 15, 1, 2, started=True, finished_provisional=True, finished=True),
               fixture(2, 15, 3, 4, started=False, finished_provisional=False,
                       finished=False)]
-        self.assertEqual(fetch_fpl._live_captain_ids(gw_file, elements, fx), {10})
+        self.assertEqual(bot._live_captain_ids(gw_file, elements, fx), {10})
 
     def test_close_call_tie_is_skipped(self):
         ranked = [{"team": "T%d" % i, "net": 50 - i, "raw": 0} for i in range(8)]
         ranked[4]["net"] = ranked[5]["net"] = 40
-        self.assertIsNone(fetch_fpl._close_call(ranked))
+        self.assertIsNone(bot._close_call(ranked))
 
     def test_live_sent_once_on_morning_not_at_night(self):
         self.seed_state(last_notified=14)
@@ -433,6 +436,20 @@ class MainTest(unittest.TestCase):
             for p in self.root.rglob("*.json"):
                 self.assertNotIn(TOKEN, p.read_text())
                 self.assertNotIn(TARGET, p.read_text())
+
+
+class ModuleEntryPointTests(unittest.TestCase):
+    def test_python_m_fpl_without_league_id_exits_zero(self):
+        repo = str(Path(__file__).resolve().parent.parent)
+        env = {k: v for k, v in os.environ.items()
+               if k != "FPL_LEAGUE_ID" and not k.startswith("LINE_")}
+        env["PYTHONPATH"] = repo
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = subprocess.run([sys.executable, "-m", "fpl"], cwd=tmp, env=env,
+                                  capture_output=True, text=True, timeout=60)
+            self.assertEqual(proc.returncode, 0)
+            self.assertIn("FPL_LEAGUE_ID is not set", proc.stdout + proc.stderr)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
 
 
 if __name__ == "__main__":
