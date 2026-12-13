@@ -27,6 +27,11 @@ describe('loadGwFile', () => {
   it('maps 404 to missing', async () => {
     expect((await loadGwFile(1, undefined, resp(404, null) as unknown as typeof fetch)).state).toBe('missing');
   });
+  it('maps a 200 with a non-JSON content-type (dev server index.html fallback) to missing', async () => {
+    const html = vi.fn(async (_u: string, _i?: RequestInit) =>
+      ({ status: 200, ok: true, headers: new Headers({ 'content-type': 'text/html' }), json: async () => { throw new SyntaxError('x'); } }) as unknown as Response);
+    expect((await loadGwFile(1, undefined, html as unknown as typeof fetch)).state).toBe('missing');
+  });
   it('maps other HTTP failures, bad schema and bad JSON to error without throwing', async () => {
     expect((await loadGwFile(1, undefined, resp(500, null) as unknown as typeof fetch)).state).toBe('error');
     expect((await loadGwFile(1, undefined, resp(200, { schema_version: 2 }) as unknown as typeof fetch)).state).toBe('error');

@@ -17,7 +17,8 @@ export interface FixturePlayerRow {
   pos: number;
   code: number;
   teamCode: number | null;
-  pts: number;
+  /** Player's whole-GW total, not per fixture (repeats on both fixtures in a double GW). */
+  gwPts: number;
   goals: number;
   assists: number;
   bonus: number;
@@ -136,13 +137,13 @@ export function fixtureDays(file: GwFile, ownersById: Map<number, { short: strin
           pos: p.pos,
           code: p.code,
           teamCode: file.teams[String(p.team)]?.code ?? null,
-          pts: p.pts,
+          gwPts: p.pts,
           goals: sumFor(fx.goals, p.el),
           assists: sumFor(fx.assists, p.el),
           bonus: sumFor(fx.bonus, p.el),
           owners: chipsFor([p], ownersById),
         }))
-        .sort((a, b) => b.pts - a.pts || a.el - b.el),
+        .sort((a, b) => b.gwPts - a.gwPts || a.el - b.el),
     });
   }
   return [...days.values()];

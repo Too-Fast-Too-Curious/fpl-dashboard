@@ -10,6 +10,7 @@
     "prepreview": "node scripts/copy-data.mjs",
     "preview": "vite preview",
     "test": "vitest run",
+    "sample:gw": "node scripts/sample-gw.mjs",
     "typecheck": "tsc -b --noEmit"
   },
   "dependencies": {

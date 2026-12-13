@@ -19,12 +19,15 @@ export interface SquadRow {
   pts: number;
   /** Effective multiplier from the file (TC gives 3 on the captain). */
   mult: number;
-  /** pts x mult. */
+  /** pts x mult; for an auto-sub 'in' row (mult 0) it is pts, matching how raw is computed. */
   points: number;
   /** Mirrors the API is_captain / is_vice_captain flags. */
   captain: boolean;
   vice: boolean;
-  /** 'out': starter replaced by an auto-sub; 'in': bench player who came on. */
+  /**
+   * 'out': starter replaced by an auto-sub (stays in the XI rows); 'in': bench player who came on
+   * (stays in `bench`, and `points` equals `pts` even though the file's mult is 0).
+   */
   autosub: 'in' | 'out' | null;
 }
 
@@ -88,7 +91,7 @@ export function squadView(file: GwFile, managerId: number): SquadView | null {
       teamShort: team?.short ?? null,
       pts,
       mult: pick.mult,
-      points: pts * pick.mult,
+      points: subIn.has(pick.el) && pick.mult === 0 ? pts : pts * pick.mult,
       captain: pick.c,
       vice: pick.vc,
       autosub: subOut.has(pick.el) ? 'out' : subIn.has(pick.el) ? 'in' : null,
@@ -119,7 +122,7 @@ export function squadView(file: GwFile, managerId: number): SquadView | null {
     managerId,
     gw: file.gw,
     chip: squad.chip,
-    chipLabel: squad.chip ? CHIP_LABELS[squad.chip] : null,
+    chipLabel: squad.chip ? (CHIP_LABELS[squad.chip] ?? null) : null,
     xi,
     bench,
     captain: rows.find((r) => r.captain) ?? null,

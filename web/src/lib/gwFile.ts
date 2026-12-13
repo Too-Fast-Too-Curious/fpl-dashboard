@@ -125,6 +125,9 @@ export async function loadGwFile(
     const res = await fetchImpl(dataUrl(`data/gw/${gw}.json`), { signal, cache: 'no-cache' });
     if (res.status === 404) return { state: 'missing' };
     if (!res.ok) return { state: 'error' };
+    // vite dev/preview serve index.html with 200 for a missing file
+    const type = res.headers?.get('content-type') ?? 'application/json';
+    if (!/json/i.test(type)) return { state: 'missing' };
     const file = parseGwFile(await res.json());
     return file ? { state: 'ready', file } : { state: 'error' };
   } catch {

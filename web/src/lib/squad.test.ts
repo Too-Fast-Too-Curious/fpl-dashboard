@@ -34,6 +34,18 @@ describe('squadView', () => {
     expect(v.bench.find((r) => r.el === 9002)!.autosub).toBeNull();
   });
 
+  it('counts an auto-sub in row at its points even though the file mult is 0', () => {
+    const v = squadView(gwSample, 1001)!;
+    const sub = v.bench.find((r) => r.el === 9015)!;
+    expect([sub.mult, sub.pts, sub.points]).toEqual([0, 5, 5]);
+    expect(v.bench.find((r) => r.el === 9002)!.points).toBe(0);
+  });
+
+  it('gives a null chip label for an unknown chip', () => {
+    const file = { ...gwSample, squads: { ...gwSample.squads, '1002': { ...gwSample.squads['1002']!, chip: 'mystery' as never } } };
+    expect(squadView(file, 1002)!.chipLabel).toBeNull();
+  });
+
   it('lists the bench in bench order', () => {
     const v = squadView(gwSample, 1001)!;
     expect(v.bench.map((r) => r.el)).toEqual([9002, 9015, 9024, 9025]);

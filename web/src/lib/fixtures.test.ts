@@ -63,8 +63,8 @@ describe('fixtureDays', () => {
   it('expands owned players with points and events, highest points first', () => {
     const f = days[0]!.fixtures[0]!;
     const fa = f.players.find((p) => p.el === 9031)!;
-    expect(fa).toMatchObject({ name: 'Forward A', pts: 13, goals: 2, assists: 0, bonus: 3 });
-    expect(f.players.map((p) => p.pts)).toEqual([...f.players.map((p) => p.pts)].sort((a, b) => b - a));
+    expect(fa).toMatchObject({ name: 'Forward A', gwPts: 13, goals: 2, assists: 0, bonus: 3 });
+    expect(f.players.map((p) => p.gwPts)).toEqual([...f.players.map((p) => p.gwPts)].sort((a, b) => b - a));
   });
 
   it('skips owners that are not in the lookup', () => {
