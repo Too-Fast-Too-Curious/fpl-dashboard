@@ -147,6 +147,7 @@
     "fx.gw_total": "รวม GW",
     "fx.gw_total_title": "คะแนนรวมทั้ง GW (ไม่ใช่เฉพาะนัดนี้)",
     "fx.no_stats": "ไม่มีประตู/แอสซิสต์/โบนัสในนัดนี้",
+    "fx.not_kicked_off": "ยังไม่เตะ",
     "fx.stat_goals": "ประตู",
     "fx.stat_assists": "แอสซิสต์",
     "fx.stat_bonus": "โบนัส",

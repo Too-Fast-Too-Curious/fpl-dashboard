@@ -102,7 +102,9 @@ function PlayerLine({ p, names, onOpen }: { p: FixturePlayerRow; names: Names; o
           </span>
         </div>
         <div className="fx-stats">
-          {stats.length === 0 ? (
+          {!p.played ? (
+            <span className="fx-muted">{t('fx.not_kicked_off')}</span>
+          ) : stats.length === 0 ? (
             <span className="fx-muted">{t('fx.no_stats')}</span>
           ) : (
             stats.map((s) => (

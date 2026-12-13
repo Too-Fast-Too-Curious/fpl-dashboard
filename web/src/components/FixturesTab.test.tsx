@@ -231,6 +231,9 @@ describe('player points in an expanded fixture', () => {
     const s = pts(row, 'Midfielder B');
     expect(s.querySelector('[aria-hidden="true"]')!.textContent).toBe('-');
     expect(s.querySelector('.sr-only')!.textContent).toBe('ยังไม่ได้ลงเล่น');
+    const stats = (name: string) =>
+      [...row.querySelectorAll<HTMLElement>('.fx-player')].find((p) => p.textContent?.includes(name))!.querySelector('.fx-stats')!.textContent;
+    expect(stats('Midfielder B')).toBe('ยังไม่เตะ');
     expect(pts(row, 'Forward A').textContent).toBe('13');
   });
 
