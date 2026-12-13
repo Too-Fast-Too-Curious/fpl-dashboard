@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 15,
-  "updated_at": "2026-12-13T23:42:35+07:00",
+  "updated_at": "2026-12-13T23:47:51+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -450,11 +450,21 @@
       "home": 7,
       "away": 2,
       "home_score": 0,
-      "away_score": 0,
+      "away_score": 1,
       "status": "live",
-      "minutes": 10,
-      "goals": [],
-      "assists": [],
+      "minutes": 14,
+      "goals": [
+        [
+          166,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          45,
+          1
+        ]
+      ],
       "bonus": []
     },
     {
@@ -687,7 +697,7 @@
       "pos": 3,
       "code": 226944,
       "pts": 1,
-      "min": 10,
+      "min": 14,
       "owners": [
         2962757
       ],
@@ -699,15 +709,15 @@
           "s": [
             [
               "minutes",
-              10,
+              14,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 5,
-        "defensive_contribution": 4,
+        "bps": 6,
+        "defensive_contribution": 5,
         "expected_goals_conceded": 0.09
       }
     },
@@ -718,7 +728,7 @@
       "pos": 3,
       "code": 614071,
       "pts": 1,
-      "min": 10,
+      "min": 14,
       "owners": [],
       "captains": [],
       "bench": [],
@@ -728,7 +738,7 @@
           "s": [
             [
               "minutes",
-              10,
+              14,
               1
             ]
           ]
@@ -736,6 +746,7 @@
       ],
       "st": {
         "bps": 4,
+        "defensive_contribution": 1,
         "expected_goals_conceded": 0.09
       }
     },
@@ -1160,8 +1171,8 @@
       "team": 2,
       "pos": 4,
       "code": 517052,
-      "pts": 1,
-      "min": 10,
+      "pts": 5,
+      "min": 14,
       "owners": [
         165116,
         2575232,
@@ -1182,14 +1193,20 @@
           "s": [
             [
               "minutes",
-              10,
+              14,
               1
+            ],
+            [
+              "goals_scored",
+              1,
+              4
             ]
           ]
         }
       ],
       "st": {
-        "bps": 3,
+        "bps": 32,
+        "expected_goals": 0.47,
         "expected_goals_conceded": 0.09
       }
     },
@@ -2142,7 +2159,7 @@
       "pos": 1,
       "code": 433969,
       "pts": 1,
-      "min": 10,
+      "min": 14,
       "owners": [
         2962757
       ],
@@ -2154,7 +2171,7 @@
           "s": [
             [
               "minutes",
-              10,
+              14,
               1
             ]
           ]
@@ -3230,6 +3247,30 @@
     "provisional": true,
     "standings": [
       {
+        "id": 2962757,
+        "raw": 57,
+        "hit": 0,
+        "net": 57,
+        "captain_points": 12,
+        "tb": [
+          6,
+          3,
+          3
+        ]
+      },
+      {
+        "id": 4841479,
+        "raw": 55,
+        "hit": 0,
+        "net": 55,
+        "captain_points": 12,
+        "tb": [
+          6,
+          3,
+          3
+        ]
+      },
+      {
         "id": 2480809,
         "raw": 54,
         "hit": 0,
@@ -3238,30 +3279,6 @@
         "tb": [
           0,
           2,
-          2
-        ]
-      },
-      {
-        "id": 2962757,
-        "raw": 53,
-        "hit": 0,
-        "net": 53,
-        "captain_points": 12,
-        "tb": [
-          6,
-          3,
-          2
-        ]
-      },
-      {
-        "id": 4841479,
-        "raw": 51,
-        "hit": 0,
-        "net": 51,
-        "captain_points": 12,
-        "tb": [
-          6,
-          3,
           2
         ]
       },
@@ -3279,14 +3296,26 @@
       },
       {
         "id": 8145626,
-        "raw": 44,
+        "raw": 48,
         "hit": 0,
-        "net": 44,
+        "net": 48,
         "captain_points": 12,
         "tb": [
           6,
           3,
-          2
+          3
+        ]
+      },
+      {
+        "id": 165116,
+        "raw": 44,
+        "hit": 0,
+        "net": 44,
+        "captain_points": 6,
+        "tb": [
+          3,
+          2,
+          3
         ]
       },
       {
@@ -3302,27 +3331,15 @@
         ]
       },
       {
-        "id": 165116,
-        "raw": 40,
-        "hit": 0,
-        "net": 40,
-        "captain_points": 6,
-        "tb": [
-          3,
-          2,
-          2
-        ]
-      },
-      {
         "id": 5082652,
-        "raw": 24,
+        "raw": 32,
         "hit": 0,
-        "net": 24,
-        "captain_points": 2,
+        "net": 32,
+        "captain_points": 10,
         "tb": [
-          1,
+          5,
           6,
-          1
+          2
         ]
       }
     ]
