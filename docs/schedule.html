@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FPL Coffee League schedule</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Kanit:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Kanit', system-ui, sans-serif;
+      background: #f4f5f7;
+      color: #111827;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: 'Geist Mono', ui-monospace, monospace;
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #6b7280;
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: 'Barlow Condensed', 'Kanit', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #0b1f33;
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1000px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Schedule</p>
+    <h1>When the bot runs and when LINE gets a message</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 64 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="schedule-title schedule-desc">
+        <title id="schedule-title">FPL Coffee League bot schedule</title>
+        <desc id="schedule-desc">A Bangkok day from 06:00 to 06:00: the bot runs only in the daily refresh, morning-after, final-pending and match windows, and LINE messages go out only between 08:00 and 23:00, typically a live update at 08:07 and a final around 16:07.</desc>
+        <rect y="64" width="1000" height="400" fill="#f4f5f7"/>
+        <line x1="192" y1="112" x2="192" y2="396" stroke="rgba(11,31,51,0.08)" stroke-width="0.8"/>
+        <text x="192" y="104" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">06:00</text>
+        <line x1="288" y1="112" x2="288" y2="396" stroke="rgba(11,31,51,0.08)" stroke-width="0.8"/>
+        <text x="288" y="104" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">09:00</text>
+        <line x1="384" y1="112" x2="384" y2="396" stroke="rgba(11,31,51,0.08)" stroke-width="0.8"/>
+        <text x="384" y="104" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">12:00</text>
+        <line x1="480" y1="112" x2="480" y2="396" stroke="rgba(11,31,51,0.08)" stroke-width="0.8"/>
+        <text x="480" y="104" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">15:00</text>
+        <line x1="576" y1="112" x2="576" y2="396" stroke="rgba(11,31,51,0.08)" stroke-width="0.8"/>
+        <text x="576" y="104" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">18:00</text>
+        <line x1="672" y1="112" x2="672" y2="396" stroke="rgba(11,31,51,0.08)" stroke-width="0.8"/>
+        <text x="672" y="104" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">21:00</text>
+        <line x1="768" y1="112" x2="768" y2="396" stroke="rgba(11,31,51,0.08)" stroke-width="0.8"/>
+        <text x="768" y="104" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">00:00</text>
+        <line x1="864" y1="112" x2="864" y2="396" stroke="rgba(11,31,51,0.08)" stroke-width="0.8"/>
+        <text x="864" y="104" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">03:00</text>
+        <line x1="960" y1="112" x2="960" y2="396" stroke="rgba(11,31,51,0.08)" stroke-width="0.8"/>
+        <text x="960" y="104" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">06:00</text>
+        <line x1="192" y1="112" x2="960" y2="112" stroke="rgba(11,31,51,0.25)" stroke-width="0.8"/>
+        <line x1="259.7" y1="84" x2="259.7" y2="396" stroke="#b45309" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="265.7" y="82" fill="#b45309" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace">08:07 LIVE UPDATE</text>
+        <line x1="515.7" y1="84" x2="515.7" y2="396" stroke="#b45309" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="521.7" y="82" fill="#b45309" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace">~16:07 FINAL</text>
+        <rect x="16" y="120" width="952" height="168" rx="8" fill="none" stroke="rgba(11,31,51,0.14)" stroke-width="0.8"/>
+        <rect x="28" y="114" width="132" height="12" rx="2" fill="#f4f5f7"/>
+        <text x="94.0" y="123" fill="rgba(11,31,51,0.55)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">BOT RUNS · :07 AND :37</text>
+        <rect x="16" y="304" width="952" height="92" rx="8" fill="none" stroke="rgba(11,31,51,0.14)" stroke-width="0.8"/>
+        <rect x="28" y="298" width="80" height="12" rx="2" fill="#f4f5f7"/>
+        <text x="68.0" y="307" fill="rgba(11,31,51,0.55)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">LINE MESSAGES</text>
+        <text x="32" y="144" fill="#0b1f33" font-size="11" font-weight="600" font-family="'Kanit', sans-serif">Daily refresh</text>
+        <text x="32" y="156" fill="#6b7280" font-size="8" font-family="'Geist Mono', monospace">every day</text>
+        <rect x="192" y="132" width="64" height="24" rx="4" fill="rgba(11,31,51,0.10)" stroke="rgba(11,31,51,0.55)" stroke-width="1"/>
+        <text x="264" y="147" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">06–08</text>
+        <text x="32" y="184" fill="#0b1f33" font-size="11" font-weight="600" font-family="'Kanit', sans-serif">Morning after</text>
+        <text x="32" y="196" fill="#6b7280" font-size="8" font-family="'Geist Mono', monospace">if matches yesterday</text>
+        <rect x="256" y="172" width="32" height="24" rx="4" fill="rgba(11,31,51,0.10)" stroke="rgba(11,31,51,0.55)" stroke-width="1"/>
+        <text x="296" y="187" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">08–09</text>
+        <text x="32" y="224" fill="#0b1f33" font-size="11" font-weight="600" font-family="'Kanit', sans-serif">Final pending</text>
+        <text x="32" y="236" fill="#6b7280" font-size="8" font-family="'Geist Mono', monospace">after a GW ends</text>
+        <rect x="480" y="212" width="256" height="24" rx="4" fill="rgba(11,31,51,0.10)" stroke="rgba(11,31,51,0.55)" stroke-width="1"/>
+        <text x="744" y="227" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">15–23</text>
+        <text x="32" y="264" fill="#0b1f33" font-size="11" font-weight="600" font-family="'Kanit', sans-serif">Match window</text>
+        <text x="32" y="276" fill="#6b7280" font-size="8" font-family="'Geist Mono', monospace">example match day</text>
+        <rect x="592" y="252" width="256" height="24" rx="4" fill="#0b1f33" stroke="#0b1f33" stroke-width="1"/>
+        <text x="600" y="267" fill="#ffffff" font-size="8.5" font-family="'Geist Mono', monospace">kickoff −30 min → last +2h30</text>
+        <text x="32" y="328" fill="#0b1f33" font-size="11" font-weight="600" font-family="'Kanit', sans-serif">Quiet hours</text>
+        <text x="32" y="340" fill="#6b7280" font-size="8" font-family="'Geist Mono', monospace">no LINE sends</text>
+        <rect x="192" y="316" width="64" height="24" rx="4" fill="rgba(107,114,128,0.12)" stroke="#6b7280" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="736" y="316" width="224" height="24" rx="4" fill="rgba(107,114,128,0.12)" stroke="#6b7280" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="744" y="331" fill="#4b5563" font-size="8.5" font-family="'Geist Mono', monospace">23–08</text>
+        <text x="32" y="368" fill="#0b1f33" font-size="11" font-weight="600" font-family="'Kanit', sans-serif">LINE can send</text>
+        <text x="32" y="380" fill="#6b7280" font-size="8" font-family="'Geist Mono', monospace">1 live a day + finals</text>
+        <rect x="256" y="356" width="480" height="24" rx="4" fill="#facc15" stroke="#0b1f33" stroke-width="1.2"/>
+        <text x="264" y="371" fill="#0b1f33" font-size="8.5" font-family="'Geist Mono', monospace">08–23</text>
+        <line x1="32" y1="420" x2="960" y2="420" stroke="rgba(11,31,51,0.12)" stroke-width="0.8"/>
+        <rect x="32" y="436" width="16" height="12" rx="2" fill="rgba(11,31,51,0.10)" stroke="rgba(11,31,51,0.55)" stroke-width="1"/>
+        <text x="54" y="445" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">Gate window</text>
+        <rect x="172" y="436" width="16" height="12" rx="2" fill="#0b1f33" stroke="#0b1f33" stroke-width="1"/>
+        <text x="194" y="445" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">Match window</text>
+        <rect x="312" y="436" width="16" height="12" rx="2" fill="rgba(107,114,128,0.12)" stroke="#6b7280" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="334" y="445" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">Quiet hours</text>
+        <rect x="452" y="436" width="16" height="12" rx="2" fill="#facc15" stroke="#0b1f33" stroke-width="1"/>
+        <text x="474" y="445" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">LINE allowed</text>
+        <line x1="600" y1="434" x2="600" y2="450" stroke="#b45309" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="614" y="445" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace">Typical send</text>
+        <text x="960" y="445" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="end">All times Asia/Bangkok</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

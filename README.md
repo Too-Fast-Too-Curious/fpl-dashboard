@@ -14,6 +14,37 @@ A dashboard and a LINE bot for a Fantasy Premier League coffee league. Weekly ne
 
 Source: [docs/architecture.html](docs/architecture.html).
 
+## Schedule
+
+![Schedule: the bot runs only inside the gate windows, and LINE messages go out only between 08:00 and 23:00 Bangkok time](docs/schedule.png)
+
+All times are Asia/Bangkok. Source: [docs/schedule.html](docs/schedule.html).
+
+1. **Cron** starts the workflow at minute :07 and :37 of every hour.
+2. **Gate** (`python -m fpl.gate`, offline, a few seconds) lets the run continue only inside a window:
+
+   | Window | When |
+   | --- | --- |
+   | Match window | 30 min before the day's first kickoff to 2 h 30 after the last |
+   | Morning after | 08:00–09:00, if a match kicked off in the last 24 h |
+   | Final pending | 15:00–23:00, once a gameweek's last match is over and its final is not sent |
+   | Daily refresh | 06:00–08:00, calendar and postponements |
+
+   The gate never calls the internet: it reads the committed calendar `data/season/fixtures.json`.
+   Every bot run (the daily refresh included) re-downloads the FPL fixtures and commits the calendar
+   when kickoff times change, so moved or postponed matches shift their window. Any gate error runs
+   the bot anyway.
+3. **Bot** refreshes `data/` and the dashboard on every run, but sends to LINE only when:
+   - it is not quiet hours (23:00–08:00);
+   - a final is due (finished and confirmed by FPL; at most 2 per run, sent first), or
+   - a live update is due (at most one a day, more matches finished than last time, none in play);
+   - the month is under 80% of `MONTHLY_PUSH_BUDGET`.
+
+   State is saved only after LINE accepts a message, so nothing is sent twice.
+
+A normal week: one live update on the morning after each match day (08:07) and one final per
+gameweek, usually 15:07–16:07 the day after the last match.
+
 ## Layout
 
 | Path | Purpose |
