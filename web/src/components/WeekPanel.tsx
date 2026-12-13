@@ -5,6 +5,7 @@ import { clubFor, lookFor, type Supporters } from '../lib/supporters';
 import { chipName, type WeekProgress } from '../lib/weekProgress';
 import { ClubTag } from './ClubShirt';
 import { PlayerAvatar } from './PlayerAvatar';
+import { ShareButton } from './ShareButton';
 import { TopOfWeek } from './TopOfWeek';
 import { zoneText, ZONE_ORDER } from './zones';
 
@@ -18,16 +19,23 @@ interface Props {
   onOpen: (managerId: number) => void;
   /** From the GW file: players who have kicked off and the chip, per manager id; null until it loads. */
   progress?: ReadonlyMap<number, WeekProgress> | null;
+  /** League name for the shareable image; without it the share button is not shown. */
+  leagueName?: string;
 }
 
-export function WeekPanel({ gw, rows, live, finishedCount, supporters, onOpen, progress }: Props) {
+export function WeekPanel({ gw, rows, live, finishedCount, supporters, onOpen, progress, leagueName }: Props) {
   const t = useT();
   return (
     <section className="panel" aria-labelledby="week-heading">
       <TopOfWeek gw={gw} top={topOfWeek(rows)} live={live} supporters={supporters} />
-      <h2 id="week-heading" className="panel-title">
-        {t('week.title', { gw })} <span className="card-sub">{t('week.sort_note')}</span>
-      </h2>
+      <div className="week-title-row">
+        <h2 id="week-heading" className="panel-title">
+          {t('week.title', { gw })} <span className="card-sub">{t('week.sort_note')}</span>
+        </h2>
+        {leagueName !== undefined && (
+          <ShareButton gw={gw} rows={rows} live={live} leagueName={leagueName} supporters={supporters} />
+        )}
+      </div>
       {live && (
         <p className="note note-live">
           <Info size={16} aria-hidden="true" />

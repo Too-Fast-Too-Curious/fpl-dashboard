@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { dataUrl } from './paths';
 import { parseLeagueData, type LeagueData } from './league';
+import { isOfflineCopy } from './serviceWorker';
 
 export type LoadState =
   | { status: 'loading' }
   | { status: 'error' }
-  /** `reloadFailed`: the last reload failed; `data` is still the last good load. */
-  | { status: 'ready'; data: LeagueData; updatedAt: Date | null; reloadFailed: boolean };
+  /**
+   * `reloadFailed`: the last reload failed; `data` is still the last good load.
+   * `offline`: the network failed and `data` is the copy the service worker saved earlier.
+   */
+  | { status: 'ready'; data: LeagueData; updatedAt: Date | null; reloadFailed: boolean; offline: boolean };
 
 /** Fetch data/league.json relative to the deploy base path, with cache-busting. */
 export function useLeagueData(): { state: LoadState; reload: () => void } {
@@ -27,6 +31,7 @@ export function useLeagueData(): { state: LoadState; reload: () => void } {
           data,
           updatedAt: updatedAt && !Number.isNaN(updatedAt.getTime()) ? updatedAt : null,
           reloadFailed: false,
+          offline: isOfflineCopy(res),
         });
       })
       .catch((err: unknown) => {

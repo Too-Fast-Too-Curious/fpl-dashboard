@@ -40,6 +40,8 @@
     "states.error_title": "Could not load data",
     "states.error_body": "The standings are not available right now. Try again, or check back later.",
     "states.reload_failed": "Could not refresh. Showing the last loaded data.",
+    "offline.notice": "Offline. Showing saved data.",
+    "offline.notice_at": "Offline. Showing saved data from {time}.",
 
     "tabs.label": "Views",
     "tabs.week": "This week",
@@ -61,6 +63,10 @@
 
     "potw.title": "TOP OF GW{gw}",
     "potw.tie": "{n} teams tied",
+
+    "share.button": "Share image",
+    "share.aria": "Share GW{gw} results as an image",
+    "share.title": "{league} · GW{gw}",
 
     "season.title": "Season coffee bill",
     "season.not_counted": "GW{gw} is not counted yet because it is still being played",

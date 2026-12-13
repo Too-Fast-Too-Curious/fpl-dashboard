@@ -1,0 +1,27 @@
+/* Share-as-image button in the week panel heading. */
+.week-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.week-title-row .panel-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.share-btn {
+  flex: 0 0 auto;
+  padding: 0 10px;
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.share-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

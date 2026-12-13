@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, type ReactNode, type TouchEvent } from 'react';
 import { clampGw, completedGw, formGuide, isLiveGw, rankGameweek, seasonSummary, type LeagueData } from './lib/league';
 import { funFacts } from './lib/funFacts';
-import { useT } from './i18n/I18nProvider';
+import { useLocale, useT } from './i18n/I18nProvider';
+import { formatUpdated } from './i18n/format';
 import type { Supporters } from './lib/supporters';
 import { useSupporters } from './lib/useSupporters';
 import { useTheme, type ThemePref } from './lib/theme';
@@ -54,6 +55,7 @@ export default function App() {
       data={state.data}
       updatedAt={state.updatedAt}
       reloadFailed={state.reloadFailed}
+      offline={state.offline}
       onReload={reload}
       supporters={supporters}
       themePref={pref}
@@ -81,14 +83,17 @@ interface DashboardProps {
   updatedAt: Date | null;
   /** The last reload failed: keep the dashboard, show a small notice. */
   reloadFailed: boolean;
+  /** The data is the saved offline copy: say so, with its time when known. */
+  offline: boolean;
   onReload: () => void;
   supporters: Supporters;
   themePref: ThemePref;
   onTheme: (p: ThemePref) => void;
 }
 
-function Dashboard({ data, updatedAt, reloadFailed, onReload, supporters, themePref, onTheme }: DashboardProps) {
+function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporters, themePref, onTheme }: DashboardProps) {
   const t = useT();
+  const { locale } = useLocale();
   const [url, setUrl, closeSheet, dropManager, dropDay] = useUrlState();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   // Future GWs (after the current one) exist only on the fixtures tab, built from the season calendar.
@@ -133,6 +138,7 @@ function Dashboard({ data, updatedAt, reloadFailed, onReload, supporters, themeP
       supporters={supporters}
       onOpen={(id) => setUrl({ m: id })}
       progress={progress}
+      leagueName={data.league_name}
     />
   );
   const fixturesPanel = (
@@ -183,7 +189,13 @@ function Dashboard({ data, updatedAt, reloadFailed, onReload, supporters, themeP
       }
     >
       <p className="reload-note" role="status">
-        {reloadFailed ? t('states.reload_failed') : ''}
+        {offline
+          ? updatedAt
+            ? t('offline.notice_at', { time: formatUpdated(updatedAt, locale) })
+            : t('offline.notice')
+          : reloadFailed
+            ? t('states.reload_failed')
+            : ''}
       </p>
       {isDesktop && future ? (
         <div className="stack">{fixturesPanel}</div>

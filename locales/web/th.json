@@ -40,6 +40,8 @@
     "states.error_title": "โหลดข้อมูลไม่สำเร็จ",
     "states.error_body": "ตอนนี้ยังดึงตารางคะแนนไม่ได้ ลองใหม่อีกครั้ง หรือกลับมาดูภายหลังนะ",
     "states.reload_failed": "อัปเดตข้อมูลไม่สำเร็จ ยังแสดงข้อมูลชุดล่าสุดอยู่",
+    "offline.notice": "ออฟไลน์อยู่ กำลังแสดงข้อมูลที่บันทึกไว้",
+    "offline.notice_at": "ออฟไลน์อยู่ กำลังแสดงข้อมูลที่บันทึกไว้เมื่อ {time}",
 
     "tabs.label": "มุมมอง",
     "tabs.week": "สัปดาห์นี้",
@@ -61,6 +63,10 @@
 
     "potw.title": "TOP OF GW{gw}",
     "potw.tie": "เสมอกัน {n} ทีม",
+
+    "share.button": "แชร์รูป",
+    "share.aria": "แชร์ผล GW{gw} เป็นรูปภาพ",
+    "share.title": "{league} · GW{gw}",
 
     "season.title": "ค่ากาแฟทั้งฤดูกาล",
     "season.not_counted": "ยังไม่นับ GW{gw} เพราะยังแข่งไม่จบ",

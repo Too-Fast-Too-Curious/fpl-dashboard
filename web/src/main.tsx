@@ -9,11 +9,15 @@ import { initLocale } from './i18n/locale';
 import App from './App';
 import { CartoonDefs } from './components/PlayerAvatar';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { registerServiceWorker } from './lib/serviceWorker';
+import { APP_VERSION } from './lib/version';
 
 // Apply a saved light/dark choice before the first render.
 applyThemePref(readThemePref());
 // Set <html lang> and put ?lang=en|ja in the URL (when not Thai) before the first render.
 initLocale();
+// Installable app and offline data (production builds only).
+registerServiceWorker(APP_VERSION);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

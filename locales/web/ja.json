@@ -40,6 +40,8 @@
     "states.error_title": "データを読み込めませんでした",
     "states.error_body": "今は順位表を取得できません。もう一度試すか、しばらくしてからまた見てね。",
     "states.reload_failed": "更新できませんでした。前回のデータを表示しています。",
+    "offline.notice": "オフラインです。保存済みのデータを表示しています。",
+    "offline.notice_at": "オフラインです。{time} 時点の保存済みデータを表示しています。",
 
     "tabs.label": "表示",
     "tabs.week": "今週",
@@ -61,6 +63,10 @@
 
     "potw.title": "TOP OF GW{gw}",
     "potw.tie": "{n}チームが同点",
+
+    "share.button": "画像を共有",
+    "share.aria": "GW{gw}の結果を画像で共有",
+    "share.title": "{league} · GW{gw}",
 
     "season.title": "シーズンのコーヒー代",
     "season.not_counted": "GW{gw}はまだ試合中なので集計に入っていません",
