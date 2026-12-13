@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { armband, autosubMark, hasBench, pointsText, shownPoints } from './squadSheet';
+import { armband, autosubMark, hasBench, headerScore, pointsText, shownPoints } from './squadSheet';
 import { squadView, type SquadRow } from './squad';
 import { gwSample } from './testdata/gwSample';
 
@@ -57,5 +57,20 @@ describe('shownPoints', () => {
   it('shows what a bench player scored, and counted points for the one who came on', () => {
     expect(shownPoints({ ...base, mult: 0, points: 0, pts: 4 }, true)).toBe(4);
     expect(shownPoints({ ...base, mult: 0, points: 4, pts: 4, autosub: 'in' }, true)).toBe(4);
+  });
+});
+
+describe('headerScore', () => {
+  const row = { net: 40, raw: 44, hit: 4 };
+  it('uses the league row without a view (loading, missing, error)', () => {
+    expect(headerScore(row, null)).toEqual({ net: 40, raw: 44, hit: 4 });
+  });
+  it('uses the GW file view when it disagrees with the league row, with raw = net + hit', () => {
+    expect(headerScore(row, { net: 54, hit: 8 })).toEqual({ net: 54, raw: 62, hit: 8 });
+    expect(headerScore(row, { net: 50, hit: 0 })).toEqual({ net: 50, raw: 50, hit: 0 });
+  });
+  it('matches the sample file: net 54, hit 4, raw 58', () => {
+    const v = squadView(gwSample, 1001)!;
+    expect(headerScore({ net: 1, raw: 1, hit: 0 }, v)).toEqual({ net: 54, raw: 58, hit: 4 });
   });
 });

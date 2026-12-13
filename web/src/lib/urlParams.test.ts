@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyUrlUpdate, parseManagerParam } from './urlParams';
+import { applyUrlUpdate, parseManagerParam, shouldDropManager } from './urlParams';
 
 describe('parseManagerParam', () => {
   it('accepts positive integers', () => {
@@ -30,5 +30,18 @@ describe('applyUrlUpdate', () => {
   });
   it('works from an empty query string', () => {
     expect(applyUrlUpdate('', { gw: 2, m: 5 })).toBe('gw=2&m=5');
+  });
+});
+
+describe('shouldDropManager', () => {
+  it('drops an unknown manager id', () => {
+    expect(shouldDropManager(999, [1, 2, 3])).toBe(true);
+  });
+  it('keeps a known id and an absent param', () => {
+    expect(shouldDropManager(2, [1, 2, 3])).toBe(false);
+    expect(shouldDropManager(null, [1, 2, 3])).toBe(false);
+  });
+  it('removing m keeps the other params', () => {
+    expect(applyUrlUpdate('?gw=15&tab=chart&m=999', { m: null })).toBe('gw=15&tab=chart');
   });
 });

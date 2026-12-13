@@ -28,7 +28,7 @@ function read(): UrlState {
 }
 
 /** `?gw=&tab=&view=&m=` deep links. Each change pushes a history entry so the back button works. */
-export function useUrlState(): [UrlState, (next: UrlUpdate) => void, () => void] {
+export function useUrlState(): [UrlState, (next: UrlUpdate) => void, () => void, () => void] {
   const [state, setState] = useState<UrlState>(read);
 
   useEffect(() => {
@@ -46,6 +46,13 @@ export function useUrlState(): [UrlState, (next: UrlUpdate) => void, () => void]
     setState(read());
   }, []);
 
+  /** Remove an invalid `?m=` in place (replaceState, no history entry). */
+  const dropManager = useCallback(() => {
+    const url = `${window.location.pathname}?${applyUrlUpdate(window.location.search, { m: null })}${window.location.hash}`;
+    window.history.replaceState(window.history.state, '', url);
+    setState(read());
+  }, []);
+
   /** Close the sheet: step back if this page opened it, otherwise just drop `m` in place. */
   const closeSheet = useCallback(() => {
     if ((window.history.state as { sheet?: boolean } | null)?.sheet) {
@@ -57,5 +64,5 @@ export function useUrlState(): [UrlState, (next: UrlUpdate) => void, () => void]
     setState(read());
   }, []);
 
-  return [state, update, closeSheet];
+  return [state, update, closeSheet, dropManager];
 }

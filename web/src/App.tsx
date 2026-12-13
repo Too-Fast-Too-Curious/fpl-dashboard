@@ -5,6 +5,7 @@ import { useSupporters } from './lib/useSupporters';
 import { useTheme, type ThemePref } from './lib/theme';
 import { useLeagueData } from './lib/useLeagueData';
 import { useMediaQuery } from './lib/useMediaQuery';
+import { shouldDropManager } from './lib/urlParams';
 import { useUrlState, type Tab } from './lib/useUrlState';
 import { GwStepper } from './components/GwStepper';
 import { Header } from './components/Header';
@@ -72,7 +73,7 @@ interface DashboardProps {
 }
 
 function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }: DashboardProps) {
-  const [url, setUrl, closeSheet] = useUrlState();
+  const [url, setUrl, closeSheet, dropManager] = useUrlState();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const gw = clampGw(url.gw ?? data.max_gw, data.max_gw);
   const live = isLiveGw(data, gw);
@@ -106,6 +107,11 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
   const chart = (
     <ChartPanel data={data} supporters={supporters} view={url.view} onView={(view) => setUrl({ view })} />
   );
+
+  const managerIds = useMemo(() => data.managers.map((m) => m.id), [data]);
+  useEffect(() => {
+    if (shouldDropManager(url.m, managerIds)) dropManager();
+  }, [url.m, managerIds, dropManager]);
 
   const sheetRow = url.m === null ? undefined : weekRows.find((r) => r.id === url.m);
 
@@ -147,7 +153,7 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
           </div>
         </>
       )}
-      {sheetRow && <SquadSheet gw={gw} row={sheetRow} supporters={supporters} onClose={closeSheet} />}
+      {sheetRow && <SquadSheet key={sheetRow.id} gw={gw} row={sheetRow} supporters={supporters} onClose={closeSheet} />}
     </Shell>
   );
 }

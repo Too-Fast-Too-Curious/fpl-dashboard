@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import { useGwFile } from '../lib/gwFile';
 import type { RankedRow } from '../lib/league';
 import { squadView, type SquadRow, type SquadView, type TransferRow } from '../lib/squad';
-import { armband, autosubMark, hasBench, pointsText, shownPoints } from '../lib/squadSheet';
+import { armband, autosubMark, hasBench, headerScore, pointsText, shownPoints } from '../lib/squadSheet';
 import { clubFor, lookFor, type Supporters } from '../lib/supporters';
 import { ClubShirt } from './ClubShirt';
 import { PlayerAvatar } from './PlayerAvatar';
@@ -29,6 +29,7 @@ export function SquadSheet({ gw, row, supporters, onClose }: Props) {
   const view: SquadView | null = file.state === 'ready' && file.file ? squadView(file.file, row.id) : null;
   const state = file.state === 'ready' && !view ? 'missing' : file.state;
   const club = clubFor(supporters, row.id);
+  const score = headerScore(row, view);
 
   // Modal behaviour: inert background, scroll lock, focus in and back out, Escape, Tab trap.
   useEffect(() => {
@@ -73,7 +74,11 @@ export function SquadSheet({ gw, row, supporters, onClose }: Props) {
           : document.querySelector<HTMLElement>(`[data-sq-row="${row.id}"]`);
       back?.focus();
     };
-    // onClose identity may change on every render; the modal wiring must not re-run for it.
+    // Deps are [row.id] on purpose: onClose is a new function on every render of the parent, and re-running
+    // this effect would re-focus the close button, re-apply inert and re-capture the opener (which would then
+    // be the close button, so focus would not return to the row). The Escape handler only calls onClose, and
+    // the sheet is remounted when the manager changes, so a stale onClose from the first render is harmless:
+    // closeSheet is a stable useCallback.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [row.id]);
 
@@ -142,10 +147,10 @@ export function SquadSheet({ gw, row, supporters, onClose }: Props) {
             </p>
           </div>
           <div className="sq-score num">
-            <b aria-label={`net ${row.net} แต้ม`}>{row.net}</b>
+            <b aria-label={`net ${score.net} แต้ม`}>{score.net}</b>
             <span>
-              raw {row.raw}
-              {row.hit > 0 && <span className="sq-head-hit"> · {pointsText(-row.hit)}</span>}
+              raw {score.raw}
+              {score.hit > 0 && <span className="sq-head-hit"> · {pointsText(-score.hit)}</span>}
             </span>
           </div>
           <button ref={closeRef} type="button" className="sq-close" onClick={onClose} aria-label="ปิด">

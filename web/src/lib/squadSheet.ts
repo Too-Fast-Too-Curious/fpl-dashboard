@@ -26,3 +26,15 @@ export function hasBench(v: SquadView): boolean {
 export function shownPoints(r: SquadRow, onBench: boolean): number {
   return onBench ? r.pts : r.points;
 }
+
+/**
+ * Header numbers. When the GW file is ready, use its view (net, hit, raw = net + hit) so the header cannot
+ * contradict the transfers block; otherwise (loading, missing, error) use the league row.
+ */
+export function headerScore(
+  row: { net: number; raw: number; hit: number },
+  view: Pick<SquadView, 'net' | 'hit'> | null,
+): { net: number; raw: number; hit: number } {
+  if (!view) return { net: row.net, raw: row.raw, hit: row.hit };
+  return { net: view.net, raw: view.net + view.hit, hit: view.hit };
+}

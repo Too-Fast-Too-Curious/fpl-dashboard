@@ -29,3 +29,8 @@ export function applyUrlUpdate(search: string, next: UrlUpdate): string {
   }
   return p.toString();
 }
+
+/** True when `?m=` is set but is not one of the league's managers: the param should be dropped from the URL. */
+export function shouldDropManager(m: number | null, managerIds: readonly number[]): boolean {
+  return m !== null && !managerIds.includes(m);
+}
