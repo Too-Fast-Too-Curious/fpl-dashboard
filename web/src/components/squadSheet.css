@@ -1,0 +1,225 @@
+/* Squad sheet: view tabs and lineup pitch (P2b). Uses the shared theme tokens. */
+.sv-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 10px 0 6px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+
+.sv-tab {
+  min-height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sv-tab[aria-selected='true'] {
+  background: var(--tab-on);
+  color: var(--tab-on-fg);
+}
+
+.sv-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.sv-panel:focus-visible {
+  outline-offset: 2px;
+}
+
+.lp-pitch {
+  --lp-a: #15803d;
+  --lp-b: #166534;
+  --lp-line: rgba(255, 255, 255, 0.25);
+  display: grid;
+  gap: 14px;
+  padding: 14px 4px;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--lp-line), var(--lp-line)) center / 100% 2px no-repeat,
+    repeating-linear-gradient(0deg, var(--lp-a) 0 44px, var(--lp-b) 44px 88px);
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] .lp-pitch {
+  --lp-a: #0e2a1c;
+  --lp-b: #0a2216;
+  --lp-line: var(--pitch-line);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .lp-pitch {
+    --lp-a: #0e2a1c;
+    --lp-b: #0a2216;
+    --lp-line: var(--pitch-line);
+  }
+}
+
+.lp-bb {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-cond);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #facc15;
+}
+
+.lp-line {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: space-around;
+  gap: 2px;
+}
+
+.lp-card {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.lp-ph {
+  position: relative;
+  width: 36px;
+  height: 36px;
+}
+
+.lp-photo {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  background: var(--muted);
+}
+
+.lp-ph .avatar {
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.lp-badge,
+.lp-mark {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lp-badge {
+  top: -4px;
+  right: -7px;
+  background: #0b1f33;
+  color: #facc15;
+  border: 1px solid #facc15;
+}
+
+.lp-badge-V {
+  background: #ffffff;
+  color: #0b1f33;
+  border-color: #0b1f33;
+}
+
+.lp-mark {
+  top: -4px;
+  left: -7px;
+  background: #ffffff;
+  border: 1px solid currentColor;
+}
+
+.lp-mark-in {
+  color: #15803d;
+}
+
+.lp-mark-out {
+  color: #b91c1c;
+}
+
+.lp-name {
+  max-width: 100%;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
+
+.lp-pts {
+  min-width: 26px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #111827;
+  font-family: var(--font-cond);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.lp-pts small {
+  margin-left: 2px;
+  font-size: 0.6875rem;
+  color: #4b5563;
+}
+
+.lp-out,
+.lp-dim {
+  opacity: 0.6;
+}
+
+.lp-benchwrap {
+  margin-top: 8px;
+  padding: 6px 4px 10px;
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--fg);
+}
+
+.lp-benchh {
+  margin: 0 4px 8px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+.lp-benchrow .lp-name {
+  background: none;
+  color: var(--fg);
+}
+
+.lp-benchrow .lp-pts {
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--border);
+}
+
+.lp-benchrow .lp-pts small {
+  color: var(--fg-muted);
+}
+
+.lp-benchrow .lp-badge-V {
+  background: var(--card);
+}

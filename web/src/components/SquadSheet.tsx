@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useGwFile } from '../lib/gwFile';
@@ -9,6 +9,9 @@ import { clubFor, lookFor, type Supporters } from '../lib/supporters';
 import { ClubShirt } from './ClubShirt';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PlImage } from './PlImage';
+import { LineupPitch } from './LineupPitch';
+import './squadSheet.css';
+import { applySheetView, nextTabIndex, parseSheetView, type SheetView } from '../lib/sheetView';
 
 interface Props {
   gw: number;
@@ -217,7 +220,42 @@ function Photo({ code, fallbackKey, supporters }: { code: number | null; fallbac
   );
 }
 
+/** Remembered for the session so reopening another manager keeps the chosen view. */
+let sessionView: SheetView | null = null;
+
+const TABS: { id: SheetView; label: string }[] = [
+  { id: 'lineup', label: 'ไลน์อัพ' },
+  { id: 'list', label: 'รายชื่อ' },
+];
+
 function SquadList({ view, supporters }: { view: SquadView; supporters: Supporters }) {
+  const baseId = useId();
+  const [sv, setSv] = useState<SheetView>(() =>
+    window.location.search.includes('sv=') ? parseSheetView(window.location.search) : (sessionView ?? 'lineup'),
+  );
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // A list chosen earlier in the session must also show in the URL of a newly opened sheet.
+  useEffect(() => {
+    if (sv === 'list' && parseSheetView(window.location.search) !== 'list') {
+      const qs = applySheetView(window.location.search, 'list');
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}?${qs}${window.location.hash}`);
+    }
+    // Mount only: later changes go through choose().
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const choose = (next: SheetView) => {
+    sessionView = next;
+    setSv(next);
+    const qs = applySheetView(window.location.search, next);
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
+  };
+  const onKey = (e: ReactKeyboardEvent, i: number) => {
+    const n = nextTabIndex(e.key, i, TABS.length);
+    if (n === null) return;
+    e.preventDefault();
+    choose(TABS[n]!.id);
+    tabRefs.current[n]?.focus();
+  };
   const hasTransfers = view.transfersIn.length > 0 || view.transfersOut.length > 0;
   return (
     <>
@@ -241,6 +279,37 @@ function SquadList({ view, supporters }: { view: SquadView; supporters: Supporte
           </ul>
         </section>
       )}
+      <div className="sv-tabs" role="tablist" aria-label="มุมมองทีม">
+        {TABS.map((t, i) => (
+          <button
+            key={t.id}
+            ref={(el) => {
+              tabRefs.current[i] = el;
+            }}
+            type="button"
+            role="tab"
+            id={`${baseId}-tab-${t.id}`}
+            aria-selected={sv === t.id}
+            aria-controls={`${baseId}-panel`}
+            tabIndex={sv === t.id ? 0 : -1}
+            className="sv-tab"
+            onClick={() => choose(t.id)}
+            onKeyDown={(e) => onKey(e, i)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${sv}`} className="sv-panel">
+        {sv === 'lineup' ? <LineupPitch view={view} supporters={supporters} /> : <ListView view={view} supporters={supporters} />}
+      </div>
+    </>
+  );
+}
+
+function ListView({ view, supporters }: { view: SquadView; supporters: Supporters }) {
+  return (
+    <>
       <section className="sq-sec" aria-label="Starting XI">
         <h3 className="sq-h">
           <span>{hasBench(view) ? 'ตัวจริง' : 'ตัวจริง + สำรอง (Bench Boost)'}</span>
