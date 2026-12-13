@@ -7,6 +7,26 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-13
+
+### Changed
+
+- Players whose match has not kicked off show "-" and "ยังไม่เตะ" instead of 0 points, in the
+  fixtures tab and the squad sheet.
+
+### Fixed
+
+- A run that starts just before 23:00 no longer sends a LINE message after quiet hours begin.
+- The schedule gate fails open even when it crashes before it starts; overlapping Pages deploys
+  queue instead of failing; only `main` can deploy.
+- Crash paths for a manager with no history and for a cut-off LINE response.
+- A failed reload keeps the dashboard data on screen with a short notice.
+- URL state: stepping back from a future gameweek drops `tab=fixtures`, a desktop link to a future
+  gameweek works, and closing a squad sheet drops the list or lineup choice.
+- The gameweek arrows keep keyboard focus at the first and last gameweek.
+- Fixtures with no owners are no longer toggles; postponed fixtures use the right colour.
+- Owner initials skip a leading Thai vowel; Thai page title by default.
+
 ## [1.0.0] - 2026-12-13
 
 ### Added
@@ -43,5 +63,6 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/pksng/fpl-dashboard/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/pksng/fpl-dashboard/releases/tag/v1.0.0
