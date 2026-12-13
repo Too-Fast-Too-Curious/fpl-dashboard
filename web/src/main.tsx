@@ -5,10 +5,13 @@ import './fonts.css';
 import './styles.css';
 import { applyThemePref, readThemePref } from './lib/theme';
 import { I18nProvider } from './i18n/I18nProvider';
+import { initLocale } from './i18n/locale';
 import App from './App';
 
 // Apply a saved light/dark choice before the first render.
 applyThemePref(readThemePref());
+// Set <html lang> and put ?lang=en in the URL (when English) before the first render.
+initLocale();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

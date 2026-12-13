@@ -23,6 +23,21 @@ export function applyLang(search: string, locale: Locale): string {
   return p.toString();
 }
 
+/**
+ * Resolve the locale and make the page agree with it before the first render: `<html lang>` is set and the
+ * URL is normalized in place (`?lang=en` when English, no `lang` otherwise, so an unknown value is dropped).
+ */
+export function initLocale(): Locale {
+  const locale = resolveLocale(window.location.search, readStoredLocale());
+  document.documentElement.lang = locale;
+  const qs = applyLang(window.location.search, locale);
+  const current = window.location.search.replace(/^\?/, '');
+  if (qs !== current) {
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
+  }
+  return locale;
+}
+
 export function readStoredLocale(): string | null {
   try {
     return window.localStorage.getItem(LANG_STORAGE_KEY);

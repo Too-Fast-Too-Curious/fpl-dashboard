@@ -22,13 +22,17 @@ describe('formatDayLabel', () => {
 });
 
 describe('formatNumber and formatSigned', () => {
-  it('uses Latin digits in both locales', () => {
-    expect(formatNumber(1234, 'th')).toBe('1,234');
-    expect(formatNumber(1234, 'en')).toBe('1,234');
+  it('uses Latin digits and no grouping in both locales', () => {
+    expect(formatNumber(1000, 'th')).toBe('1000');
+    expect(formatNumber(1000, 'en')).toBe('1000');
+    expect(formatNumber(-1000, 'th')).toBe('-1000');
+    expect(formatNumber(-1000, 'en')).toBe('-1000');
   });
   it('signs a balance', () => {
     expect(formatSigned(3, 'en')).toBe('+3');
     expect(formatSigned(-2, 'th')).toBe('-2');
     expect(formatSigned(0, 'th')).toBe('0');
+    expect(formatSigned(1000, 'en')).toBe('+1000');
+    expect(formatSigned(-1000, 'th')).toBe('-1000');
   });
 });

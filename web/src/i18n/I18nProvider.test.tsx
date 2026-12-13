@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { I18nProvider, useT } from './I18nProvider';
 import { LangToggle } from './LangToggle';
-import { LANG_STORAGE_KEY } from './locale';
+import { initLocale, LANG_STORAGE_KEY } from './locale';
 
 function Probe() {
   const t = useT();
@@ -50,6 +50,27 @@ describe('I18nProvider', () => {
     act(() => fireEvent.click(screen.getByRole('button', { name: 'ภาษาไทย' })));
     expect(window.location.search).toBe('?gw=3');
     expect(window.localStorage.getItem(LANG_STORAGE_KEY)).toBe('th');
+  });
+
+  it('puts ?lang=en into the URL when English comes from localStorage', () => {
+    window.localStorage.setItem(LANG_STORAGE_KEY, 'en');
+    setup('/fpl-dashboard/?gw=3');
+    expect(window.location.search).toBe('?gw=3&lang=en');
+    expect(document.documentElement.lang).toBe('en');
+  });
+
+  it('drops an unknown ?lang from the URL', () => {
+    setup('/fpl-dashboard/?lang=xx&gw=3');
+    expect(window.location.search).toBe('?gw=3');
+    expect(screen.getByTestId('probe').textContent).toBe('กินฟรี');
+  });
+
+  it('initLocale sets html lang before any render', () => {
+    window.localStorage.setItem(LANG_STORAGE_KEY, 'en');
+    window.history.replaceState(null, '', '/fpl-dashboard/');
+    expect(initLocale()).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+    expect(window.location.search).toBe('?lang=en');
   });
 
   it('remembers the choice on the next visit', () => {

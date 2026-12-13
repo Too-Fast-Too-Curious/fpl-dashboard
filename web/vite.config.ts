@@ -7,8 +7,9 @@ export default defineConfig({
   base: '/fpl-dashboard/',
   plugins: [react()],
   server: {
-    // The locale files live at the repo root (locales/web), one level above web/.
-    fs: { allow: ['..'] },
+    // The locale files live at the repo root (locales/web), one level above web/. Allow only the project
+    // and that folder, not the whole repo.
+    fs: { allow: ['.', '../locales/web'] },
   },
   build: {
     target: 'es2022',

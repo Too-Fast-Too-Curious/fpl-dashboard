@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import en from '../../../locales/web/en.json';
 import th from '../../../locales/web/th.json';
-import { applyLang, readStoredLocale, resolveLocale, storeLocale } from './locale';
+import { applyLang, initLocale, storeLocale } from './locale';
 import { createT, DEFAULT_LOCALE, type Dicts, type Locale, type Vars } from './translate';
 
 export type StringKey = keyof typeof th.strings;
@@ -29,12 +29,8 @@ interface Ctx {
 // Outside a provider the default locale (th) applies, so isolated component tests need no wrapper.
 const I18nContext = createContext<Ctx>({ locale: DEFAULT_LOCALE, t: tFor(DEFAULT_LOCALE), setLocale: () => {} });
 
-function initialLocale(): Locale {
-  return resolveLocale(window.location.search, readStoredLocale());
-}
-
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(initialLocale);
+  const [locale, setLocaleState] = useState<Locale>(initLocale);
 
   useEffect(() => {
     document.documentElement.lang = locale;

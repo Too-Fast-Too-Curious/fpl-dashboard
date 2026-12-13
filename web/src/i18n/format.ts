@@ -29,10 +29,10 @@ const nf = new Map<Locale, Intl.NumberFormat>();
 export function formatNumber(n: number, locale: Locale): string {
   let f = nf.get(locale);
   if (!f) {
-    f = new Intl.NumberFormat(INTL[locale], { numberingSystem: 'latn', useGrouping: true });
+    f = new Intl.NumberFormat(INTL[locale], { numberingSystem: 'latn', useGrouping: false });
     nf.set(locale, f);
   }
-  return f.format(n).replace('−', '-');
+  return f.format(n).replace(/−/g, '-');
 }
 
 /** Number with an explicit "+" when positive. */
