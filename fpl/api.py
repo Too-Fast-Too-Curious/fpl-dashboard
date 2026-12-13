@@ -1,0 +1,51 @@
+"""Thin client for the public FPL API (standard library only)."""
+import json
+import time
+import urllib.request
+
+BASE_URL = "https://fantasy.premierleague.com/api"
+USER_AGENT = "Mozilla/5.0 (fpl-coffee-league bot)"
+RETRY_DELAY_SECONDS = 2
+
+
+class FplError(Exception):
+    """Raised when the FPL API cannot be reached or returns an unusable body."""
+
+
+def fetch_json(url, *, timeout=30.0, retries=1, opener=urllib.request.urlopen,
+               sleep=time.sleep):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    last_exc = None
+    for attempt in range(retries + 1):
+        try:
+            with opener(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except (OSError, ValueError) as exc:  # URLError/HTTPError/timeout are OSError
+            last_exc = exc
+            if attempt < retries:
+                sleep(RETRY_DELAY_SECONDS)
+    raise FplError(f"GET {url} failed after {retries + 1} attempt(s): {last_exc}") from last_exc
+
+
+def bootstrap():
+    return fetch_json(f"{BASE_URL}/bootstrap-static/")
+
+
+def fixtures(gw):
+    return fetch_json(f"{BASE_URL}/fixtures/?event={gw}")
+
+
+def live(gw):
+    return fetch_json(f"{BASE_URL}/event/{gw}/live/")
+
+
+def standings(league_id):
+    return fetch_json(f"{BASE_URL}/leagues-classic/{league_id}/standings/")
+
+
+def history(entry_id):
+    return fetch_json(f"{BASE_URL}/entry/{entry_id}/history/")
+
+
+def picks(entry_id, gw):
+    return fetch_json(f"{BASE_URL}/entry/{entry_id}/event/{gw}/picks/")
