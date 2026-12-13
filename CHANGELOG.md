@@ -7,6 +7,22 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-13
+
+### Added
+
+- The dashboard can be installed to the phone's home screen (web manifest, icons and a service
+  worker) and opens offline with the last loaded data, with a notice that says the data is a
+  saved copy and from when. Premier League images are never cached.
+- A "Share image" button in the week table makes a picture of the gameweek result (marked
+  provisional while the gameweek is live) and opens the share sheet, or downloads the picture
+  where sharing files is not supported.
+
+### Changed
+
+- Dashboard links in LINE messages end with `openExternalBrowser=1`, so LINE opens them in the
+  phone's browser, where the dashboard can be installed and can share images.
+
 ## [1.3.0] - 2026-12-13
 
 ### Added
@@ -129,7 +145,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/pksng/fpl-dashboard/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/pksng/fpl-dashboard/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/pksng/fpl-dashboard/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/pksng/fpl-dashboard/compare/v1.1.0...v1.1.1
