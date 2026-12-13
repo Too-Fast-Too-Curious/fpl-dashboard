@@ -129,6 +129,14 @@ URL). Do not set them as empty repository variables: an empty `BOT_LOCALE` break
    watch it: Pages deploys and the log shows the planned messages.
 3. Delete `DRY_RUN`.
 
+### Send a message by hand
+
+Actions → "Update data, build web and deploy Pages" → Run workflow on `main`, then pick `send`:
+`auto` follows the schedule, `live` sends a live update for the current gameweek now, `final`
+re-sends the latest finished gameweek's final. A manual send skips quiet hours and the daily cap,
+keeps the quota ceiling and counts as a normal send. From a terminal:
+`gh workflow run update-and-deploy.yml --ref main -f send=live`.
+
 ### Rollback
 
 Never revert `data/` or `data/meta.json`: `meta.json` holds the bot send state, and an older copy

@@ -337,7 +337,11 @@ def _run(env, api, line, root, now):
     if state.fresh:  # no state at all: start from now, no backlog (design 7.3)
         state = replace(state, last_notified_gw=latest_final)
     fixtures = api.fixtures(gw)
-    plans = decide.plan_sends(state, events, current, fixtures, now)
+    force = (env.get("BOT_SEND") or "").strip().lower()
+    if force in ("live", "final"):
+        plans = decide.forced_plans(force, current, fixtures, latest_final)
+    else:
+        plans = decide.plan_sends(state, events, current, fixtures, now)
     log("gw=%d finished=%d/%d last_notified=%d plans=%s" % (
         gw, decide.finished_count(fixtures), len(fixtures), state.last_notified_gw,
         [(p["kind"], p["gw"]) for p in plans]))

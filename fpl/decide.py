@@ -177,6 +177,15 @@ def plan_sends(state, events, current_event, gw_fixtures, now):
     return plans
 
 
+def forced_plans(kind, current_event, gw_fixtures, latest_final):
+    """One send chosen by hand: ignores quiet hours and the daily live cap."""
+    if kind == "final":
+        return [{"kind": "final", "gw": latest_final}] if latest_final else []
+    gw = current_event["id"]
+    done = finished_count([fx for fx in gw_fixtures if fx.get("event") in (None, gw)])
+    return [{"kind": "live", "gw": gw, "block_key": "%d:%d" % (gw, done)}]
+
+
 def allow_push(line, quota, local_used, budget, used_extra=0, local_extra=0):
     """Design 5.4.4 for every push: used + members <= 80% of the limit.
 

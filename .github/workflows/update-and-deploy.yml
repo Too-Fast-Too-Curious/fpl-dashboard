@@ -6,6 +6,12 @@ on:
   push:
     branches: ["main"]
   workflow_dispatch:
+    inputs:
+      send:
+        description: "LINE message: auto follows the schedule; live or final sends one now"
+        type: choice
+        options: [auto, live, final]
+        default: auto
 
 jobs:
   # Outside the concurrency group so a cron tick that is not due never replaces a pending run.
@@ -75,6 +81,7 @@ jobs:
           DRY_RUN: ${{ vars.DRY_RUN }}
           MONTHLY_PUSH_BUDGET: ${{ vars.MONTHLY_PUSH_BUDGET }}
           BOT_LINE_FORMAT: ${{ vars.BOT_LINE_FORMAT }}
+          BOT_SEND: ${{ inputs.send }}
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           LINE_TARGET_ID: ${{ secrets.LINE_TARGET_ID }}
         run: python -m fpl

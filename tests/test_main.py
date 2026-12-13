@@ -451,6 +451,41 @@ class MainTest(unittest.TestCase):
         self.assertEqual(len(line.pushed), 1)
         self.assertEqual(self.meta()["bot"]["last_live_day"], "2026-12-13")
 
+    def test_forced_live_ignores_daily_cap_and_quiet_hours(self):
+        self.seed_state(last_notified=14)
+        line = FakeLine()
+        self.run_main(FakeApi(), line, now=MORNING)
+        forced = dict(self.env, BOT_SEND="live")
+        self.run_main(FakeApi(), line, env=forced, now=MORNING)
+        self.run_main(FakeApi(), line, env=forced, now=NIGHT)
+        self.assertEqual(len(line.pushed), 3)
+        self.assertIn("2/3", line.pushed[-1])
+        self.run_main(FakeApi(), line, now=MORNING)
+        self.assertEqual(len(line.pushed), 3)
+        self.assertEqual(self.meta()["last_notified_gw"], 14)
+
+    def test_forced_final_resends_latest_without_moving_state_back(self):
+        self.seed_state(last_notified=15)
+        line = FakeLine()
+        api = FakeApi(finished_events={14, 15}, fixtures_state="all_done")
+        self.run_main(api, line, env=dict(self.env, BOT_SEND="final"))
+        self.assertEqual(len(line.pushed), 1)
+        self.assertIn("?gw=15", line.pushed[0])
+        self.assertEqual(self.meta()["last_notified_gw"], 15)
+
+    def test_forced_final_without_finished_gw_sends_nothing(self):
+        self.seed_state(last_notified=0)
+        line = FakeLine()
+        self.run_main(FakeApi(current=1), line, env=dict(self.env, BOT_SEND="final"))
+        self.assertEqual(line.pushed, [])
+
+    def test_unknown_send_value_means_auto(self):
+        self.seed_state(last_notified=14)
+        line = FakeLine()
+        self.run_main(FakeApi(fixtures_state="one_live"), line,
+                      env=dict(self.env, BOT_SEND="everything"))
+        self.assertEqual(line.pushed, [])
+
     def test_fixture_in_progress_blocks_live(self):
         self.seed_state(last_notified=14)
         line = FakeLine()
