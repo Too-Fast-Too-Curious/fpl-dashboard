@@ -221,10 +221,10 @@
           ]
         },
         "15": {
-          "raw": 42,
+          "raw": 41,
           "hit": 0,
-          "net": 42,
-          "total": 900,
+          "net": 41,
+          "total": 899,
           "captain": {
             "el": 411,
             "points": 6

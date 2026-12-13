@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 15,
-  "updated_at": "2026-12-13T21:47:57+07:00",
+  "updated_at": "2026-12-13T21:53:12+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -363,7 +363,7 @@
           1
         ],
         [
-          504,
+          226,
           1
         ]
       ]
@@ -374,18 +374,26 @@
       "home": 20,
       "away": 18,
       "home_score": 1,
-      "away_score": 0,
+      "away_score": 1,
       "status": "live",
       "minutes": 45,
       "goals": [
         [
           553,
           1
+        ],
+        [
+          483,
+          1
         ]
       ],
       "assists": [
         [
           534,
+          1
+        ],
+        [
+          167,
           1
         ]
       ],
@@ -396,6 +404,10 @@
         ],
         [
           534,
+          1
+        ],
+        [
+          483,
           2
         ],
         [
@@ -549,7 +561,7 @@
       "st": {
         "bps": 8,
         "defensive_contribution": 2,
-        "expected_assists": 0.18,
+        "expected_assists": 0.21,
         "expected_goals_conceded": 1.28
       }
     },
@@ -715,7 +727,7 @@
       ],
       "st": {
         "bps": 17,
-        "defensive_contribution": 6,
+        "defensive_contribution": 7,
         "expected_goals": 0.59,
         "expected_assists": 0.01,
         "expected_goals_conceded": 1.6
@@ -1002,7 +1014,7 @@
         }
       ],
       "st": {
-        "bps": 33,
+        "bps": 31,
         "defensive_contribution": 3,
         "expected_goals": 0.72,
         "expected_assists": 0.03,
@@ -1983,8 +1995,8 @@
       ],
       "st": {
         "bps": 6,
-        "defensive_contribution": 4,
-        "expected_goals": 0.11,
+        "defensive_contribution": 5,
+        "expected_goals": 0.13,
         "expected_assists": 0.16,
         "expected_goals_conceded": 0.92
       }
@@ -1995,7 +2007,7 @@
       "team": 5,
       "pos": 2,
       "code": 610799,
-      "pts": 2,
+      "pts": 1,
       "min": 45,
       "owners": [
         4841479
@@ -2010,18 +2022,13 @@
               "minutes",
               45,
               1
-            ],
-            [
-              "bonus",
-              1,
-              1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 11,
-        "defensive_contribution": 5,
+        "bps": 9,
+        "defensive_contribution": 6,
         "expected_assists": 0.01,
         "expected_goals_conceded": 0.17
       }
@@ -3174,9 +3181,9 @@
       },
       {
         "id": 4841479,
-        "raw": 42,
+        "raw": 41,
         "hit": 0,
-        "net": 42,
+        "net": 41,
         "captain_points": 12,
         "tb": [
           6,
