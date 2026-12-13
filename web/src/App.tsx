@@ -138,9 +138,9 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
         <div className="desktop-grid">
           <div {...swipe}>{week}</div>
           <div className="stack">
-            {fixturesPanel}
             {seasonPanel}
             {chart}
+            {fixturesPanel}
           </div>
         </div>
       ) : (

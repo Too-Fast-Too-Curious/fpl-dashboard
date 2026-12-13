@@ -29,7 +29,7 @@ describe('fixtureDays', () => {
   it('builds status labels', () => {
     const byId = new Map(days.flatMap((d) => d.fixtures).map((f) => [f.id, f]));
     expect(byId.get(501)!.statusLabel).toBe('FT');
-    expect(byId.get(502)!.statusLabel).toBe('FT · โบนัส?');
+    expect(byId.get(502)!.statusLabel).toBe('FT');
     expect(byId.get(503)!.statusLabel).toBe('LIVE ณ 20:15');
     expect(byId.get(505)!.statusLabel).toBe('02:00');
   });
@@ -70,5 +70,17 @@ describe('fixtureDays', () => {
   it('skips owners that are not in the lookup', () => {
     const only = fixtureDays(gwSample, new Map([[1002, { short: 'Bee' }]]));
     expect(only.flatMap((d) => d.fixtures).every((f) => f.owners.every((o) => o.id === 1002))).toBe(true);
+  });
+
+  it('double gameweek: a player in two fixtures repeats the GW total but keeps per-fixture events', () => {
+    // BBB plays 501 (v AAA) and 505 (v CCC). 9031 (BBB) scores twice in 501 only.
+    const all = days.flatMap((d) => d.fixtures);
+    const a = all.find((f) => f.id === 501)!.players.find((p) => p.el === 9031)!;
+    const b = all.find((f) => f.id === 505)!.players.find((p) => p.el === 9031)!;
+    expect(a.gwPts).toBe(13);
+    expect(b.gwPts).toBe(13);
+    expect([a.goals, a.bonus]).toEqual([2, 3]);
+    expect([b.goals, b.assists, b.bonus]).toEqual([0, 0, 0]);
+    expect(b.owners.map((o) => o.id)).toEqual(a.owners.map((o) => o.id));
   });
 });

@@ -30,7 +30,7 @@ export interface FixtureRow {
   status: FixtureStatus;
   /** Kickoff, ISO 8601 as in the file. */
   ko: string;
-  /** "FT", "FT · โบนัส?", "LIVE ณ HH:MM" (file update time) or the Bangkok kickoff time. */
+  /** "FT", "LIVE ณ HH:MM" (file update time) or the Bangkok kickoff time. */
   statusLabel: string;
   homeShort: string;
   awayShort: string;
@@ -73,9 +73,8 @@ function dayLabel(d: Date): string {
 function statusLabel(fx: GwFixture, ko: Date, updatedAt: string): string {
   switch (fx.status) {
     case 'ft':
-      return 'FT';
     case 'ft_provisional':
-      return 'FT · โบนัส?';
+      return 'FT';
     case 'live': {
       const u = new Date(updatedAt);
       return Number.isNaN(u.getTime()) ? 'LIVE' : `LIVE ณ ${bangkokTime(u)}`;

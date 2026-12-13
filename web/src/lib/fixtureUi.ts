@@ -62,3 +62,52 @@ export function rowAriaLabel(row: FixtureRow, view: StatusView): string {
   const score = view.showScore && row.homeScore !== null && row.awayScore !== null ? `${row.homeScore} ต่อ ${row.awayScore}` : 'ยังไม่มีสกอร์';
   return `${row.homeShort} ${score} ${row.awayShort}, ${view.label}`;
 }
+
+const segmenter =
+  typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
+
+/** Grapheme clusters, so Thai combining marks stay attached to their base. */
+function graphemes(s: string): string[] {
+  return segmenter ? Array.from(segmenter.segment(s), (x) => x.segment) : Array.from(s);
+}
+
+const upper = (g: string) => g.toLocaleUpperCase('en-US');
+
+/** Initials at extension level `level` (0 = default). */
+function initialsAt(name: string, level: number): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return '?';
+  if (words.length === 1) {
+    const g = graphemes(words[0]!);
+    return upper(g[0]!) + g.slice(1, 2 + level).join('');
+  }
+  const firsts = words.slice(0, 3).map((w) => upper(graphemes(w)[0]!));
+  return firsts.join('') + graphemes(words[0]!).slice(1, 1 + level).join('');
+}
+
+/**
+ * Short owner labels from team names: first letter of up to 3 words (uppercase), or the first 2 letters of a
+ * single word. Names that collide are extended letter by letter until unique; ties resolve by manager id,
+ * so the result does not depend on input order.
+ */
+export function ownerInitials(managers: readonly { id: number; team_name: string }[]): Map<number, string> {
+  const sorted = [...managers].sort((a, b) => a.id - b.id);
+  const level = new Map<number, number>(sorted.map((m) => [m.id, 0]));
+  const label = (m: { id: number; team_name: string }) => initialsAt(m.team_name, level.get(m.id)!);
+  for (let guard = 0; guard < 40; guard++) {
+    const groups = new Map<string, typeof sorted>();
+    for (const m of sorted) groups.set(label(m), [...(groups.get(label(m)) ?? []), m]);
+    const clashes = [...groups.values()].filter((g) => g.length > 1);
+    if (clashes.length === 0) break;
+    for (const g of clashes) for (const m of g) level.set(m.id, level.get(m.id)! + 1);
+  }
+  const out = new Map<number, string>();
+  const seen = new Set<string>();
+  for (const m of sorted) {
+    let l = label(m);
+    if (seen.has(l)) l = `${l}${m.id}`; // names identical after all extensions: the id keeps them apart
+    seen.add(l);
+    out.set(m.id, l);
+  }
+  return out;
+}

@@ -1,8 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { shortName } from '../lib/charts';
 import { fixtureDays, type FixturePlayerRow, type FixtureRow, type OwnerChip } from '../lib/fixtures';
-import { hasOwners, NO_OWNERS_TEXT, rowAriaLabel, statParts, statusView } from '../lib/fixtureUi';
+import { hasOwners, NO_OWNERS_TEXT, ownerInitials, rowAriaLabel, statParts, statusView } from '../lib/fixtureUi';
 import { useGwFile } from '../lib/gwFile';
 import type { Manager } from '../lib/league';
 import { PlImage } from './PlImage';
@@ -36,7 +35,9 @@ function Badge({ code, short }: { code: number | null; short: string }) {
   );
 }
 
-function Chips({ chips, onOpen }: { chips: OwnerChip[]; onOpen: (id: number) => void }) {
+type Names = ReadonlyMap<number, string>;
+
+function Chips({ chips, names, onOpen }: { chips: OwnerChip[]; names: Names; onOpen: (id: number) => void }) {
   return (
     <ul className="fx-chips">
       {chips.map((c) => (
@@ -45,7 +46,8 @@ function Chips({ chips, onOpen }: { chips: OwnerChip[]; onOpen: (id: number) => 
             type="button"
             className={`fx-chip${c.captain ? ' is-cap' : ''}${c.bench ? ' is-bench' : ''}`}
             aria-haspopup="dialog"
-            aria-label={`${c.short}${c.captain ? ' (กัปตัน)' : c.bench ? ' (สำรอง)' : ''} — ดูทีม`}
+            title={names.get(c.id) ?? c.short}
+            aria-label={`${names.get(c.id) ?? c.short}${c.captain ? ' (กัปตัน)' : c.bench ? ' (สำรอง)' : ''} — ดูทีม`}
             onClick={() => onOpen(c.id)}
           >
             {c.short}
@@ -56,7 +58,7 @@ function Chips({ chips, onOpen }: { chips: OwnerChip[]; onOpen: (id: number) => 
   );
 }
 
-function PlayerLine({ p, onOpen }: { p: FixturePlayerRow; onOpen: (id: number) => void }) {
+function PlayerLine({ p, names, onOpen }: { p: FixturePlayerRow; names: Names; onOpen: (id: number) => void }) {
   const stats = statParts(p);
   return (
     <li className="fx-player">
@@ -76,7 +78,7 @@ function PlayerLine({ p, onOpen }: { p: FixturePlayerRow; onOpen: (id: number) =
         <div className="fx-player-top">
           <span className="fx-player-name">{p.name}</span>
           <span className="fx-pts num" title="คะแนนรวมทั้ง GW (ไม่ใช่เฉพาะนัดนี้)">
-            GW pts <strong>{p.gwPts}</strong>
+            รวม GW <strong>{p.gwPts}</strong>
           </span>
         </div>
         <div className="fx-stats">
@@ -90,13 +92,13 @@ function PlayerLine({ p, onOpen }: { p: FixturePlayerRow; onOpen: (id: number) =
             ))
           )}
         </div>
-        <Chips chips={p.owners} onOpen={onOpen} />
+        <Chips chips={p.owners} names={names} onOpen={onOpen} />
       </div>
     </li>
   );
 }
 
-function FixtureItem({ row, now, onOpen }: { row: FixtureRow; now: Date; onOpen: (id: number) => void }) {
+function FixtureItem({ row, now, names, onOpen }: { row: FixtureRow; now: Date; names: Names; onOpen: (id: number) => void }) {
   const [open, setOpen] = useState(false);
   const view = statusView(row, now);
   const owned = hasOwners(row);
@@ -108,7 +110,7 @@ function FixtureItem({ row, now, onOpen }: { row: FixtureRow; now: Date; onOpen:
         type="button"
         className="fx-main"
         aria-expanded={open}
-        aria-controls={panelId}
+        aria-controls={open && owned ? panelId : undefined}
         aria-label={rowAriaLabel(row, view)}
         onClick={() => setOpen((v) => !v)}
       >
@@ -127,18 +129,14 @@ function FixtureItem({ row, now, onOpen }: { row: FixtureRow; now: Date; onOpen:
         </span>
         <ChevronDown size={16} aria-hidden="true" className="fx-caret" />
       </button>
-      {owned ? <Chips chips={row.owners} onOpen={onOpen} /> : <p className="fx-empty">{NO_OWNERS_TEXT}</p>}
-      {open && (
+      {owned ? <Chips chips={row.owners} names={names} onOpen={onOpen} /> : <p className="fx-empty">{NO_OWNERS_TEXT}</p>}
+      {open && owned && (
         <div id={panelId} className="fx-detail">
-          {owned ? (
-            <ul className="fx-players">
-              {row.players.map((p) => (
-                <PlayerLine key={p.el} p={p} onOpen={onOpen} />
-              ))}
-            </ul>
-          ) : (
-            <p className="fx-empty">{NO_OWNERS_TEXT}</p>
-          )}
+          <ul className="fx-players">
+            {row.players.map((p) => (
+              <PlayerLine key={p.el} p={p} names={names} onOpen={onOpen} />
+            ))}
+          </ul>
         </div>
       )}
     </li>
@@ -147,10 +145,18 @@ function FixtureItem({ row, now, onOpen }: { row: FixtureRow; now: Date; onOpen:
 
 export function FixturesTab({ gw, managers, onOpen, now }: Props) {
   const file = useGwFile(gw);
-  const clock = useMemo(() => now ?? new Date(), [now, file.state]);
+  const [tick, setTick] = useState(() => new Date());
+  useEffect(() => {
+    if (now) return;
+    const t = window.setInterval(() => setTick(new Date()), 60_000);
+    return () => window.clearInterval(t);
+  }, [now]);
+  const clock = now ?? tick;
+  const names = useMemo(() => new Map(managers.map((m) => [m.id, m.team_name])), [managers]);
   const days = useMemo(() => {
     if (file.state !== 'ready' || !file.file) return null;
-    const owners = new Map(managers.map((m) => [m.id, { short: shortName(m.team_name, 5) }]));
+    const initials = ownerInitials(managers);
+    const owners = new Map(managers.map((m) => [m.id, { short: initials.get(m.id) ?? '?' }]));
     return fixtureDays(file.file, owners);
   }, [file, managers]);
 
@@ -168,7 +174,7 @@ export function FixturesTab({ gw, managers, onOpen, now }: Props) {
           <h3 className="fx-day-head">{d.label}</h3>
           <ul className="fx-list">
             {d.fixtures.map((f) => (
-              <FixtureItem key={f.id} row={f} now={clock} onOpen={onOpen} />
+              <FixtureItem key={f.id} row={f} now={clock} names={names} onOpen={onOpen} />
             ))}
           </ul>
         </div>

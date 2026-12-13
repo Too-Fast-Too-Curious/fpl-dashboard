@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureDays } from './fixtures';
-import { hasOwners, NO_OWNERS_TEXT, statParts, statusView } from './fixtureUi';
+import { hasOwners, ownerInitials, NO_OWNERS_TEXT, statParts, statusView } from './fixtureUi';
 import { gwSample } from './testdata/gwSample';
 
 const owners = new Map([
@@ -56,5 +56,49 @@ describe('row expansion data', () => {
   it('a fixture whose players have no known owners is also empty', () => {
     const f = fixtureDays(gwSample, new Map()).flatMap((d) => d.fixtures)[0]!;
     expect(hasOwners(f)).toBe(false);
+  });
+});
+
+describe('statusView clock', () => {
+  it('flips a pre fixture to waiting once a later now passes kickoff', () => {
+    const f = byId(505);
+    const before = new Date(new Date(f.ko).getTime() - 60_000);
+    const after = new Date(new Date(f.ko).getTime() + 60_000);
+    expect(statusView(f, before).tone).toBe('pre');
+    expect(statusView(f, after).tone).toBe('wait');
+  });
+});
+
+describe('ownerInitials', () => {
+  const init = (names: string[]) => [...ownerInitials(names.map((team_name, i) => ({ id: i + 1, team_name }))).values()];
+  it('takes the first letter of up to 3 words, uppercase', () => {
+    expect(init(['Mandarin Orange FC'])).toEqual(['MOF']);
+    expect(init(['one two three four'])).toEqual(['OTT']);
+  });
+  it('takes the first 2 letters of a single word, first uppercase', () => {
+    expect(init(['bhahbhah'])).toEqual(['Bh']);
+  });
+  it('keeps Thai combining marks attached', () => {
+    expect(init(['กาแฟ เย็น'])).toEqual(['กเ']);
+    expect(init(['กาแฟ'])).toEqual(['กา']);
+    expect(init(['ที่หนึ่ง'])).toEqual(['ที่ห']);
+  });
+  it('extends colliding initials letter by letter, by manager id', () => {
+    const m = ownerInitials([
+      { id: 2, team_name: 'Alpha' },
+      { id: 1, team_name: 'Alpine' },
+      { id: 3, team_name: 'Zed' },
+    ]);
+    expect(m.get(1)).toBe('Alpi');
+    expect(m.get(2)).toBe('Alph');
+    expect(m.get(3)).toBe('Ze');
+    expect(new Set(m.values()).size).toBe(3);
+  });
+  it('is stable regardless of input order', () => {
+    const a = [{ id: 1, team_name: 'Red Fox' }, { id: 2, team_name: 'Rapid Frogs' }];
+    expect(ownerInitials(a)).toEqual(ownerInitials([...a].reverse()));
+  });
+  it('falls back to a placeholder for an empty name', () => {
+    expect(init([''])).toEqual(['?']);
   });
 });
