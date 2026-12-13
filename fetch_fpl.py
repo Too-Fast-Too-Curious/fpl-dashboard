@@ -171,8 +171,13 @@ def main():
     entries = standings_data["standings"]["results"]
 
     max_gw = current_event["id"] if current_event else latest_finished_gw
-    managers = []
+    print(
+        f"DEBUG: current_event={current_event['id'] if current_event else None}, "
+        f"latest_finished_gw={latest_finished_gw}, last_notified_gw={last_notified_gw}, "
+        f"last_live_gw={last_live_gw}, last_live_finished_count={last_live_finished_count}"
+    )
 
+    managers = []
     for entry in entries:
         entry_id = entry["entry"]
         hist_data = fetch_json(
@@ -217,7 +222,6 @@ def main():
         msg = build_final_gw_message(league_name, latest_finished_gw, final_ranked)
         send_line_message(msg)
         last_notified_gw = latest_finished_gw
-        # Reset live tracking for the completed GW
         last_live_gw = latest_finished_gw
         last_live_finished_count = 0
 
@@ -231,6 +235,11 @@ def main():
         finished_count = sum(1 for fx in fixtures if fx.get("finished"))
 
         prev_count = last_live_finished_count if last_live_gw == active_gw else 0
+        print(
+            f"DEBUG MID-GW: active_gw={active_gw}, "
+            f"finished_count={finished_count}/{total_fixtures}, prev_count={prev_count}"
+        )
+
         if finished_count > 0 and finished_count > prev_count:
             live_ranked = compute_live_gw_scores(active_gw, managers)
             msg = build_mid_gw_thai_message(
@@ -239,6 +248,8 @@ def main():
             send_line_message(msg)
             last_live_gw = active_gw
             last_live_finished_count = finished_count
+    else:
+        print("DEBUG: No new finished GW and no active mid-GW fixtures to notify.")
 
     output = {
         "league_name": league_name,
