@@ -7,7 +7,7 @@
       "id": 4841479,
       "team_name": "bhahol",
       "player_name": "Napat Bhahol",
-      "overall_total": 865,
+      "overall_total": 885,
       "history": {
         "1": {
           "raw": 54,
@@ -94,10 +94,10 @@
           "total": 858
         },
         "15": {
-          "raw": 0,
+          "raw": 27,
           "hit": 0,
-          "net": 0,
-          "total": 858
+          "net": 27,
+          "total": 885
         }
       }
     },
@@ -105,7 +105,7 @@
       "id": 7523204,
       "team_name": "TreatMeAcoffeePlease",
       "player_name": "Kevin Deboyd",
-      "overall_total": 833,
+      "overall_total": 845,
       "history": {
         "1": {
           "raw": 59,
@@ -192,10 +192,10 @@
           "total": 822
         },
         "15": {
-          "raw": 0,
+          "raw": 23,
           "hit": 0,
-          "net": 0,
-          "total": 822
+          "net": 23,
+          "total": 845
         }
       }
     },
@@ -203,7 +203,7 @@
       "id": 2480809,
       "team_name": "Mandalorian",
       "player_name": "Torton Rachatawitoon",
-      "overall_total": 813,
+      "overall_total": 832,
       "history": {
         "1": {
           "raw": 65,
@@ -290,10 +290,10 @@
           "total": 804
         },
         "15": {
-          "raw": 0,
+          "raw": 28,
           "hit": 0,
-          "net": 0,
-          "total": 804
+          "net": 28,
+          "total": 832
         }
       }
     },
@@ -301,7 +301,7 @@
       "id": 165116,
       "team_name": "Flamefox",
       "player_name": "Flamefox Fox",
-      "overall_total": 792,
+      "overall_total": 809,
       "history": {
         "1": {
           "raw": 58,
@@ -388,10 +388,10 @@
           "total": 783
         },
         "15": {
-          "raw": 0,
+          "raw": 26,
           "hit": 0,
-          "net": 0,
-          "total": 783
+          "net": 26,
+          "total": 809
         }
       }
     },
@@ -399,7 +399,7 @@
       "id": 8145626,
       "team_name": "PLa7MaKeR",
       "player_name": "Natchanon Ruayruengrung",
-      "overall_total": 785,
+      "overall_total": 805,
       "history": {
         "1": {
           "raw": 42,
@@ -486,108 +486,10 @@
           "total": 778
         },
         "15": {
-          "raw": 0,
+          "raw": 27,
           "hit": 0,
-          "net": 0,
-          "total": 778
-        }
-      }
-    },
-    {
-      "id": 5082652,
-      "team_name": "Lanesra",
-      "player_name": "Aukrit Jitsangawong",
-      "overall_total": 751,
-      "history": {
-        "1": {
-          "raw": 55,
-          "hit": 0,
-          "net": 55,
-          "total": 55
-        },
-        "2": {
-          "raw": 96,
-          "hit": 12,
-          "net": 84,
-          "total": 139
-        },
-        "3": {
-          "raw": 48,
-          "hit": 0,
-          "net": 48,
-          "total": 187
-        },
-        "4": {
-          "raw": 90,
-          "hit": 0,
-          "net": 90,
-          "total": 277
-        },
-        "5": {
-          "raw": 37,
-          "hit": 0,
-          "net": 37,
-          "total": 314
-        },
-        "6": {
-          "raw": 64,
-          "hit": 0,
-          "net": 64,
-          "total": 378
-        },
-        "7": {
-          "raw": 42,
-          "hit": 0,
-          "net": 42,
-          "total": 420
-        },
-        "8": {
-          "raw": 37,
-          "hit": 0,
-          "net": 37,
-          "total": 457
-        },
-        "9": {
-          "raw": 50,
-          "hit": 0,
-          "net": 50,
-          "total": 507
-        },
-        "10": {
-          "raw": 68,
-          "hit": 0,
-          "net": 68,
-          "total": 575
-        },
-        "11": {
-          "raw": 22,
-          "hit": 0,
-          "net": 22,
-          "total": 597
-        },
-        "12": {
-          "raw": 64,
-          "hit": 0,
-          "net": 64,
-          "total": 661
-        },
-        "13": {
-          "raw": 46,
-          "hit": 0,
-          "net": 46,
-          "total": 707
-        },
-        "14": {
-          "raw": 40,
-          "hit": 0,
-          "net": 40,
-          "total": 747
-        },
-        "15": {
-          "raw": 0,
-          "hit": 0,
-          "net": 0,
-          "total": 747
+          "net": 27,
+          "total": 805
         }
       }
     },
@@ -595,7 +497,7 @@
       "id": 2575232,
       "team_name": "Narongrit's Team",
       "player_name": "Narongrit Tuntivarachai",
-      "overall_total": 738,
+      "overall_total": 757,
       "history": {
         "1": {
           "raw": 60,
@@ -682,10 +584,108 @@
           "total": 725
         },
         "15": {
-          "raw": 0,
+          "raw": 32,
           "hit": 0,
-          "net": 0,
-          "total": 725
+          "net": 32,
+          "total": 757
+        }
+      }
+    },
+    {
+      "id": 5082652,
+      "team_name": "Lanesra",
+      "player_name": "Aukrit Jitsangawong",
+      "overall_total": 756,
+      "history": {
+        "1": {
+          "raw": 55,
+          "hit": 0,
+          "net": 55,
+          "total": 55
+        },
+        "2": {
+          "raw": 96,
+          "hit": 12,
+          "net": 84,
+          "total": 139
+        },
+        "3": {
+          "raw": 48,
+          "hit": 0,
+          "net": 48,
+          "total": 187
+        },
+        "4": {
+          "raw": 90,
+          "hit": 0,
+          "net": 90,
+          "total": 277
+        },
+        "5": {
+          "raw": 37,
+          "hit": 0,
+          "net": 37,
+          "total": 314
+        },
+        "6": {
+          "raw": 64,
+          "hit": 0,
+          "net": 64,
+          "total": 378
+        },
+        "7": {
+          "raw": 42,
+          "hit": 0,
+          "net": 42,
+          "total": 420
+        },
+        "8": {
+          "raw": 37,
+          "hit": 0,
+          "net": 37,
+          "total": 457
+        },
+        "9": {
+          "raw": 50,
+          "hit": 0,
+          "net": 50,
+          "total": 507
+        },
+        "10": {
+          "raw": 68,
+          "hit": 0,
+          "net": 68,
+          "total": 575
+        },
+        "11": {
+          "raw": 22,
+          "hit": 0,
+          "net": 22,
+          "total": 597
+        },
+        "12": {
+          "raw": 64,
+          "hit": 0,
+          "net": 64,
+          "total": 661
+        },
+        "13": {
+          "raw": 46,
+          "hit": 0,
+          "net": 46,
+          "total": 707
+        },
+        "14": {
+          "raw": 40,
+          "hit": 0,
+          "net": 40,
+          "total": 747
+        },
+        "15": {
+          "raw": 9,
+          "hit": 0,
+          "net": 9,
+          "total": 756
         }
       }
     },
@@ -693,7 +693,7 @@
       "id": 2962757,
       "team_name": "BuyMeACoffee",
       "player_name": "PK S",
-      "overall_total": 699,
+      "overall_total": 729,
       "history": {
         "1": {
           "raw": 68,
@@ -780,10 +780,10 @@
           "total": 696
         },
         "15": {
-          "raw": 0,
+          "raw": 34,
           "hit": 0,
-          "net": 0,
-          "total": 696
+          "net": 34,
+          "total": 730
         }
       }
     }
