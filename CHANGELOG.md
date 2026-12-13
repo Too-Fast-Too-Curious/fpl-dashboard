@@ -7,6 +7,20 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-13
+
+### Fixed
+
+- During a live gameweek the week table showed fewer points than a manager's squad: the table
+  used FPL's entry history, which lags the live player points during matches. While a gameweek is
+  not final, its points in `data/league.json` now come from the same live standings as
+  `data/gw/{n}.json`, and the season total moves with them.
+- Scheduled runs did not start: GitHub's cron started no run for hours. Every run on `main` now
+  ends with a `tick` job that dispatches the workflow again (gated like a cron run): every 5
+  minutes inside a match window (`python -m fpl.gate --next-tick`), otherwise at the next :07 or
+  :37. The cron stays as a backup. LINE sends are unchanged: they follow match events, not the
+  number of runs.
+
 ### Changed
 
 - The workflow uses `actions/deploy-pages@v5` (Node 24), the last action that still logged the
@@ -157,7 +171,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/pksng/fpl-dashboard/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/pksng/fpl-dashboard/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/pksng/fpl-dashboard/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/pksng/fpl-dashboard/compare/v1.2.0...v1.3.0
