@@ -6,7 +6,8 @@ import { useSupporters } from './lib/useSupporters';
 import { useTheme, type ThemePref } from './lib/theme';
 import { useLeagueData } from './lib/useLeagueData';
 import { useMediaQuery } from './lib/useMediaQuery';
-import { shouldDropManager } from './lib/urlParams';
+import { useSeasonCalendar } from './lib/fixturesSeason';
+import { gwCeiling, shouldDropManager, tabChange } from './lib/urlParams';
 import { useUrlState, type Tab } from './lib/useUrlState';
 import { FixturesTab } from './components/FixturesTab';
 import { GwStepper } from './components/GwStepper';
@@ -76,13 +77,22 @@ interface DashboardProps {
 }
 
 function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }: DashboardProps) {
-  const [url, setUrl, closeSheet, dropManager] = useUrlState();
+  const [url, setUrl, closeSheet, dropManager, dropDay] = useUrlState();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
-  const gw = clampGw(url.gw ?? data.max_gw, data.max_gw);
-  const live = isLiveGw(data, gw);
+  // Future GWs (after the current one) exist only on the fixtures tab, built from the season calendar.
+  const calendar = useSeasonCalendar(isDesktop || url.tab === 'fixtures');
+  const seasonLast = calendar.state === 'ready' ? calendar.calendar.lastGw : calendar.state === 'error' ? null : 'loading';
+  const gw = clampGw(url.gw ?? data.max_gw, gwCeiling(data.max_gw, url.tab, seasonLast));
+  const future = gw > data.max_gw;
+  const dataGw = Math.min(gw, data.max_gw);
+  // The desktop layout shows every panel, so its arrows may enter the future (which then shows fixtures only).
+  const stepperMax = isDesktop
+    ? Math.max(data.max_gw, seasonLast === null || seasonLast === 'loading' ? 0 : seasonLast)
+    : gwCeiling(data.max_gw, url.tab, seasonLast === 'loading' ? null : seasonLast);
+  const live = !future && isLiveGw(data, gw);
   const doneGw = completedGw(data);
 
-  const weekRows = useMemo(() => rankGameweek(data.managers, gw), [data, gw]);
+  const weekRows = useMemo(() => rankGameweek(data.managers, dataGw), [data, dataGw]);
   const season = useMemo(() => seasonSummary(data), [data]);
   const form = useMemo(() => formGuide(data), [data]);
   const liveForSeason = data.max_gw > doneGw ? doneGw + 1 : null;
@@ -91,8 +101,11 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
       ? data.last_live_finished_count
       : null;
 
-  const setGw = (n: number) => setUrl({ gw: clampGw(n, data.max_gw) });
-  const swipe = useSwipe((dir) => setGw(gw + dir));
+  const setGw = (n: number, max: number) => {
+    const next = clampGw(n, max);
+    setUrl(next > data.max_gw ? { gw: next, tab: 'fixtures', day: null } : { gw: next, day: null });
+  };
+  const swipe = useSwipe((dir) => setGw(gw + dir, data.max_gw));
 
   const week = (
     <WeekPanel
@@ -104,7 +117,18 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
       onOpen={(id) => setUrl({ m: id })}
     />
   );
-  const fixturesPanel = <FixturesTab gw={gw} managers={data.managers} onOpen={(id) => setUrl({ m: id })} />;
+  const fixturesPanel = (
+    <FixturesTab
+      gw={gw}
+      future={future}
+      season={calendar}
+      managers={data.managers}
+      onOpen={(id) => setUrl({ m: id })}
+      day={url.day}
+      onDay={(day) => setUrl({ day })}
+      onDropDay={dropDay}
+    />
+  );
   const seasonPanel = (
     <SeasonPanel rows={season} completedGw={doneGw} liveGw={liveForSeason} form={form} supporters={supporters} />
   );
@@ -132,11 +156,13 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
             themePref={themePref}
             onTheme={onTheme}
           />
-          <GwStepper gw={gw} maxGw={data.max_gw} live={live} onChange={setGw} />
+          <GwStepper gw={gw} maxGw={stepperMax} live={live} onChange={(n) => setGw(n, stepperMax)} />
         </>
       }
     >
-      {isDesktop ? (
+      {isDesktop && future ? (
+        <div className="stack">{fixturesPanel}</div>
+      ) : isDesktop ? (
         <div className="desktop-grid">
           <div {...swipe}>{week}</div>
           <div className="stack">
@@ -147,7 +173,7 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
         </div>
       ) : (
         <>
-          <Tabs value={url.tab} onChange={(tab) => setUrl({ tab })} />
+          <Tabs value={url.tab} onChange={(tab) => setUrl(tabChange(tab, gw, data.max_gw))} />
           <div
             role="tabpanel"
             id={`panel-${url.tab}`}
@@ -158,7 +184,7 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
           </div>
         </>
       )}
-      {sheetRow && <SquadSheet key={sheetRow.id} gw={gw} row={sheetRow} supporters={supporters} onClose={closeSheet} />}
+      {sheetRow && <SquadSheet key={sheetRow.id} gw={dataGw} row={sheetRow} supporters={supporters} onClose={closeSheet} />}
     </Shell>
   );
 }

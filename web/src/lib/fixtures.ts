@@ -5,6 +5,9 @@ import type { FixtureStatus, GwFile, GwFixture, GwPlayer } from './gwFile';
 
 const TZ = 'Asia/Bangkok';
 
+/** Key of the last block of a future GW: fixtures with no kickoff yet. */
+export const UNSCHEDULED_KEY = 'tbd';
+
 export interface OwnerChip {
   id: number;
   short: string;
@@ -43,10 +46,12 @@ export interface FixtureRow {
   awayScore: number | null;
   owners: OwnerChip[];
   players: FixturePlayerRow[];
+  /** Built from the season calendar (future GW): no score, no owners, not expandable. */
+  calendar?: true;
 }
 
 export interface FixtureDay {
-  /** Bangkok date, YYYY-MM-DD. */
+  /** Bangkok date, YYYY-MM-DD, or UNSCHEDULED_KEY. */
   key: string;
   /** Weekday and date in the active locale (Bangkok time). */
   label: string;
@@ -59,12 +64,14 @@ function parts(d: Date, opts: Intl.DateTimeFormatOptions): Record<string, string
   return out;
 }
 
-function bangkokDayKey(d: Date): string {
+/** Bangkok calendar date of an instant, YYYY-MM-DD. */
+export function bangkokDayKey(d: Date): string {
   const p = parts(d, { year: 'numeric', month: '2-digit', day: '2-digit' });
   return `${p.year}-${p.month}-${p.day}`;
 }
 
-function bangkokTime(d: Date): string {
+/** Bangkok wall-clock time of an instant, HH:MM (24 h). */
+export function bangkokTime(d: Date): string {
   const p = parts(d, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   return `${p.hour}:${p.minute}`;
 }

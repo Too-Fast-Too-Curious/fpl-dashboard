@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyUrlUpdate, parseManagerParam, shouldDropManager } from './urlParams';
+import { applyUrlUpdate, gwCeiling, parseDayParam, parseManagerParam, shouldDropManager, tabChange } from './urlParams';
 
 describe('parseManagerParam', () => {
   it('accepts positive integers', () => {
@@ -50,5 +50,49 @@ describe('fixtures tab param', () => {
   it('keeps gw and m alongside tab=fixtures', () => {
     const p = new URLSearchParams(applyUrlUpdate('?gw=15&m=1001', { tab: 'fixtures' }));
     expect([p.get('gw'), p.get('m'), p.get('tab')]).toEqual(['15', '1001', 'fixtures']);
+  });
+});
+
+describe('parseDayParam', () => {
+  it.each(['all', 'tbd', '2026-12-13'])('accepts %s', (v) => {
+    expect(parseDayParam(v)).toBe(v);
+  });
+  it.each([null, '', 'ALL', '2026-1-1', '2026-12-13x', '13/12/2026', 'x'])('rejects %j', (v) => {
+    expect(parseDayParam(v)).toBeNull();
+  });
+});
+
+describe('day param in the URL', () => {
+  it('sets and removes day, keeping the others', () => {
+    const p = new URLSearchParams(applyUrlUpdate('?gw=15&tab=fixtures', { day: '2026-12-13' }));
+    expect([p.get('gw'), p.get('tab'), p.get('day')]).toEqual(['15', 'fixtures', '2026-12-13']);
+    expect(applyUrlUpdate('?gw=15&tab=fixtures&day=all', { day: null })).toBe('gw=15&tab=fixtures');
+  });
+  it('a GW change with day null resets the day', () => {
+    expect(applyUrlUpdate('?gw=15&tab=fixtures&day=all', { gw: 16, day: null })).toBe('gw=16&tab=fixtures');
+  });
+});
+
+describe('future GW rules', () => {
+  it('the ceiling is the last season GW only on the fixtures tab', () => {
+    expect(gwCeiling(15, 'fixtures', 38)).toBe(38);
+    expect(gwCeiling(15, 'week', 38)).toBe(15);
+    expect(gwCeiling(15, 'chart', 38)).toBe(15);
+  });
+  it('stays at the current GW when the season calendar is missing, and never below it', () => {
+    expect(gwCeiling(15, 'fixtures', null)).toBe(15);
+    expect(gwCeiling(15, 'fixtures', 10)).toBe(15);
+  });
+  it('the ceiling is permissive (38) while the calendar loads on the fixtures tab', () => {
+    expect(gwCeiling(15, 'fixtures', 'loading')).toBe(38);
+    expect(gwCeiling(15, 'week', 'loading')).toBe(15);
+  });
+  it('leaving the fixtures tab from a future GW clamps to the current GW', () => {
+    expect(tabChange('week', 20, 15)).toEqual({ tab: 'week', gw: 15 });
+    expect(tabChange('season', 16, 15)).toEqual({ tab: 'season', gw: 15 });
+  });
+  it('does not touch gw otherwise', () => {
+    expect(tabChange('week', 15, 15)).toEqual({ tab: 'week' });
+    expect(tabChange('fixtures', 20, 15)).toEqual({ tab: 'fixtures' });
   });
 });

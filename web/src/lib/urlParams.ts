@@ -8,6 +8,30 @@ export interface UrlUpdate {
   view?: ChartView;
   /** Manager id of the open squad sheet; null removes the param. */
   m?: number | null;
+  /** Fixtures date filter (`YYYY-MM-DD`, `tbd` or `all`); null removes the param. */
+  day?: string | null;
+}
+
+/** FPL seasons have 38 gameweeks; the permissive ceiling while the season calendar loads. */
+export const FPL_MAX_GW = 38;
+
+/** Day filter from `?day=`: `all`, `tbd` or `YYYY-MM-DD`, else null (shape only; the GW's days are checked later). */
+export function parseDayParam(v: string | null): string | null {
+  return v !== null && /^(all|tbd|\d{4}-\d{2}-\d{2})$/.test(v) ? v : null;
+}
+
+/**
+ * Highest GW the URL may name. Past the current GW only the fixtures tab is valid, up to the last GW of the
+ * season calendar (`null` = unavailable, `'loading'` = not known yet).
+ */
+export function gwCeiling(currentMax: number, tab: Tab, seasonLast: number | null | 'loading'): number {
+  if (tab !== 'fixtures' || seasonLast === null) return currentMax;
+  return Math.max(currentMax, seasonLast === 'loading' ? FPL_MAX_GW : seasonLast);
+}
+
+/** URL update for a tab switch: leaving the fixtures tab from a future GW clamps to the current GW. */
+export function tabChange(tab: Tab, gw: number, currentMax: number): UrlUpdate {
+  return tab !== 'fixtures' && gw > currentMax ? { tab, gw: currentMax } : { tab };
 }
 
 /** Manager id from `?m=`: digits only, positive safe integer, else null. */
@@ -26,6 +50,10 @@ export function applyUrlUpdate(search: string, next: UrlUpdate): string {
   if (next.m !== undefined) {
     if (next.m === null) p.delete('m');
     else p.set('m', String(next.m));
+  }
+  if (next.day !== undefined) {
+    if (next.day === null) p.delete('day');
+    else p.set('day', next.day);
   }
   return p.toString();
 }

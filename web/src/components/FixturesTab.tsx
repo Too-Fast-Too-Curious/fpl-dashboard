@@ -1,18 +1,29 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useLocale, useT } from '../i18n/I18nProvider';
-import { fixtureDays, type FixturePlayerRow, type FixtureRow, type OwnerChip } from '../lib/fixtures';
+import { bangkokDayKey, fixtureDays, type FixtureDay, type FixturePlayerRow, type FixtureRow, type OwnerChip } from '../lib/fixtures';
+import { dayOptions, filterDays, resolveDay } from '../lib/fixturesDay';
+import { calendarDays, type SeasonCalendarState } from '../lib/fixturesSeason';
 import { hasOwners, ownerInitials, rowAriaLabel, statParts, statusView } from '../lib/fixtureUi';
-import { useGwFile } from '../lib/gwFile';
+import { useGwFile, type GwFileState } from '../lib/gwFile';
 import type { Manager } from '../lib/league';
 import { PlImage } from './PlImage';
 import './fixtures.css';
 
 interface Props {
   gw: number;
+  /** A GW after the current one: built from the season calendar, no GW file. */
+  future: boolean;
+  season: SeasonCalendarState;
   managers: readonly Pick<Manager, 'id' | 'team_name'>[];
   /** Open the squad sheet of a manager for this GW. */
   onOpen: (managerId: number) => void;
+  /** Raw `?day=` from the URL; null when no day was chosen. */
+  day: string | null;
+  /** The user picked a day in the dropdown. */
+  onDay: (day: string) => void;
+  /** The URL day is unknown for this GW: remove it. */
+  onDropDay: () => void;
   /** Injectable clock for tests and screenshots. */
   now?: Date;
 }
@@ -110,6 +121,28 @@ function FixtureItem({ row, now, names, onOpen }: { row: FixtureRow; now: Date; 
   const owned = hasOwners(row);
   const panelId = `fx-${row.id}`;
   const score = view.showScore && row.homeScore !== null && row.awayScore !== null;
+  if (row.calendar) {
+    return (
+      <li className="fx-row tone-pre">
+        <div className="fx-main fx-static">
+          <span className="fx-team fx-home">
+            <span className="fx-short">{row.homeShort}</span>
+            <Badge code={row.homeCode} short={row.homeShort} />
+          </span>
+          <span className="fx-score num">{t('fx.vs')}</span>
+          <span className="fx-team fx-away">
+            <Badge code={row.awayCode} short={row.awayShort} />
+            <span className="fx-short">{row.awayShort}</span>
+          </span>
+          {view.label && (
+            <span className="fx-status">
+              <span className="fx-status-label num">{view.label}</span>
+            </span>
+          )}
+        </div>
+      </li>
+    );
+  }
   return (
     <li className={`fx-row tone-${view.tone}`}>
       <button
@@ -149,35 +182,66 @@ function FixtureItem({ row, now, names, onOpen }: { row: FixtureRow; now: Date; 
   );
 }
 
-export function FixturesTab({ gw, managers, onOpen, now }: Props) {
+type ViewState = GwFileState | 'season_loading' | 'season_error';
+
+interface ViewProps {
+  gw: number;
+  future: boolean;
+  state: ViewState;
+  days: FixtureDay[] | null;
+  managers: Props['managers'];
+  onOpen: Props['onOpen'];
+  day: string | null;
+  onDay: Props['onDay'];
+  onDropDay: Props['onDropDay'];
+  now?: Date;
+}
+
+function FixturesView({ gw, future, state, days, managers, onOpen, day, onDay, onDropDay, now }: ViewProps) {
   const t = useT();
-  const { locale } = useLocale();
-  const file = useGwFile(gw);
   const [tick, setTick] = useState(() => new Date());
   useEffect(() => {
     if (now) return;
-    const t = window.setInterval(() => setTick(new Date()), 60_000);
-    return () => window.clearInterval(t);
+    const id = window.setInterval(() => setTick(new Date()), 60_000);
+    return () => window.clearInterval(id);
   }, [now]);
   const clock = now ?? tick;
+  const today = bangkokDayKey(clock);
   const names = useMemo(() => new Map(managers.map((m) => [m.id, m.team_name])), [managers]);
-  const days = useMemo(() => {
-    if (file.state !== 'ready' || !file.file) return null;
-    const initials = ownerInitials(managers);
-    const owners = new Map(managers.map((m) => [m.id, { short: initials.get(m.id) ?? '?' }]));
-    return fixtureDays(file.file, owners, t, locale);
-  }, [file, managers, t, locale]);
+  const choice = useMemo(() => (days && days.length > 0 ? resolveDay(day, days, today, future) : null), [days, day, today, future]);
+  useEffect(() => {
+    if (choice?.drop) onDropDay();
+  }, [choice?.drop, onDropDay]);
+  const shown = days && choice ? filterDays(days, choice.selected) : [];
 
   return (
     <section className="panel fx" aria-labelledby="fx-heading">
       <h2 id="fx-heading" className="panel-title">
-        {t('fx.title', { gw })} <span className="card-sub">{t('fx.hint')}</span>
+        {t('fx.title', { gw })} <span className="card-sub">{t(future ? 'fx.hint_future' : 'fx.hint')}</span>
       </h2>
-      {file.state === 'loading' && <p className="fx-note">{t('fx.loading')}</p>}
-      {file.state === 'missing' && <p className="fx-note">{t('fx.missing')}</p>}
-      {file.state === 'error' && <p className="fx-note">{t('fx.error')}</p>}
+      {(state === 'loading' || state === 'season_loading') && (
+        <p className="fx-note">{t(state === 'loading' ? 'fx.loading' : 'fx.season_loading')}</p>
+      )}
+      {state === 'missing' && <p className="fx-note">{t('fx.missing')}</p>}
+      {(state === 'error' || state === 'season_error') && (
+        <p className="fx-note">{t(state === 'error' ? 'fx.error' : 'fx.season_error')}</p>
+      )}
       {days && days.length === 0 && <p className="fx-note">{t('fx.empty')}</p>}
-      {days?.map((d) => (
+      {days && choice && (
+        <div className="fx-picker">
+          <label htmlFor="fx-day" className="fx-picker-label">
+            {t('fx.day_label')}
+          </label>
+          <select id="fx-day" className="fx-select" value={choice.selected} onChange={(e) => onDay(e.target.value)}>
+            {dayOptions(days, t).map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {shown.map((d) => (
         <div key={d.key} className="fx-day">
           <h3 className="fx-day-head">{d.label}</h3>
           <ul className="fx-list">
@@ -189,4 +253,34 @@ export function FixturesTab({ gw, managers, onOpen, now }: Props) {
       ))}
     </section>
   );
+}
+
+function PlayedFixtures(props: Props) {
+  const t = useT();
+  const { locale } = useLocale();
+  const { managers } = props;
+  const file = useGwFile(props.gw);
+  const days = useMemo(() => {
+    if (file.state !== 'ready' || !file.file) return null;
+    const initials = ownerInitials(managers);
+    const owners = new Map(managers.map((m) => [m.id, { short: initials.get(m.id) ?? '?' }]));
+    return fixtureDays(file.file, owners, t, locale);
+  }, [file, managers, t, locale]);
+  return <FixturesView {...props} state={file.state} days={days} />;
+}
+
+function CalendarFixtures(props: Props) {
+  const t = useT();
+  const { locale } = useLocale();
+  const { season, gw } = props;
+  const days = useMemo(
+    () => (season.state === 'ready' ? calendarDays(season.calendar, gw, t, locale) : null),
+    [season, gw, t, locale],
+  );
+  const state: ViewState = season.state === 'ready' ? 'ready' : season.state === 'error' ? 'season_error' : 'season_loading';
+  return <FixturesView {...props} state={state} days={days} />;
+}
+
+export function FixturesTab(props: Props) {
+  return props.future ? <CalendarFixtures {...props} /> : <PlayedFixtures {...props} />;
 }
