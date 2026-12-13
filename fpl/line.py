@@ -1,12 +1,18 @@
 """LINE Messaging API push with a monthly-quota guard (standard library only).
 
-Endpoints and response shapes follow the LINE Messaging API reference,
-https://developers.line.biz/en/reference/messaging-api/ (sections: Send push
-message, Get number of users in a group chat / multi-person chat, Get the
-target limit for sending messages this month, Get number of messages sent
-this month). The reference page itself only listed section names when
-fetched; the exact paths and bodies below come from the task brief and the
-push code already in fetch_fpl.py, and are NOT re-verified.
+Endpoints and response shapes were verified on 2026-12-13 against the LINE
+Messaging API reference (Markdown copy):
+https://developers.line.biz/en/reference/messaging-api/index.html.md
+  - GET /v2/bot/message/quota -> {"type": "none"|"limited", "value": N};
+    "value" is present only when type is "limited".
+  - GET /v2/bot/message/quota/consumption -> {"totalUsage": N}. The reference
+    says this is approximate and may include reserved deliveries.
+  - GET /v2/bot/group/{groupId}/members/count and
+    /v2/bot/room/{roomId}/members/count -> {"count": N}. The count excludes
+    the LINE Official Account itself.
+  - POST /v2/bot/message/push. A 429 can mean the monthly limit was exceeded.
+Not verified: whether a group push counts once per member. The reference
+defers to https://developers.line.biz/en/docs/messaging-api/pricing/.
 
 HTTP is injected: ``get(url, headers) -> (status, body_dict)`` and
 ``post(url, headers, payload) -> (status, body_dict)``. Non-2xx statuses are
