@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "clubs": {
+    "LIV": { "name": "Liverpool" },
+    "MUN": { "name": "Manchester United" },
+    "ARS": { "name": "Arsenal" }
+  },
+  "managers": {
+    "4841479": "LIV",
+    "7523204": "LIV",
+    "165116": "LIV",
+    "2575232": "LIV",
+    "2962757": "LIV",
+    "2480809": "MUN",
+    "8145626": "MUN",
+    "5082652": "ARS"
+  }
+}
