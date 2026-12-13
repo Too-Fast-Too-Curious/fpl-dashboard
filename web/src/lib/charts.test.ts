@@ -168,8 +168,8 @@ describe('layout helpers', () => {
     expect(gwTicks(3)).toEqual([1]);
   });
   it('shortName caps at 6 characters with an ellipsis, Thai marks kept', () => {
-    expect(shortName('bhahol')).toBe('bhahol');
-    expect(shortName('TreatMeACoffee')).toBe('Treat…');
+    expect(shortName('Alpha')).toBe('Alpha');
+    expect(shortName('LongTeamName')).toBe('LongT…');
     expect(shortName('ทีมกาแฟเย็น')).toBe('ทีมกาแ…');
     expect(shortName('น้ำ')).toBe('น้ำ');
   });
