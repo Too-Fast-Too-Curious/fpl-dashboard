@@ -203,3 +203,40 @@ describe('fixture with no owners', () => {
     expect(owned.querySelector('button[aria-expanded="false"]')).not.toBeNull();
   });
 });
+
+describe('player points in an expanded fixture', () => {
+  // 502 (CCC v DDD) has not started: CCC plays only 502 and 505, so its players have not played yet.
+  const notStarted = {
+    ...gwSample,
+    fixtures: gwSample.fixtures.map((f) => (f.id === 502 ? { ...f, status: 'pre', home_score: null, away_score: null } : f)),
+  };
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify(notStarted), { status: 200, headers: { 'content-type': 'application/json' } })),
+    );
+  });
+  const open = (home: string, away: string) => {
+    const row = [...document.querySelectorAll<HTMLElement>('.fx-row')].find((r) => within(r).queryByText(home) && within(r).queryByText(away))!;
+    fireEvent.click(row.querySelector('button.fx-main')!);
+    return row;
+  };
+  const pts = (row: HTMLElement, name: string) =>
+    [...row.querySelectorAll<HTMLElement>('.fx-player')].find((p) => p.textContent?.includes(name))!.querySelector('.fx-pts strong')!;
+
+  it('shows a named "-" for a player whose fixture has not started', async () => {
+    mount({ day: 'all', now: new Date('2026-12-13T13:00:00Z') });
+    await select();
+    const row = open('BBB', 'CCC');
+    const s = pts(row, 'Midfielder B');
+    expect(s.querySelector('[aria-hidden="true"]')!.textContent).toBe('-');
+    expect(s.querySelector('.sr-only')!.textContent).toBe('ยังไม่ได้ลงเล่น');
+    expect(pts(row, 'Forward A').textContent).toBe('13');
+  });
+
+  it('shows 0 for a player with 0 minutes in a finished match', async () => {
+    mount({ day: 'all', now: new Date('2026-12-13T13:00:00Z') });
+    await select();
+    expect(pts(open('AAA', 'BBB'), 'Keeper Two').textContent).toBe('0');
+  });
+});

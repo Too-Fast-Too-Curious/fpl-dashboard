@@ -10,6 +10,7 @@ import { clubFor, lookFor, type Supporters } from '../lib/supporters';
 import { ClubShirt } from './ClubShirt';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PlImage } from './PlImage';
+import { PlayerPoints } from './PlayerPoints';
 import { LineupPitch } from './LineupPitch';
 import './squadSheet.css';
 import { applySheetView, nextTabIndex, parseSheetView, type SheetView } from '../lib/sheetView';
@@ -374,7 +375,9 @@ function TransferItem({ tr, dir, supporters }: { tr: TransferRow; dir: 'in' | 'o
           {posLabel}
         </span>
       </span>
-      <span className="sq-pts num">{pointsText(tr.pts)}</span>
+      <span className="sq-pts num">
+        <PlayerPoints text={pointsText(tr.pts)} played={tr.played} />
+      </span>
     </li>
   );
 }
@@ -409,7 +412,9 @@ function PlayerItem({ r, bench, supporters }: { r: SquadRow; bench: boolean; sup
           {band.mult && <span className="sq-mult num">{band.mult}</span>}
         </span>
       )}
-      <span className="sq-pts num">{pointsText(shownPoints(r, bench))}</span>
+      <span className="sq-pts num">
+        <PlayerPoints text={pointsText(shownPoints(r, bench))} played={r.played} />
+      </span>
     </li>
   );
 }

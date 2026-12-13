@@ -95,3 +95,31 @@ describe('squadView', () => {
     expect(v.net).toBe(81);
   });
 });
+
+describe('squadView played flags', () => {
+  const v = squadView(gwSample, 1002)!;
+  const all = [...v.xi.flatMap((g) => g.rows), ...v.bench];
+  const byEl = (el: number) => all.find((r) => r.el === el)!;
+
+  it('a player whose team has no fixture in the GW (blank GW) has not played', () => {
+    expect(byEl(9014)).toMatchObject({ teamShort: 'EEE', played: false });
+  });
+
+  it('a player with 0 minutes in a finished match has played and keeps 0', () => {
+    expect(byEl(9002)).toMatchObject({ played: true, pts: 0 });
+    expect(byEl(9012)).toMatchObject({ played: true, pts: 0 });
+  });
+
+  it('a player whose only fixture has not started has not played', () => {
+    const file = { ...gwSample, fixtures: gwSample.fixtures.map((f) => (f.id === 502 ? { ...f, status: 'pre' as const } : f)) };
+    const w = squadView(file, 1002)!;
+    // DDD (4) plays only 502.
+    expect(w.xi.flatMap((g) => g.rows).find((r) => r.el === 9013)!.played).toBe(false);
+  });
+
+  it('flags transfers too, and keeps totals numeric', () => {
+    const t = squadView(gwSample, 1001)!;
+    expect(t.transfersIn.map((r) => [r.name, r.played])).toEqual([['Forward A', true], ['Midfielder C', false]]);
+    expect(typeof t.net).toBe('number');
+  });
+});

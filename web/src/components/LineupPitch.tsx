@@ -4,15 +4,16 @@ import { armband, autosubMark, pointsText, shownPoints } from '../lib/squadSheet
 import { lookFor, type Supporters } from '../lib/supporters';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PlImage } from './PlImage';
+import { NOT_PLAYED } from './PlayerPoints';
 import './squadSheet.css';
 
 function Card({ r, bench, supporters, t }: { r: SquadRow; bench: boolean; supporters: Supporters; t: TFn }) {
   const band = armband(r);
   const mark = autosubMark(r.autosub, t);
-  const pts = pointsText(shownPoints(r, bench));
+  const pts = r.played ? pointsText(shownPoints(r, bench)) : NOT_PLAYED;
   const label = [
     r.name,
-    t('sq.pts_aria', { pts }),
+    r.played ? t('sq.pts_aria', { pts }) : t('common.not_played'),
     band.badge === 'C' ? t('sq.captain') : band.badge === 'V' ? t('sq.vice') : '',
     band.mult ?? '',
     mark?.label ?? '',

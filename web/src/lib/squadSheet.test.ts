@@ -6,7 +6,7 @@ import { gwSample } from './testdata/gwSample';
 
 const base: SquadRow = {
   el: 1, name: 'X', pos: 3, slot: 1, code: null, teamCode: null, teamShort: null,
-  pts: 5, mult: 1, points: 5, captain: false, vice: false, autosub: null,
+  pts: 5, played: true, mult: 1, points: 5, captain: false, vice: false, autosub: null,
 };
 
 describe('armband', () => {

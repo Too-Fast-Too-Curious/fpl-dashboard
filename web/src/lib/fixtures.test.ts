@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { tFor } from '../i18n/I18nProvider';
-import { fixtureDays } from './fixtures';
+import { fixtureDays, fixtureStarted, teamsStarted } from './fixtures';
+import { statusView } from './fixtureUi';
 import { gwSample } from './testdata/gwSample';
 
 const owners = new Map([
@@ -83,5 +84,34 @@ describe('fixtureDays', () => {
     expect([a.goals, a.bonus]).toEqual([2, 3]);
     expect([b.goals, b.assists, b.bonus]).toEqual([0, 0, 0]);
     expect(b.owners.map((o) => o.id)).toEqual(a.owners.map((o) => o.id));
+  });
+});
+
+describe('played: has any fixture of the player\'s team started', () => {
+  it('a fixture has started when it is live or finished, the rule statusView uses to show a score', () => {
+    expect(['pre', 'live', 'ft_provisional', 'ft'].map((s) => fixtureStarted(s as 'pre'))).toEqual([false, true, true, true]);
+    const now = new Date('2030-01-01T00:00:00Z');
+    for (const fx of gwSample.fixtures) {
+      const v = statusView({ status: fx.status, ko: fx.ko ?? '', statusLabel: '' }, now, tFor('th'));
+      expect(v.showScore).toBe(fixtureStarted(fx.status));
+    }
+  });
+
+  it('collects the teams with a started fixture; a blank-GW team is not among them', () => {
+    // 501 AAA-BBB ft, 502 CCC-DDD ft_provisional, 503 FFF-GGG live; 504/505 not started; EEE (5) has no fixture.
+    expect([...teamsStarted(gwSample.fixtures)].sort()).toEqual([1, 2, 3, 4, 6, 7]);
+  });
+
+  it('marks players of a not-started fixture as not played, and a finished 0-minute player as played', () => {
+    const notStarted = {
+      ...gwSample,
+      fixtures: gwSample.fixtures.map((f) => (f.id === 502 ? { ...f, status: 'pre' as const, home_score: null, away_score: null } : f)),
+    };
+    const rows = fixtureDays(notStarted, owners, tFor('th'), 'th').flatMap((d) => d.fixtures);
+    // CCC (3) plays only 502 and 505, both not started now; DDD (4) plays only 502.
+    expect(rows.find((f) => f.id === 502)!.players.every((p) => !p.played)).toBe(true);
+    // Keeper Two (BBB) had 0 minutes in the finished 501: played, 0 points.
+    const k2 = rows.find((f) => f.id === 501)!.players.find((p) => p.el === 9002)!;
+    expect(k2).toMatchObject({ played: true, gwPts: 0 });
   });
 });

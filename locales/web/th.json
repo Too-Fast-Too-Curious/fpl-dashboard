@@ -10,6 +10,7 @@
     "common.raw": "raw",
     "common.hit": "hit",
     "common.pts": "pts",
+    "common.not_played": "ยังไม่ได้ลงเล่น",
     "common.close": "ปิด",
     "common.retry": "ลองใหม่",
     "common.unfinished": "ยังไม่จบ",

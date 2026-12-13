@@ -96,3 +96,26 @@ describe('LineupPitch', () => {
     expect(lines.map((l) => l.getAttribute('aria-label'))).toEqual(['ผู้รักษาประตู', 'กองหลัง', 'กองกลาง', 'กองหน้า']);
   });
 });
+
+describe('points of players who have not played yet', () => {
+  // EEE (team 5) has no fixture in the sample GW: Defender D has not played. Keeper Two played 0 minutes in a finished match.
+  it('the list tab shows a named "-" for a blank-GW player and 0 for a finished 0-minute player', async () => {
+    renderSheet(1002);
+    fireEvent.click(await screen.findByRole('tab', { name: 'รายชื่อ' }));
+    const item = (name: string) => [...document.querySelectorAll<HTMLElement>('.sq-p')].find((li) => li.textContent?.includes(name))!;
+    const dd = item('Defender D').querySelector('.sq-pts')!;
+    expect(dd.querySelector('[aria-hidden="true"]')!.textContent).toBe('-');
+    expect(dd.querySelector('.sr-only')!.textContent).toBe('ยังไม่ได้ลงเล่น');
+    expect(item('Keeper Two').querySelector('.sq-pts')!.textContent).toBe('0');
+  });
+
+  it('lineup cards show "-" and say not played yet in their name', async () => {
+    renderSheet(1002);
+    fireEvent.click(await screen.findByRole('tab', { name: 'ไลน์อัพ' }));
+    const card = (name: string) => [...document.querySelectorAll<HTMLElement>('.lp-card')].find((li) => li.getAttribute('aria-label')?.startsWith(name))!;
+    expect(card('Defender D').querySelector('.lp-pts')!.textContent).toBe('-');
+    expect(card('Defender D').getAttribute('aria-label')).toContain('ยังไม่ได้ลงเล่น');
+    expect(card('Keeper Two').querySelector('.lp-pts')!.textContent).toBe('0');
+    expect(card('Keeper Two').getAttribute('aria-label')).toContain('0 แต้ม');
+  });
+});

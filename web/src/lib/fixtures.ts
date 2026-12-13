@@ -25,6 +25,8 @@ export interface FixturePlayerRow {
   teamCode: number | null;
   /** Player's whole-GW total, not per fixture (repeats on both fixtures in a double GW). */
   gwPts: number;
+  /** False until a fixture of the player's team in this GW has started: show "-", not 0. */
+  played: boolean;
   goals: number;
   assists: number;
   bonus: number;
@@ -90,6 +92,22 @@ function statusLabel(fx: GwFixture, ko: Date, updatedAt: string, t: TFn): string
   }
 }
 
+/** Live or finished in the data. The same rule decides when statusView shows a score. */
+export function fixtureStarted(status: FixtureStatus): boolean {
+  return status !== 'pre';
+}
+
+/** Teams with at least one started fixture in the GW. A team with no fixture (blank GW) is never in it. */
+export function teamsStarted(fixtures: readonly Pick<GwFixture, 'home' | 'away' | 'status'>[]): Set<number> {
+  const out = new Set<number>();
+  for (const fx of fixtures) {
+    if (!fixtureStarted(fx.status)) continue;
+    out.add(fx.home);
+    out.add(fx.away);
+  }
+  return out;
+}
+
 const sumFor = (pairs: [number, number][], el: number) => pairs.reduce((n, [e, v]) => (e === el ? n + v : n), 0);
 
 function chipsFor(players: GwPlayer[], owners: Map<number, { short: string }>): OwnerChip[] {
@@ -118,6 +136,7 @@ export function fixtureDays(file: GwFile, ownersById: Map<number, { short: strin
     .filter((fx): fx is GwFixture & { ko: string } => fx.ko !== null && !Number.isNaN(new Date(fx.ko).getTime()))
     .sort((a, b) => new Date(a.ko).getTime() - new Date(b.ko).getTime() || a.id - b.id);
 
+  const started = teamsStarted(file.fixtures);
   const days = new Map<string, FixtureDay>();
   for (const fx of dated) {
     const ko = new Date(fx.ko);
@@ -146,6 +165,7 @@ export function fixtureDays(file: GwFile, ownersById: Map<number, { short: strin
           code: p.code,
           teamCode: file.teams[String(p.team)]?.code ?? null,
           gwPts: p.pts,
+          played: started.has(p.team),
           goals: sumFor(fx.goals, p.el),
           assists: sumFor(fx.assists, p.el),
           bonus: sumFor(fx.bonus, p.el),

@@ -8,6 +8,7 @@ import { hasOwners, ownerInitials, rowAriaLabel, statParts, statusView } from '.
 import { useGwFile, type GwFileState } from '../lib/gwFile';
 import type { Manager } from '../lib/league';
 import { PlImage } from './PlImage';
+import { PlayerPoints } from './PlayerPoints';
 import './fixtures.css';
 
 interface Props {
@@ -94,7 +95,10 @@ function PlayerLine({ p, names, onOpen }: { p: FixturePlayerRow; names: Names; o
         <div className="fx-player-top">
           <span className="fx-player-name">{p.name}</span>
           <span className="fx-pts num" title={t('fx.gw_total_title')}>
-            {t('fx.gw_total')} <strong>{p.gwPts}</strong>
+            {t('fx.gw_total')}{' '}
+            <strong>
+              <PlayerPoints text={p.gwPts} played={p.played} />
+            </strong>
           </span>
         </div>
         <div className="fx-stats">

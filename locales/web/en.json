@@ -10,6 +10,7 @@
     "common.raw": "raw",
     "common.hit": "hit",
     "common.pts": "pts",
+    "common.not_played": "not played yet",
     "common.close": "Close",
     "common.retry": "Try again",
     "common.unfinished": "in progress",

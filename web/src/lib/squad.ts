@@ -1,3 +1,4 @@
+import { teamsStarted } from './fixtures';
 import type { Chip, GwFile, GwPlayer } from './gwFile';
 
 export type PosLabel = 'GK' | 'DEF' | 'MID' | 'FWD';
@@ -17,6 +18,8 @@ export interface SquadRow {
   teamShort: string | null;
   /** Raw GW points of the player. */
   pts: number;
+  /** False until a fixture of the player's team in this GW has started: show "-", not 0. */
+  played: boolean;
   /** Effective multiplier from the file (TC gives 3 on the captain). */
   mult: number;
   /** pts x mult; for an auto-sub 'in' row (mult 0) it is pts, matching how raw is computed. */
@@ -45,6 +48,7 @@ export interface TransferRow {
   teamCode: number | null;
   /** GW points of the player. */
   pts: number;
+  played: boolean;
 }
 
 export interface SquadView {
@@ -77,6 +81,8 @@ export function squadView(file: GwFile, managerId: number): SquadView | null {
   const subOut = new Set(autosubs.map((a) => a.out));
   const subIn = new Set(autosubs.map((a) => a.in));
   const bboost = squad.chip === 'bboost';
+  const started = teamsStarted(file.fixtures);
+  const played = (pl: GwPlayer | undefined) => pl !== undefined && started.has(pl.team);
 
   const row = (pick: (typeof squad.picks)[number]): SquadRow => {
     const pl = byEl.get(pick.el);
@@ -91,6 +97,7 @@ export function squadView(file: GwFile, managerId: number): SquadView | null {
       teamCode: team?.code ?? null,
       teamShort: team?.short ?? null,
       pts,
+      played: played(pl),
       mult: pick.mult,
       points: subIn.has(pick.el) && pick.mult === 0 ? pts : pts * pick.mult,
       captain: pick.c,
@@ -111,7 +118,7 @@ export function squadView(file: GwFile, managerId: number): SquadView | null {
   const tRow = (el: number): TransferRow => {
     const pl = byEl.get(el);
     const team = pl ? file.teams[String(pl.team)] : undefined;
-    return { el, name: pl?.name ?? `#${el}`, pos: pl?.pos ?? 0, code: pl?.code ?? null, teamCode: team?.code ?? null, pts: pl?.pts ?? 0 };
+    return { el, name: pl?.name ?? `#${el}`, pos: pl?.pos ?? 0, code: pl?.code ?? null, teamCode: team?.code ?? null, pts: pl?.pts ?? 0, played: played(pl) };
   };
 
   const standing = file.live.standings.find((s) => s.id === managerId);
