@@ -28,6 +28,8 @@ export interface FixturePlayerRow {
 export interface FixtureRow {
   id: number;
   status: FixtureStatus;
+  /** Kickoff, ISO 8601 as in the file. */
+  ko: string;
   /** "FT", "FT · โบนัส?", "LIVE ณ HH:MM" (file update time) or the Bangkok kickoff time. */
   statusLabel: string;
   homeShort: string;
@@ -122,6 +124,7 @@ export function fixtureDays(file: GwFile, ownersById: Map<number, { short: strin
     day.fixtures.push({
       id: fx.id,
       status: fx.status,
+      ko: fx.ko,
       statusLabel: statusLabel(fx, ko, file.updated_at),
       homeShort: file.teams[String(fx.home)]?.short ?? `#${fx.home}`,
       awayShort: file.teams[String(fx.away)]?.short ?? `#${fx.away}`,

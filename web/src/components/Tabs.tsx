@@ -55,6 +55,7 @@ export function TabList<T extends string>({ items, value, onChange, label, idPre
 
 const ITEMS: TabItem<Tab>[] = [
   { id: 'week', label: 'สัปดาห์นี้' },
+  { id: 'fixtures', label: 'ฟิกซ์เจอร์' },
   { id: 'season', label: 'ทั้งฤดูกาล' },
   { id: 'chart', label: 'กราฟ' },
 ];

@@ -1,6 +1,6 @@
 import type { ChartView } from './charts';
 
-export type Tab = 'week' | 'season' | 'chart';
+export type Tab = 'week' | 'fixtures' | 'season' | 'chart';
 
 export interface UrlUpdate {
   gw?: number;

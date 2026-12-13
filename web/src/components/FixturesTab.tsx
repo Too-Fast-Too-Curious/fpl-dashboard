@@ -1,0 +1,178 @@
+import { useMemo, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { shortName } from '../lib/charts';
+import { fixtureDays, type FixturePlayerRow, type FixtureRow, type OwnerChip } from '../lib/fixtures';
+import { hasOwners, NO_OWNERS_TEXT, rowAriaLabel, statParts, statusView } from '../lib/fixtureUi';
+import { useGwFile } from '../lib/gwFile';
+import type { Manager } from '../lib/league';
+import { PlImage } from './PlImage';
+import './fixtures.css';
+
+interface Props {
+  gw: number;
+  managers: readonly Pick<Manager, 'id' | 'team_name'>[];
+  /** Open the squad sheet of a manager for this GW. */
+  onOpen: (managerId: number) => void;
+  /** Injectable clock for tests and screenshots. */
+  now?: Date;
+}
+
+const POS = ['', 'GK', 'DEF', 'MID', 'FWD'];
+
+function Badge({ code, short }: { code: number | null; short: string }) {
+  return (
+    <PlImage
+      kind="badge"
+      code={code}
+      width={24}
+      height={24}
+      className="fx-badge"
+      fallback={
+        <span className="fx-badge fx-badge-fb" aria-hidden="true">
+          {short.slice(0, 1)}
+        </span>
+      }
+    />
+  );
+}
+
+function Chips({ chips, onOpen }: { chips: OwnerChip[]; onOpen: (id: number) => void }) {
+  return (
+    <ul className="fx-chips">
+      {chips.map((c) => (
+        <li key={c.id}>
+          <button
+            type="button"
+            className={`fx-chip${c.captain ? ' is-cap' : ''}${c.bench ? ' is-bench' : ''}`}
+            aria-haspopup="dialog"
+            aria-label={`${c.short}${c.captain ? ' (กัปตัน)' : c.bench ? ' (สำรอง)' : ''} — ดูทีม`}
+            onClick={() => onOpen(c.id)}
+          >
+            {c.short}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PlayerLine({ p, onOpen }: { p: FixturePlayerRow; onOpen: (id: number) => void }) {
+  const stats = statParts(p);
+  return (
+    <li className="fx-player">
+      <PlImage
+        kind="photo"
+        code={p.code}
+        width={40}
+        height={40}
+        className="fx-photo"
+        fallback={
+          <span className="fx-photo fx-photo-fb" aria-hidden="true">
+            {POS[p.pos] ?? ''}
+          </span>
+        }
+      />
+      <div className="fx-player-main">
+        <div className="fx-player-top">
+          <span className="fx-player-name">{p.name}</span>
+          <span className="fx-pts num" title="คะแนนรวมทั้ง GW (ไม่ใช่เฉพาะนัดนี้)">
+            GW pts <strong>{p.gwPts}</strong>
+          </span>
+        </div>
+        <div className="fx-stats">
+          {stats.length === 0 ? (
+            <span className="fx-muted">ไม่มีประตู/แอสซิสต์/โบนัสในนัดนี้</span>
+          ) : (
+            stats.map((s) => (
+              <span key={s.key} className="fx-stat">
+                {s.label} <strong className="num">{s.value}</strong>
+              </span>
+            ))
+          )}
+        </div>
+        <Chips chips={p.owners} onOpen={onOpen} />
+      </div>
+    </li>
+  );
+}
+
+function FixtureItem({ row, now, onOpen }: { row: FixtureRow; now: Date; onOpen: (id: number) => void }) {
+  const [open, setOpen] = useState(false);
+  const view = statusView(row, now);
+  const owned = hasOwners(row);
+  const panelId = `fx-${row.id}`;
+  const score = view.showScore && row.homeScore !== null && row.awayScore !== null;
+  return (
+    <li className={`fx-row tone-${view.tone}`}>
+      <button
+        type="button"
+        className="fx-main"
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={rowAriaLabel(row, view)}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className="fx-team fx-home">
+          <span className="fx-short">{row.homeShort}</span>
+          <Badge code={row.homeCode} short={row.homeShort} />
+        </span>
+        <span className="fx-score num">{score ? `${row.homeScore} – ${row.awayScore}` : 'vs'}</span>
+        <span className="fx-team fx-away">
+          <Badge code={row.awayCode} short={row.awayShort} />
+          <span className="fx-short">{row.awayShort}</span>
+        </span>
+        <span className="fx-status">
+          <span className="fx-status-label num">{view.label}</span>
+          {view.note && <small>{view.note}</small>}
+        </span>
+        <ChevronDown size={16} aria-hidden="true" className="fx-caret" />
+      </button>
+      {owned ? <Chips chips={row.owners} onOpen={onOpen} /> : <p className="fx-empty">{NO_OWNERS_TEXT}</p>}
+      {open && (
+        <div id={panelId} className="fx-detail">
+          {owned ? (
+            <ul className="fx-players">
+              {row.players.map((p) => (
+                <PlayerLine key={p.el} p={p} onOpen={onOpen} />
+              ))}
+            </ul>
+          ) : (
+            <p className="fx-empty">{NO_OWNERS_TEXT}</p>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+export function FixturesTab({ gw, managers, onOpen, now }: Props) {
+  const file = useGwFile(gw);
+  const clock = useMemo(() => now ?? new Date(), [now, file.state]);
+  const days = useMemo(() => {
+    if (file.state !== 'ready' || !file.file) return null;
+    const owners = new Map(managers.map((m) => [m.id, { short: shortName(m.team_name, 5) }]));
+    return fixtureDays(file.file, owners);
+  }, [file, managers]);
+
+  return (
+    <section className="panel fx" aria-labelledby="fx-heading">
+      <h2 id="fx-heading" className="panel-title">
+        ฟิกซ์เจอร์ GW {gw} <span className="card-sub">แตะแถวเพื่อดูนักเตะ</span>
+      </h2>
+      {file.state === 'loading' && <p className="fx-note">กำลังโหลด…</p>}
+      {file.state === 'missing' && <p className="fx-note">ยังไม่มีข้อมูลฟิกซ์เจอร์ของ GW นี้</p>}
+      {file.state === 'error' && <p className="fx-note">โหลดข้อมูลฟิกซ์เจอร์ไม่สำเร็จ ลองใหม่อีกครั้งภายหลัง</p>}
+      {days && days.length === 0 && <p className="fx-note">ไม่มีนัดในสัปดาห์นี้</p>}
+      {days?.map((d) => (
+        <div key={d.key} className="fx-day">
+          <h3 className="fx-day-head">{d.label}</h3>
+          <ul className="fx-list">
+            {d.fixtures.map((f) => (
+              <FixtureItem key={f.id} row={f} now={clock} onOpen={onOpen} />
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
+}

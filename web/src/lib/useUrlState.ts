@@ -3,7 +3,7 @@ import { CHART_VIEWS, type ChartView } from './charts';
 import { applyUrlUpdate, parseManagerParam, type Tab, type UrlUpdate } from './urlParams';
 
 export type { Tab, UrlUpdate };
-const TABS: readonly Tab[] = ['week', 'season', 'chart'];
+const TABS: readonly Tab[] = ['week', 'fixtures', 'season', 'chart'];
 
 export interface UrlState {
   /** Raw gw from the URL; validated against data later (clampGw). */

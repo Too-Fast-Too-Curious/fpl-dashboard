@@ -7,6 +7,7 @@ import { useLeagueData } from './lib/useLeagueData';
 import { useMediaQuery } from './lib/useMediaQuery';
 import { shouldDropManager } from './lib/urlParams';
 import { useUrlState, type Tab } from './lib/useUrlState';
+import { FixturesTab } from './components/FixturesTab';
 import { GwStepper } from './components/GwStepper';
 import { Header } from './components/Header';
 import { SquadSheet } from './components/SquadSheet';
@@ -101,6 +102,7 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
       onOpen={(id) => setUrl({ m: id })}
     />
   );
+  const fixturesPanel = <FixturesTab gw={gw} managers={data.managers} onOpen={(id) => setUrl({ m: id })} />;
   const seasonPanel = (
     <SeasonPanel rows={season} completedGw={doneGw} liveGw={liveForSeason} form={form} supporters={supporters} />
   );
@@ -115,7 +117,7 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
 
   const sheetRow = url.m === null ? undefined : weekRows.find((r) => r.id === url.m);
 
-  const panels: Record<Tab, ReactNode> = { week, season: seasonPanel, chart };
+  const panels: Record<Tab, ReactNode> = { week, fixtures: fixturesPanel, season: seasonPanel, chart };
 
   return (
     <Shell
@@ -136,6 +138,7 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
         <div className="desktop-grid">
           <div {...swipe}>{week}</div>
           <div className="stack">
+            {fixturesPanel}
             {seasonPanel}
             {chart}
           </div>

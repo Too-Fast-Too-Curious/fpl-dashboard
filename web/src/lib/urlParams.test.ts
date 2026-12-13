@@ -45,3 +45,10 @@ describe('shouldDropManager', () => {
     expect(applyUrlUpdate('?gw=15&tab=chart&m=999', { m: null })).toBe('gw=15&tab=chart');
   });
 });
+
+describe('fixtures tab param', () => {
+  it('keeps gw and m alongside tab=fixtures', () => {
+    const p = new URLSearchParams(applyUrlUpdate('?gw=15&m=1001', { tab: 'fixtures' }));
+    expect([p.get('gw'), p.get('m'), p.get('tab')]).toEqual(['15', '1001', 'fixtures']);
+  });
+});
