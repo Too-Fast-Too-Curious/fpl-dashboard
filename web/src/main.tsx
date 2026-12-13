@@ -1,0 +1,16 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+// Self-hosted Kanit + Barlow Condensed, woff2 with unicode-range (no Google Fonts request).
+import './fonts.css';
+import './styles.css';
+import { applyThemePref, readThemePref } from './lib/theme';
+import App from './App';
+
+// Apply a saved light/dark choice before the first render.
+applyThemePref(readThemePref());
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

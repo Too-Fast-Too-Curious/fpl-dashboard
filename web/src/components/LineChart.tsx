@@ -1,0 +1,207 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { deOverlap, gapAxis, gwTicks, shortName, type TeamSeries } from '../lib/charts';
+import { ZONE_SIZE, type Manager } from '../lib/league';
+import { clubFor, lookFor, type Supporters } from '../lib/supporters';
+import { PlayerAvatar } from './PlayerAvatar';
+
+/** Minimum label pitch and line hit width (touch target). */
+const TAP = 44;
+const PT = 22;
+const PB = 26;
+const LABEL_W = 108;
+const CONNECTOR = 10;
+const MIN_H = 340;
+
+interface Props {
+  kind: 'position' | 'gap';
+  series: TeamSeries[];
+  maxGw: number;
+  liveGw: number | null;
+  managers: Manager[];
+  supporters: Supporters;
+  selected: number | null;
+  compare: number | null;
+  onPick: (id: number) => void;
+}
+
+function useWidth<T extends HTMLElement>(fallback: number) {
+  const ref = useRef<T>(null);
+  const [w, setW] = useState(fallback);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => e && setW(Math.round(e.contentRect.width)));
+    ro.observe(el);
+    setW(Math.round(el.getBoundingClientRect().width));
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w] as const;
+}
+
+const fmtGap = (v: number) => (v === 0 ? 'นำ' : `${v}`);
+
+/**
+ * Line chart for table position (bump) or gap to leader. Grey lines, my team in the strong color,
+ * the compare team in amber. Every line has a wide invisible hit path; end labels are buttons.
+ */
+export function LineChart({ kind, series, maxGw, liveGw, managers, supporters, selected, compare, onPick }: Props) {
+  const [boxRef, width] = useWidth<HTMLDivElement>(340);
+  const uid = useId();
+  const n = series.length;
+  const H = Math.max(MIN_H, PT + PB + (n - 1) * TAP);
+  const PL = kind === 'position' ? 22 : 38;
+  const plotR = Math.max(PL + 40, width - LABEL_W - CONNECTOR);
+  const x = (gw: number) => (maxGw <= 1 ? (PL + plotR) / 2 : PL + ((gw - 1) * (plotR - PL)) / (maxGw - 1));
+
+  const minV = Math.min(0, ...series.flatMap((s) => s.values));
+  const axis = gapAxis(minV);
+  const y =
+    kind === 'position'
+      ? (p: number) => PT + ((p - 1) * (H - PT - PB)) / Math.max(1, n - 1)
+      : (v: number) => PT + (-v / -axis.lo) * (H - PT - PB);
+
+  const name = (id: number) => managers.find((m) => m.id === id)?.team_name ?? '';
+  const role = (id: number) => (id === selected ? 'me' : id === compare ? 'cmp' : 'other');
+  // Draw order: grey first, then compare, then mine on top.
+  const rank = { other: 0, cmp: 1, me: 2 } as const;
+  const ordered = [...series].sort((a, b) => rank[role(a.id)] - rank[role(b.id)]);
+  const last = (s: TeamSeries) => s.values[s.values.length - 1] ?? 0;
+  const labelY = deOverlap(
+    series.map((s) => y(last(s))),
+    TAP,
+    TAP / 2,
+    H - TAP / 2,
+  );
+  const points = (s: TeamSeries) => s.values.map((v, i) => `${x(i + 1).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+
+  const valueText = (v: number) => (kind === 'position' ? `อันดับ ${v}` : v === 0 ? 'นำจ่าฝูง' : `ห่างจ่าฝูง ${-v} แต้ม`);
+  const title = kind === 'position' ? 'อันดับในตารางหลังจบแต่ละ GW' : 'แต้มรวมที่ห่างจากจ่าฝูงหลังแต่ละ GW';
+  const desc =
+    `${n} ทีม GW1 ถึง GW${maxGw}${liveGw ? ` (GW${liveGw} ยังไม่จบ)` : ''}. ล่าสุด: ` +
+    [...series]
+      .sort((a, b) => (kind === 'position' ? last(a) - last(b) : last(b) - last(a)))
+      .map((s) => `${name(s.id)} ${valueText(last(s))}`)
+      .join(', ');
+
+  const yTicks =
+    kind === 'position'
+      ? Array.from({ length: n }, (_, i) => i + 1)
+      : Array.from({ length: Math.round(-axis.lo / axis.step) + 1 }, (_, i) => -i * axis.step);
+  const band = n > 1 ? (H - PT - PB) / (n - 1) : 0;
+  const loseFrom = Math.max(ZONE_SIZE + 1, n - ZONE_SIZE + 1);
+
+  return (
+    <figure className="lc">
+      <div className="lc-box" ref={boxRef} style={{ height: H }}>
+        <svg width={width} height={H} role="img" aria-labelledby={`${uid}t ${uid}d`} className={`lc-svg lc-${kind}`}>
+          <title id={`${uid}t`}>{title}</title>
+          <desc id={`${uid}d`}>{desc}</desc>
+          {kind === 'position' && n > ZONE_SIZE && (
+            <>
+              <rect className="band band-win" x={PL} width={plotR - PL} y={PT - band / 2} height={band * ZONE_SIZE} />
+              {loseFrom <= n && (
+                <rect
+                  className="band band-lose"
+                  x={PL}
+                  width={plotR - PL}
+                  y={y(loseFrom) - band / 2}
+                  height={band * (n - loseFrom + 1)}
+                />
+              )}
+            </>
+          )}
+          {yTicks.map((v) => (
+            <g key={v}>
+              {kind === 'gap' && <line className="grid" x1={PL} x2={plotR} y1={y(v)} y2={y(v)} />}
+              <text className="ax" x={PL - 6} y={y(v) + 4} textAnchor="end">
+                {v}
+              </text>
+            </g>
+          ))}
+          {gwTicks(maxGw).map((g) => (
+            <text key={g} className="ax" x={x(g)} y={H - 6} textAnchor="middle">
+              {g === 1 ? 'GW1' : g}
+            </text>
+          ))}
+          {liveGw !== null && liveGw > 1 && (
+            <line className="live-mark" x1={x(liveGw)} x2={x(liveGw)} y1={PT - 10} y2={H - PB + 4} />
+          )}
+          {ordered.map((s) => (
+            <polyline key={s.id} className={`ln ln-${role(s.id)}`} points={points(s)} />
+          ))}
+          {ordered
+            .filter((s) => role(s.id) !== 'other')
+            .map((s) =>
+              s.values.map((v, i) => (
+                <circle
+                  key={`${s.id}-${i}`}
+                  className={`dot dot-${role(s.id)}${liveGw === i + 1 ? ' dot-live' : ''}`}
+                  cx={x(i + 1)}
+                  cy={y(v)}
+                  r={3.5}
+                />
+              )),
+            )}
+          {series.map((s, i) => (
+            <path
+              key={s.id}
+              className={`connector ln-${role(s.id)}`}
+              d={`M${plotR + 2},${y(last(s))} L${plotR + CONNECTOR},${labelY[i]}`}
+            />
+          ))}
+          {ordered.map((s) => (
+            <polyline key={s.id} className="hit" points={points(s)} strokeWidth={TAP} onClick={() => onPick(s.id)} />
+          ))}
+        </svg>
+        <div className="lc-labels" style={{ left: plotR + CONNECTOR }}>
+          {series.map((s, i) => {
+            const v = last(s);
+            const r = role(s.id);
+            return (
+              <button
+                key={s.id}
+                type="button"
+                className={`lc-label lab-${r}`}
+                style={{ top: labelY[i]! - TAP / 2 }}
+                aria-pressed={r !== 'other'}
+                aria-label={`${name(s.id)} ${valueText(v)}${r === 'me' ? ' (ทีมที่เลือก)' : r === 'cmp' ? ' (ทีมที่เทียบ)' : ''}`}
+                onClick={() => onPick(s.id)}
+              >
+                <PlayerAvatar code={clubFor(supporters, s.id)?.code ?? null} look={lookFor(supporters, s.id)} size={20} />
+                <span className="lc-name">{shortName(name(s.id))}</span>
+                <span className="lc-val num">{kind === 'position' ? v : fmtGap(v)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {/* A table ignores width: 1px, so the visually hidden wrapper is a div. */}
+      <div className="sr-only">
+      <table>
+        <caption>{title}</caption>
+        <thead>
+          <tr>
+            <th scope="col">ทีม</th>
+            {Array.from({ length: maxGw }, (_, i) => (
+              <th key={i} scope="col">
+                GW{i + 1}
+                {liveGw === i + 1 ? ' (ยังไม่จบ)' : ''}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {series.map((s) => (
+            <tr key={s.id}>
+              <th scope="row">{name(s.id)}</th>
+              {s.values.map((v, i) => (
+                <td key={i}>{v}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      </div>
+    </figure>
+  );
+}
