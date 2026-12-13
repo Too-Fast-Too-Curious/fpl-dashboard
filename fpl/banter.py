@@ -10,7 +10,8 @@ absent/None when the event does not apply:
   captain_fail {team, pts}   worst_hit {team, hit}   bench_hero {team, pts}
   close_call {team, other, gap}  (only when gap <= CLOSE_CALL_MAX)
   streak_pay {team, n}           (only when n >= STREAK_MIN)
-Optional non-pool keys: progress {finished, total} (live opener and
+Optional non-pool keys (final only): finals_remaining {n} and live_skipped_quota
+(any truthy value) add one note line each (priority 3, after cups owed). progress {finished, total} (live opener and
 matches-left line), cups_owed {team, n} (final only).
 
 Event priority (1 = most important, then in this order):
@@ -47,7 +48,7 @@ POOL_SLOTS = {
     "streak_pay": {"team", "n"},
 }
 
-_P_ROW, _P_CUPS, _P_FUN, _P_MIDDLE = 1, 6, 10, 20
+_P_ROW, _P_NOTE, _P_CUPS, _P_FUN, _P_MIDDLE = 1, 3, 6, 10, 20
 
 
 @dataclass
@@ -189,6 +190,11 @@ def build_plan(kind, gw, ranked, events, recent_ids, seed, base_url, catalog) ->
         if isinstance(cups, dict) and {"team", "n"} <= set(cups):
             lines.append((_P_CUPS, "str:cups_owed", _clean_slots(
                 {"team": cups["team"], "n": cups["n"]})))
+        rem = events.get("finals_remaining")
+        if isinstance(rem, dict) and rem.get("n"):
+            lines.append((_P_NOTE, "str:finals_remaining", {"n": rem["n"]}))
+        if events.get("live_skipped_quota"):
+            lines.append((_P_NOTE, "str:live_skipped_quota", {}))
     elif total:
         lines.append((_P_CUPS, "str:matches_left", {"left": max(total - finished, 0)}))
     lines.append((0, "_blank", {}))

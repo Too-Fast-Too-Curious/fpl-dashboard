@@ -241,13 +241,82 @@ class MainTest(unittest.TestCase):
 
     def test_quota_tight_skips_live_keeps_final(self):
         self.seed_state(last_notified=13)
-        line = FakeLine(quota=Quota(limit=200, used=155, members=10))
+        line = FakeLine(quota=Quota(limit=200, used=145, members=10))
         # GW14 finished (final due) and GW15 has 2 fixtures finished (live due)
         self.run_main(FakeApi(current=15), line)
         self.assertEqual(len(line.pushed), 1)
         meta = self.meta()
         self.assertEqual(meta["last_notified_gw"], 14)
         self.assertEqual(meta["bot"]["last_live_block_key"], "")
+
+    def test_night_run_with_pending_final_does_not_push(self):
+        for now in (NIGHT, datetime(2026, 12, 13, 22, 30, tzinfo=timezone.utc)):
+            self.seed_state(last_notified=14)
+            line = FakeLine()
+            self.run_main(FakeApi(finished_events={15}, fixtures_state="all_done"),
+                          line, now=now)
+            self.assertEqual(line.pushed, [])
+            self.assertEqual(self.meta()["last_notified_gw"], 14)
+
+    def test_bot_run_gate_only_morning_pushes(self):
+        self.seed_state(last_notified=14)
+        line = FakeLine()
+        env = dict(self.env, BOT_RUN="evening")
+        self.run_main(FakeApi(finished_events={15}, fixtures_state="all_done"), line, env=env)
+        self.assertEqual(line.pushed, [])
+        self.assertEqual(self.meta()["last_notified_gw"], 14)
+        env = dict(self.env, BOT_RUN="morning")
+        self.run_main(FakeApi(finished_events={15}, fixtures_state="all_done"), line, env=env)
+        self.assertEqual(len(line.pushed), 1)
+
+    def test_remaining_finals_mentioned_in_last_final(self):
+        self.seed_state(last_notified=11)
+        line = FakeLine()
+        self.run_main(FakeApi(current=15, fixtures_state="one_live"), line)
+        self.assertEqual(len(line.pushed), 2)
+        self.assertNotIn("เหลืออีก 1 สัปดาห์", line.pushed[0])
+        self.assertIn("เหลืออีก 1 สัปดาห์", line.pushed[1])
+
+    def test_tight_budget_final_says_live_skipped(self):
+        self.seed_state(last_notified=13)
+        line = FakeLine(quota=Quota(limit=200, used=140, members=10))
+        self.run_main(FakeApi(current=15), line)
+        # final fits (150 <= 160) but live would need 140+10+10+10 > 160
+        self.assertEqual(len(line.pushed), 1)
+        self.assertIn("ข้ามอัปเดตระหว่างสัปดาห์", line.pushed[0])
+        self.assertEqual(self.meta()["bot"]["last_live_block_key"], "")
+
+    def test_roomy_budget_final_has_no_skip_note_and_live_follows(self):
+        self.seed_state(last_notified=13)
+        line = FakeLine(quota=Quota(limit=200, used=20, members=10))
+        self.run_main(FakeApi(current=15), line)
+        self.assertEqual(len(line.pushed), 2)
+        self.assertNotIn("ข้ามอัปเดตระหว่างสัปดาห์", line.pushed[0])
+
+    def test_unexpected_error_logs_frames_not_message(self):
+        class Boom(FakeApi):
+            def bootstrap(self):
+                raise RuntimeError("secret " + TOKEN)
+        self.seed_state(last_notified=14)
+        out = self.run_main(Boom(), FakeLine())
+        self.assertNotIn(TOKEN, out)
+        self.assertIn("::error title=fpl-bot::RuntimeError", out)
+        self.assertIn("test_main.py:", out)
+
+    def test_live_captain_fail_only_from_finished_fixtures(self):
+        elements = {1: {"team": 1}, 2: {"team": 3}}
+        gw_file = {"squads": {
+            "10": {"picks": [{"el": 1, "c": True}]},   # team 1 fixture finished
+            "11": {"picks": [{"el": 2, "c": True}]}}}  # team 3 fixture pending
+        fx = [fixture(1, 15, 1, 2, started=True, finished_provisional=True, finished=True),
+              fixture(2, 15, 3, 4, started=False, finished_provisional=False,
+                      finished=False)]
+        self.assertEqual(fetch_fpl._live_captain_ids(gw_file, elements, fx), {10})
+
+    def test_close_call_tie_is_skipped(self):
+        ranked = [{"team": "T%d" % i, "net": 50 - i, "raw": 0} for i in range(8)]
+        ranked[4]["net"] = ranked[5]["net"] = 40
+        self.assertIsNone(fetch_fpl._close_call(ranked))
 
     def test_live_sent_once_on_morning_not_at_night(self):
         self.seed_state(last_notified=14)
@@ -273,7 +342,9 @@ class MainTest(unittest.TestCase):
         out = self.run_main(FakeApi(finished_events={15}, fixtures_state="all_done"), line)
         self.assertEqual(len(line.pushed), 1)
         self.assertIn("local budget", out)
-        self.assertNotIn("403", out)
+        self.assertIn("403", out)
+        self.assertNotIn(TOKEN, out)
+        self.assertNotIn(TARGET, out)
         # exhausted local budget blocks the final
         self.seed_state(last_notified=14)
         (self.root / "data" / "meta.json").unlink()

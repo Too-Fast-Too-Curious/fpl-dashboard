@@ -9,6 +9,7 @@ never printed. Standard library only.
 import json
 import os
 import sys
+import traceback
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -46,7 +47,7 @@ def _read_dict(path):
 
 
 def _iso(now):
-    return now.astimezone(export.BANGKOK).replace(microsecond=0).isoformat()
+    return decide.to_bangkok(now).replace(microsecond=0).isoformat()
 
 
 def _stabilize(new, old):
@@ -137,7 +138,21 @@ def _close_call(ranked):
     if n < 7:
         return None
     safe, pay = ranked[n - 4], ranked[n - 3]
-    return {"team": pay["team"], "other": safe["team"], "gap": safe["net"] - pay["net"]}
+    gap = safe["net"] - pay["net"]
+    if gap <= 0:  # a tie has no "gap" to talk about
+        return None
+    return {"team": pay["team"], "other": safe["team"], "gap": gap}
+
+
+def _live_captain_ids(gw_file, elements, fixtures):
+    """Managers whose captain's team has finished its fixtures (captain_fail is
+    meaningless before that)."""
+    ids = set()
+    for mid, squad in (gw_file.get("squads") or {}).items():
+        cap = next((p["el"] for p in squad["picks"] if p.get("c")), None)
+        if cap in elements and fpl_live.is_done(elements[cap]["team"], fixtures):
+            ids.add(int(mid))
+    return ids
 
 
 def _final_events(league, gw, names, ranked):
@@ -170,19 +185,21 @@ def _final_events(league, gw, names, ranked):
     return ev
 
 
-def _final_message(plan, league, fixtures, catalog, state, base_url):
+def _final_message(plan, league, fixtures, catalog, state, base_url, notes=None):
     gw = plan["gw"]
     names = _name(league)
     ranked = [{"id": r["id"], "team": names[r["id"]], "net": r["net"], "raw": r["raw"]}
               for r in stats.rank_gw(league, gw)]
     events = _final_events(league, gw, names, ranked)
+    events.update(notes or {})
     seed = gw * 100 + decide.finished_count(fixtures)
     bp = banter.build_plan("final", gw, ranked, events, state.recent_template_ids,
                            seed, base_url, catalog)
     return banter.render(bp, catalog), banter.used_template_ids(bp)
 
 
-def _live_message(plan, rows, league, fixtures, catalog, state, base_url):
+def _live_message(plan, rows, league, fixtures, catalog, state, base_url,
+                  captain_ok=None):
     gw = plan["gw"]
     names = _name(league)
     ordered = fpl_live.rank_live(rows)
@@ -190,9 +207,11 @@ def _live_message(plan, rows, league, fixtures, catalog, state, base_url):
               for r in ordered]
     done = decide.finished_count(fixtures)
     events = {"progress": {"finished": done, "total": len(fixtures)}}
-    if ordered:
-        cap = min(ordered, key=lambda r: (r.captain_points, -r.id))
+    eligible = [r for r in ordered if captain_ok is None or r.id in captain_ok]
+    if eligible:
+        cap = min(eligible, key=lambda r: (r.captain_points, -r.id))
         events["captain_fail"] = {"team": names[cap.id], "pts": cap.captain_points}
+    if ordered:
         hits = [r for r in ordered if r.hit > 0]
         if hits:
             h = max(hits, key=lambda r: (r.hit, -r.id))
@@ -249,8 +268,12 @@ def main(env=os.environ, api=fpl_api, line=fpl_line, root=Path("."), now=None):
         _run(env, api, line, Path(root), now or datetime.now(timezone.utc))
     except FplError as exc:
         log("FPL API failure; nothing sent, nothing written: %s" % exc)
-    except Exception as exc:  # never fail the workflow; type only, no message
-        log("Unexpected error (%s); run aborted" % type(exc).__name__)
+    except Exception as exc:  # never fail the workflow; no message, no locals
+        frames = ["%s:%d in %s" % (os.path.basename(f.filename), f.lineno, f.name)
+                  for f in traceback.extract_tb(exc.__traceback__)]
+        log("Unexpected %s; run aborted. frames: %s" % (type(exc).__name__,
+                                                       " <- ".join(reversed(frames))))
+        log("::error title=fpl-bot::%s" % type(exc).__name__)
     return 0
 
 
@@ -277,7 +300,11 @@ def _run(env, api, line, root, now):
     if state.fresh:  # no state at all: start from now, no backlog (design 7.3)
         state = replace(state, last_notified_gw=latest_final)
     fixtures = api.fixtures(gw)
-    plans = decide.plan_sends(state, events, current, fixtures, now)
+    run_kind = env.get("BOT_RUN")
+    if run_kind and run_kind != "morning":
+        plans = []  # the workflow marks non-morning crons: they never push
+    else:
+        plans = decide.plan_sends(state, events, current, fixtures, now)
     log("gw=%d finished=%d/%d last_notified=%d plans=%s" % (
         gw, decide.finished_count(fixtures), len(fixtures), state.last_notified_gw,
         [(p["kind"], p["gw"]) for p in plans]))
@@ -311,26 +338,45 @@ def _run(env, api, line, root, now):
     group_size = _env_int(env, "LINE_GROUP_SIZE", DEFAULT_GROUP_SIZE)
     budget = _env_int(env, "MONTHLY_PUSH_BUDGET", DEFAULT_MONTHLY_BUDGET)
 
-    for plan in plans:
+    last_final = max((i for i, p in enumerate(plans) if p["kind"] == "final"), default=-1)
+    live_planned = any(p["kind"] == "live" for p in plans)
+    remaining = max(0, len(decide.pending_finals(state, events)) - decide.MAX_FINALS_PER_RUN)
+    captain_ok = _live_captain_ids(cur_file, elements, fixtures)
+    pushed_members = 0
+
+    for i, plan in enumerate(plans):
+        quota = None
+        if can_send:
+            try:
+                quota = line.read_quota(token, target)
+            except LineError as exc:  # status only, safe by contract
+                log("LINE quota endpoints unavailable (%s); using local budget" % exc)
+                quota = line.Quota(limit=None, used=None, members=group_size)
+        local_used = state.pushes_this_month * quota.members if quota else 0
+        notes = {}
         if plan["kind"] == "final":
+            if i == last_final:
+                if remaining:
+                    notes["finals_remaining"] = {"n": remaining}
+                if quota and live_planned and not decide.allow_push(
+                        line, quota, local_used, budget,
+                        used_extra=pushed_members + 2 * quota.members,
+                        local_extra=2 * quota.members):
+                    notes["live_skipped_quota"] = True
             if plan["gw"] not in fixtures_cache:
                 fixtures_cache[plan["gw"]] = api.fixtures(plan["gw"])
             text, ids = _final_message(plan, league, fixtures_cache[plan["gw"]],
-                                       catalog, state, base_url)
+                                       catalog, state, base_url, notes)
         else:
             text, ids = _live_message(plan, live_rows, league, fixtures, catalog,
-                                      state, base_url)
+                                      state, base_url, captain_ok)
         if not can_send:
             why = "DRY_RUN" if dry else "no LINE credentials"
             log("[%s] would send %s for GW%d:\n%s" % (why, plan["kind"], plan["gw"], text))
             continue
-        try:
-            quota = line.read_quota(token, target)
-        except LineError:
-            log("LINE quota endpoints unavailable; using local budget")
-            quota = line.Quota(limit=None, used=None, members=group_size)
-        local_used = state.pushes_this_month * quota.members
-        if not decide.allow_push(line, quota, plan["kind"], local_used, budget):
+        reserve = quota.members if plan["kind"] == "live" else 0  # room for its final
+        if not decide.allow_push(line, quota, local_used, budget,
+                                 used_extra=pushed_members + reserve, local_extra=reserve):
             log("Quota tight; skipping %s for GW%d" % (plan["kind"], plan["gw"]))
             if plan["kind"] == "final":
                 break  # keep finals in order; retry on the next run
@@ -340,6 +386,7 @@ def _run(env, api, line, root, now):
         except LineError as exc:
             log("LINE push failed (%s); state not advanced" % exc)
             break
+        pushed_members += quota.members
         state = decide.record_push(state, plan, now, ids)
         log("Sent %s for GW%d" % (plan["kind"], plan["gw"]))
         _save_state(root, state, gw, now)

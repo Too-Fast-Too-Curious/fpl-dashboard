@@ -13,7 +13,6 @@ Rules (user decisions of 2026-12-13, see ideas/bot-analytics-enhancement/design.
 import json
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
-from math import ceil
 from pathlib import Path
 
 from fpl.line import QUOTA_FRACTION
@@ -129,20 +128,25 @@ def live_already_sent(state, gw):
             or (state.last_live_gw == gw and state.last_live_finished_count > 0))
 
 
-def plan_sends(state, events, current_event, gw_fixtures, now):
-    plans = []
-    pending = sorted(e["id"] for e in events
-                     if e.get("finished") and e.get("data_checked")
-                     and e["id"] > state.last_notified_gw)
-    plans += [{"kind": "final", "gw": gw} for gw in pending[:MAX_FINALS_PER_RUN]]
+def pending_finals(state, events):
+    return sorted(e["id"] for e in events
+                  if e.get("finished") and e.get("data_checked")
+                  and e["id"] > state.last_notified_gw)
 
-    if not current_event or not is_morning_run(now):
+
+def plan_sends(state, events, current_event, gw_fixtures, now):
+    """Only the morning run pushes anything (finals first, then at most one live)."""
+    if not is_morning_run(now):
+        return []
+    plans = [{"kind": "final", "gw": gw}
+             for gw in pending_finals(state, events)[:MAX_FINALS_PER_RUN]]
+    if not current_event:
         return plans
     gw = current_event["id"]
-    if current_event.get("finished") and current_event.get("data_checked"):
-        return plans
     fixtures = [fx for fx in gw_fixtures if fx.get("event") in (None, gw)]
     done = finished_count(fixtures)
+    if current_event.get("finished") or (fixtures and done == len(fixtures)):
+        return plans  # all played: the final is next, no live
     prev = state.last_live_finished_count if state.last_live_gw == gw else 0
     if (done > 0 and done > prev and not any_in_progress(fixtures)
             and not live_already_sent(state, gw)):
@@ -150,14 +154,15 @@ def plan_sends(state, events, current_event, gw_fixtures, now):
     return plans
 
 
-def allow_push(line, quota, kind, local_used, budget):
-    """Quota check via line.can_push. Live keeps LINE's 80% rule; a final may use
-    the whole limit (finals have priority, design 5.4)."""
-    if kind == "final":
-        if quota.limit is not None:
-            quota = replace(quota, limit=ceil(quota.limit / QUOTA_FRACTION))
-        return line.can_push(quota, local_used, budget)
-    return line.can_push(quota, local_used, int(budget * QUOTA_FRACTION))
+def allow_push(line, quota, local_used, budget, used_extra=0, local_extra=0):
+    """Design 5.4.4 for every push: used + members <= 80% of the limit.
+
+    ``used_extra`` is added to LINE's reported usage (members already pushed this run
+    plus any room reserved for a final still to come); ``local_extra`` is added to
+    the local counter when LINE's numbers are unavailable."""
+    if quota.used is not None:
+        quota = replace(quota, used=quota.used + used_extra)
+    return line.can_push(quota, local_used + local_extra, int(budget * QUOTA_FRACTION))
 
 
 def record_push(state, plan, now, template_ids):

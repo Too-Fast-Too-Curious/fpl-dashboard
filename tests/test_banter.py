@@ -69,6 +69,15 @@ class BanterTests(unittest.TestCase):
         b = banter.render(build(seed=42), CAT)
         self.assertEqual(a, b)
 
+    def test_final_notes_render_and_live_ignores_them(self):
+        ev = dict(full_events(), finals_remaining={"n": 2}, live_skipped_quota=True)
+        text = banter.render(build("final", events=ev), CAT)
+        self.assertIn("เหลืออีก 2 สัปดาห์", text)
+        self.assertIn("ข้ามอัปเดตระหว่างสัปดาห์", text)
+        self.assertLessEqual(len(text), banter.MAX_CHARS)
+        live = banter.render(build("live", events=ev), CAT)
+        self.assertNotIn("ข้ามอัปเดตระหว่างสัปดาห์", live)
+
     def test_final_layout_order(self):
         text = banter.render(build(), CAT)
         pos = [text.index(x) for x in (

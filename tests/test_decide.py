@@ -37,6 +37,26 @@ class PlanSendsTest(unittest.TestCase):
         plans = plan_sends(State(last_notified_gw=10), events, events[-1], [], MORNING)
         self.assertEqual(plans, [{"kind": "final", "gw": 11}, {"kind": "final", "gw": 12}])
 
+    def test_final_not_pushed_at_night(self):
+        events = [ev(14, True, True), ev(15, current=True)]
+        for now in (LATE_NIGHT, EARLY):
+            self.assertEqual(plan_sends(State(last_notified_gw=13), events, events[-1],
+                                        [], now), [])
+        self.assertEqual(len(plan_sends(State(last_notified_gw=13), events, events[-1],
+                                        [], MORNING)), 1)
+
+    def test_no_live_when_all_fixtures_finished_but_not_data_checked(self):
+        cur = ev(15, current=True)
+        all_done = [fx(1, "done"), fx(2, "done")]
+        self.assertEqual(plan_sends(State(), [cur], cur, all_done, MORNING), [])
+        fin = ev(15, True, False, current=True)
+        self.assertEqual(plan_sends(State(), [fin], fin, [fx(1, "done"), fx(2, "pre")],
+                                    MORNING), [])
+
+    def test_pending_finals_helper_counts_all(self):
+        events = [ev(n, True, True) for n in (11, 12, 13, 14)]
+        self.assertEqual(len(decide.pending_finals(State(last_notified_gw=10), events)), 4)
+
     def test_live_only_on_morning_run_when_no_fixture_in_progress(self):
         cur = ev(15, current=True)
         fixtures = [fx(1, "done"), fx(2, "done"), fx(3, "pre")]
@@ -100,6 +120,41 @@ class PlanSendsTest(unittest.TestCase):
                           live.last_live_block_key), (16, 4, "16:4"))
         self.assertEqual((live.pushes_this_month, live.pushes_this_gw), (2, 1))
         self.assertEqual(live.recent_template_ids, ["a", "b"])
+
+
+class Q:
+    """Stand-in for fpl.line with the real can_push."""
+    from fpl.line import can_push
+    can_push = staticmethod(can_push)
+
+
+def quota(limit=200, used=100, members=10):
+    from fpl.line import Quota
+    return Quota(limit=limit, used=used, members=members)
+
+
+class AllowPushTest(unittest.TestCase):
+    def test_ceiling_is_80_percent_for_any_push(self):
+        self.assertTrue(decide.allow_push(Q, quota(used=150), 0, 200))   # 160 <= 160
+        self.assertFalse(decide.allow_push(Q, quota(used=151), 0, 200))
+
+    def test_pushed_this_run_counts_against_used(self):
+        self.assertFalse(decide.allow_push(Q, quota(used=145), 0, 200, used_extra=10))
+
+    def test_live_reserve_leaves_room_for_final(self):
+        self.assertTrue(decide.allow_push(Q, quota(used=140), 0, 200, used_extra=10))
+        self.assertFalse(decide.allow_push(Q, quota(used=141), 0, 200, used_extra=10))
+
+    def test_local_budget_fallback_uses_80_percent(self):
+        q = line_quota_unknown()
+        self.assertTrue(decide.allow_push(Q, q, 150, 200))
+        self.assertFalse(decide.allow_push(Q, q, 151, 200))
+        self.assertFalse(decide.allow_push(Q, q, 150, 200, local_extra=10))
+
+
+def line_quota_unknown():
+    from fpl.line import Quota
+    return Quota(limit=None, used=None, members=10)
 
 
 class StateTest(unittest.TestCase):
