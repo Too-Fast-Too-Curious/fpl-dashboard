@@ -198,14 +198,27 @@ class ExportAllTest(unittest.TestCase):
             root = Path(d)
             (root / "data" / "gw").mkdir(parents=True)
             frozen = root / "data" / "gw" / "14.json"
-            frozen.write_text("old")
+            frozen.write_text(json.dumps({"gw": 14, "final": True, "x": "old"}))
             changed = self._run(root, {14: {"gw": 14}, 15: {"gw": 15}}, {14})
-            self.assertEqual(frozen.read_text(), "old")
+            self.assertEqual(json.loads(frozen.read_text())["x"], "old")
             self.assertNotIn(frozen, changed)
             self.assertIn(root / "data" / "gw" / "15.json", changed)
             self.assertTrue((root / "data" / "meta.json").exists())
             self.assertTrue((root / "data" / "season" / "teams.json").exists())
             self.assertTrue((root / "data.json").exists())
+
+    def test_finalized_gw_nonfinal_file_is_overwritten(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "data" / "gw").mkdir(parents=True)
+            stale = root / "data" / "gw" / "14.json"
+            stale.write_text(json.dumps({"gw": 14, "final": False}))
+            changed = self._run(root, {14: {"gw": 14, "final": True}}, {14})
+            self.assertIn(stale, changed)
+            self.assertTrue(json.loads(stale.read_text())["final"])
+            stale.write_text("{not json")
+            self._run(root, {14: {"gw": 14, "final": True}}, {14})
+            self.assertTrue(json.loads(stale.read_text())["final"])
 
     def test_finalized_gw_written_when_file_missing(self):
         with tempfile.TemporaryDirectory() as d:

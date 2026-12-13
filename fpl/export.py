@@ -18,6 +18,13 @@ Public API
   or has no ``squads`` are built and written, at most ``limit`` (5) per run. Returns
   the GWs filled.
 
+``export_all`` freezes ``data/gw/{n}.json`` (n in ``finalized_gws``) only when the
+existing file parses as a dict with ``final: true``; otherwise it is overwritten.
+Task 7 should derive ``finalized_gws`` from the same condition as ``gw_file``'s
+``final`` (every GW fixture ``finished``).
+Known limits: ``captains``/``c`` mirror the API ``is_captain`` flag, not the effective
+armband; ``bench`` is empty under Bench Boost.
+
 Input conventions: ``elements`` and ``teams`` are dicts keyed by id (as in
 ``fpl.live``); lists of FPL dicts are accepted too. ``live`` is ``{element_id:
 {"stats": ...}}``. ``picks_by_manager`` is ``{entry_id: picks_response}``;
@@ -227,6 +234,14 @@ def gw_file(gw, fixtures, live_rows, picks_by_manager, transfers_by_manager,
 
 # ---- orchestration ----------------------------------------------------------
 
+def _is_final_file(path):
+    try:
+        existing = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(existing, dict) and existing.get("final") is True
+
+
 def export_all(root, *, meta, league, teams, season_fixtures, gw_files, finalized_gws):
     root = Path(root)
     data = root / "data"
@@ -238,7 +253,7 @@ def export_all(root, *, meta, league, teams, season_fixtures, gw_files, finalize
 
     for n in sorted(gw_files):
         path = data / "gw" / f"{n}.json"
-        if n in finalized_gws and path.exists():
+        if n in finalized_gws and _is_final_file(path):
             continue
         put(path, gw_files[n])
     put(data / "league.json", league)
