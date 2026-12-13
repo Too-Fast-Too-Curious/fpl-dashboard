@@ -21,7 +21,7 @@ jobs:
     permissions:
       contents: read
     outputs:
-      due: ${{ github.event_name != 'schedule' && 'true' || steps.gate.outputs.due }}
+      due: ${{ steps.due.outputs.due }}
     steps:
       - name: Checkout
         if: github.event_name == 'schedule'
@@ -36,11 +36,27 @@ jobs:
           python-version: '3.11'
 
       # Schedule only (push and workflow_dispatch are always due). Exit 0 = due,
-      # 78 = not due (must not fail the job). The gate fails open on its own errors.
+      # 78 = not due (must not fail the job). Any other exit (a crash before main())
+      # is ignored here and treated as due below.
       - name: Schedule gate
         id: gate
         if: github.event_name == 'schedule'
+        continue-on-error: true
         run: python -m fpl.gate || [ $? -eq 78 ]
+
+      # Fail open: only an explicit due=false skips the run.
+      - name: Decide
+        id: due
+        if: always()
+        env:
+          EVENT: ${{ github.event_name }}
+          GATE_DUE: ${{ steps.gate.outputs.due }}
+        run: |
+          if [ "$EVENT" = "schedule" ] && [ "$GATE_DUE" = "false" ]; then
+            echo "due=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          fi
 
   update-build:
     needs: gate
@@ -150,8 +166,11 @@ jobs:
 
   deploy:
     needs: update-build
-    if: needs.update-build.outputs.deploy == 'true'
+    if: needs.update-build.outputs.deploy == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
