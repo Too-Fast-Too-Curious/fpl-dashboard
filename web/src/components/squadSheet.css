@@ -41,9 +41,7 @@
   gap: 14px;
   padding: 14px 4px;
   border-radius: var(--radius);
-  background:
-    linear-gradient(var(--lp-line), var(--lp-line)) center / 100% 2px no-repeat,
-    repeating-linear-gradient(0deg, var(--lp-a) 0 44px, var(--lp-b) 44px 88px);
+  background: repeating-linear-gradient(0deg, var(--lp-a) 0 44px, var(--lp-b) 44px 88px);
   color: #ffffff;
 }
 
@@ -73,12 +71,24 @@
 }
 
 .lp-line {
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   justify-content: space-around;
   gap: 2px;
+}
+
+.lp-line[aria-label='MID']::before {
+  /* halfway line sits in the gap above the midfield row, never behind a card */
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: -8px;
+  height: 2px;
+  background: var(--lp-line);
 }
 
 .lp-card {
@@ -185,9 +195,12 @@
   color: #4b5563;
 }
 
-.lp-out,
-.lp-dim {
-  opacity: 0.6;
+/* Dim the photo only: name and points keep full contrast (WCAG AA) in both themes. */
+.lp-out .lp-photo,
+.lp-out .avatar,
+.lp-dim .lp-photo,
+.lp-dim .avatar {
+  opacity: 0.55;
 }
 
 .lp-benchwrap {

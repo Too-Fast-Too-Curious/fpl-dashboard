@@ -77,11 +77,9 @@ export function SquadSheet({ gw, row, supporters, onClose }: Props) {
           : document.querySelector<HTMLElement>(`[data-sq-row="${row.id}"]`);
       back?.focus();
     };
-    // Deps are [row.id] on purpose: onClose is a new function on every render of the parent, and re-running
-    // this effect would re-focus the close button, re-apply inert and re-capture the opener (which would then
-    // be the close button, so focus would not return to the row). The Escape handler only calls onClose, and
-    // the sheet is remounted when the manager changes, so a stale onClose from the first render is harmless:
-    // closeSheet is a stable useCallback.
+    // This effect must run once per mount (and again only for another manager): re-running it would redo the
+    // focus move, the inert/scroll-lock setup and the opener capture (the opener would then be the close button).
+    // onClose is read from the closure of that run; the parent passes a stable callback (closeSheet).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [row.id]);
 
@@ -234,6 +232,12 @@ function SquadList({ view, supporters }: { view: SquadView; supporters: Supporte
     window.location.search.includes('sv=') ? parseSheetView(window.location.search) : (sessionView ?? 'lineup'),
   );
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Browser back/forward changes ?sv= while the sheet is open: follow the URL.
+  useEffect(() => {
+    const onPop = () => setSv(parseSheetView(window.location.search));
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
   // A list chosen earlier in the session must also show in the URL of a newly opened sheet.
   useEffect(() => {
     if (sv === 'list' && parseSheetView(window.location.search) !== 'list') {
@@ -259,26 +263,6 @@ function SquadList({ view, supporters }: { view: SquadView; supporters: Supporte
   const hasTransfers = view.transfersIn.length > 0 || view.transfersOut.length > 0;
   return (
     <>
-      {hasTransfers && (
-        <section className="sq-sec" aria-label="Transfers">
-          <h3 className="sq-h">
-            <span>Transfers</span>
-            {view.hitLabel && (
-              <span className="sq-hit num" aria-label={`โดนหัก ${view.hit} แต้ม`}>
-                {view.hitLabel}
-              </span>
-            )}
-          </h3>
-          <ul className="sq-list">
-            {view.transfersIn.map((t) => (
-              <TransferItem key={`i${t.el}`} t={t} dir="in" supporters={supporters} />
-            ))}
-            {view.transfersOut.map((t) => (
-              <TransferItem key={`o${t.el}`} t={t} dir="out" supporters={supporters} />
-            ))}
-          </ul>
-        </section>
-      )}
       <div className="sv-tabs" role="tablist" aria-label="มุมมองทีม">
         {TABS.map((t, i) => (
           <button
@@ -300,9 +284,29 @@ function SquadList({ view, supporters }: { view: SquadView; supporters: Supporte
           </button>
         ))}
       </div>
-      <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${sv}`} className="sv-panel">
+      <div role="tabpanel" tabIndex={0} id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${sv}`} className="sv-panel">
         {sv === 'lineup' ? <LineupPitch view={view} supporters={supporters} /> : <ListView view={view} supporters={supporters} />}
       </div>
+      {hasTransfers && (
+        <section className="sq-sec" aria-label="Transfers">
+          <h3 className="sq-h">
+            <span>Transfers</span>
+            {view.hitLabel && (
+              <span className="sq-hit num" aria-label={`โดนหัก ${view.hit} แต้ม`}>
+                {view.hitLabel}
+              </span>
+            )}
+          </h3>
+          <ul className="sq-list">
+            {view.transfersIn.map((t) => (
+              <TransferItem key={`i${t.el}`} t={t} dir="in" supporters={supporters} />
+            ))}
+            {view.transfersOut.map((t) => (
+              <TransferItem key={`o${t.el}`} t={t} dir="out" supporters={supporters} />
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }
