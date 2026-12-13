@@ -57,3 +57,8 @@ def transfers(entry_id, gw=None):
     if gw is None:
         return rows
     return [t for t in rows if t.get("event") == gw]
+
+
+def all_fixtures():
+    """The whole season's fixtures (with difficulty), no event filter."""
+    return fetch_json(f"{BASE_URL}/fixtures/")

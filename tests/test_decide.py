@@ -1,0 +1,147 @@
+import json
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+from fpl import decide
+from fpl.decide import State, plan_sends
+
+from tests.factories import fixture
+
+
+def utc(hour, minute=0, day=13):
+    return datetime(2026, 12, day, hour, minute, tzinfo=timezone.utc)
+
+
+MORNING = utc(1, 17)   # 08:17 Bangkok
+LATE_NIGHT = utc(17, 45)  # 00:45 Bangkok next day
+EARLY = utc(22, 30)    # 05:30 Bangkok next day
+
+
+def ev(id, finished=False, data_checked=False, current=False):
+    return {"id": id, "finished": finished, "data_checked": data_checked,
+            "is_current": current}
+
+
+def fx(i, state):
+    started = state in ("live", "done")
+    done = state == "done"
+    return fixture(i, 15, 1, 2, started=started, finished_provisional=done, finished=done)
+
+
+class PlanSendsTest(unittest.TestCase):
+    def test_catch_up_two_finals_oldest_first_max_two_per_run(self):
+        events = [ev(11, True, True), ev(12, True, True), ev(13, True, True),
+                  ev(14, True, True), ev(15, current=True)]
+        plans = plan_sends(State(last_notified_gw=10), events, events[-1], [], MORNING)
+        self.assertEqual(plans, [{"kind": "final", "gw": 11}, {"kind": "final", "gw": 12}])
+
+    def test_live_only_on_morning_run_when_no_fixture_in_progress(self):
+        cur = ev(15, current=True)
+        fixtures = [fx(1, "done"), fx(2, "done"), fx(3, "pre")]
+        plans = plan_sends(State(), [cur], cur, fixtures, MORNING)
+        self.assertEqual(plans, [{"kind": "live", "gw": 15, "block_key": "15:2"}])
+        for now in (LATE_NIGHT, EARLY):
+            self.assertEqual(plan_sends(State(), [cur], cur, fixtures, now), [])
+        busy = fixtures + [fx(4, "live")]
+        self.assertEqual(plan_sends(State(), [cur], cur, busy, MORNING), [])
+
+    def test_morning_window_edges_in_bangkok_time(self):
+        self.assertTrue(decide.is_morning_run(utc(0, 0)))     # 07:00
+        self.assertFalse(decide.is_morning_run(utc(23, 59)))  # 06:59
+        self.assertTrue(decide.is_morning_run(utc(2, 59)))    # 09:59
+        self.assertFalse(decide.is_morning_run(utc(3, 0)))    # 10:00
+        self.assertTrue(decide.is_morning_run(datetime(2026, 12, 13, 1, 17)))  # naive = UTC
+
+    def test_live_requires_more_finished_than_last(self):
+        cur = ev(15, current=True)
+        fixtures = [fx(1, "done"), fx(2, "done"), fx(3, "pre")]
+        same = State(last_live_gw=15, last_live_finished_count=2, last_live_block_key="")
+        self.assertEqual(plan_sends(same, [cur], cur, fixtures, MORNING), [])
+        # a different GW's count is ignored
+        other = State(last_live_gw=14, last_live_finished_count=9)
+        self.assertEqual(len(plan_sends(other, [cur], cur, fixtures, MORNING)), 1)
+
+    def test_one_live_per_gw_final_not_counted(self):
+        events = [ev(14, True, True), ev(15, current=True)]
+        fixtures = [fx(1, "done"), fx(2, "done"), fx(3, "done"), fx(4, "pre")]
+        sent = State(last_notified_gw=13, last_live_gw=15, last_live_finished_count=1,
+                     last_live_block_key="15:1")
+        plans = plan_sends(sent, events, events[-1], fixtures, MORNING)
+        self.assertEqual(plans, [{"kind": "final", "gw": 14}])
+
+    def test_no_live_when_current_gw_is_finished(self):
+        cur = ev(15, True, True, current=True)
+        plans = plan_sends(State(last_notified_gw=15), [cur], cur,
+                           [fx(1, "done")], MORNING)
+        self.assertEqual(plans, [])
+
+    def test_month_rollover_resets_counter(self):
+        s = State(month="2026-11", pushes_this_month=7, pushes_this_gw=2)
+        rolled = decide.roll_month(s, MORNING)
+        self.assertEqual((rolled.month, rolled.pushes_this_month), ("2026-12", 0))
+        same = State(month="2026-12", pushes_this_month=3)
+        self.assertEqual(decide.roll_month(same, MORNING).pushes_this_month, 3)
+        # 2026-11-30T20:00Z is already December in Bangkok
+        self.assertEqual(decide.month_key(datetime(2026, 11, 30, 20, tzinfo=timezone.utc)),
+                         "2026-12")
+
+    def test_record_push_final_and_live(self):
+        s = State(month="2026-12", last_live_gw=15, last_live_finished_count=3,
+                  last_live_block_key="15:3")
+        after = decide.record_push(s, {"kind": "final", "gw": 14}, MORNING, ["a"])
+        self.assertEqual(after.last_notified_gw, 14)
+        self.assertEqual((after.last_live_gw, after.last_live_finished_count), (15, 3))
+        self.assertEqual((after.pushes_this_month, after.pushes_this_gw), (1, 1))
+        live = decide.record_push(after, {"kind": "live", "gw": 16, "block_key": "16:4"},
+                                  MORNING, ["b"])
+        self.assertEqual((live.last_live_gw, live.last_live_finished_count,
+                          live.last_live_block_key), (16, 4, "16:4"))
+        self.assertEqual((live.pushes_this_month, live.pushes_this_gw), (2, 1))
+        self.assertEqual(live.recent_template_ids, ["a", "b"])
+
+
+class StateTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.addCleanup(self.tmp.cleanup)
+
+    def test_state_migrates_from_legacy_data_json(self):
+        (self.root / "data.json").write_text(json.dumps({
+            "league_name": "X", "max_gw": 15, "last_notified_gw": 14,
+            "last_live_gw": 15, "last_live_finished_count": 3, "managers": []}))
+        s = decide.load_state(self.root)
+        self.assertEqual((s.last_notified_gw, s.last_live_gw, s.last_live_finished_count),
+                         (14, 15, 3))
+        self.assertEqual(s.pushes_this_month, 0)
+        self.assertFalse(s.fresh)
+
+    def test_meta_takes_priority_and_bot_block_round_trips(self):
+        (self.root / "data").mkdir()
+        (self.root / "data.json").write_text(json.dumps({"last_notified_gw": 1}))
+        s = State(last_notified_gw=14, last_live_gw=15, last_live_finished_count=3,
+                  month="2026-12", pushes_this_month=4, pushes_this_gw=1, pushes_gw=15,
+                  last_live_block_key="15:3", recent_template_ids=["t1", "t2"])
+        (self.root / "data" / "meta.json").write_text(json.dumps({
+            "last_notified_gw": 14, "last_live_gw": 15, "last_live_finished_count": 3,
+            "bot": s.bot_dict()}))
+        loaded = decide.load_state(self.root)
+        s.fresh = False
+        self.assertEqual(loaded, s)
+
+    def test_missing_files_start_at_zero(self):
+        s = decide.load_state(self.root)
+        self.assertTrue(s.fresh)
+        self.assertEqual((s.last_notified_gw, s.pushes_this_month), (0, 0))
+
+    def test_corrupt_meta_falls_back_to_legacy(self):
+        (self.root / "data").mkdir()
+        (self.root / "data" / "meta.json").write_text("{not json")
+        (self.root / "data.json").write_text(json.dumps({"last_notified_gw": 9}))
+        self.assertEqual(decide.load_state(self.root).last_notified_gw, 9)
+
+
+if __name__ == "__main__":
+    unittest.main()

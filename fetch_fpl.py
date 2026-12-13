@@ -1,270 +1,417 @@
+"""Bot entry point: fetch FPL data, export data/, and push capped LINE updates.
+
+Order of a run: load state -> bootstrap + fixtures (early exit when nothing is
+new) -> standings, histories, picks, live -> plan -> for each send: quota check,
+push, advance state only on success (persisted at once) -> export -> exit 0.
+Rules live in fpl/decide.py. Secrets come from the environment only and are
+never printed. Standard library only.
+"""
 import json
 import os
-import random
-import urllib.request
+import sys
+from dataclasses import replace
+from datetime import datetime, timezone
+from pathlib import Path
 
-FPL_LEAGUE_ID = os.environ.get("FPL_LEAGUE_ID")
-LINE_TOKEN = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN")
-LINE_TARGET_ID = os.environ.get("LINE_TARGET_ID")
-DATA_FILE = "data.json"
-DASHBOARD_URL = "https://pksng.github.io/fpl-dashboard/"
+from fpl import api as fpl_api
+from fpl import banter, decide, export, i18n, stats
+from fpl import line as fpl_line
+from fpl import live as fpl_live
+from fpl.api import FplError
+from fpl.line import LineError
 
-
-def fetch_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
-
-
-def send_line_message(text):
-    if not LINE_TOKEN or not LINE_TARGET_ID:
-        print("Missing LINE credentials, skipping LINE push.")
-        return
-    url = "https://api.line.me/v2/bot/message/push"
-    payload = {
-        "to": LINE_TARGET_ID,
-        "messages": [{"type": "text", "text": text}],
-    }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {LINE_TOKEN}",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        print(f"LINE push status: {resp.status}")
+DASHBOARD_URL = "https://pksng.github.io/fpl-dashboard"
+BACKFILL_LIMIT = 5
+DEFAULT_GROUP_SIZE = 10
+DEFAULT_MONTHLY_BUDGET = 200  # LINE free plan; override with MONTHLY_PUSH_BUDGET
 
 
-def load_existing_data():
-    if os.path.exists(DATA_FILE):
-        with open(DATA_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {}
+def log(msg):
+    print(msg, flush=True)
 
 
-def compute_live_gw_scores(gw, managers):
-    """Calculate current live net points for each manager during an active GW."""
-    live_data = fetch_json(f"https://fantasy.premierleague.com/api/event/{gw}/live/")
-    points_map = {
-        el["id"]: el["stats"]["total_points"] for el in live_data.get("elements", [])
-    }
-
-    results = []
-    for m in managers:
-        picks_data = fetch_json(
-            f"https://fantasy.premierleague.com/api/entry/{m['id']}/event/{gw}/picks/"
-        )
-        entry_hist = picks_data.get("entry_history", {})
-        hit = entry_hist.get("event_transfers_cost", 0)
-        active_chip = picks_data.get("active_chip")
-
-        raw_live = 0
-        for pick in picks_data.get("picks", []):
-            # Bench boost counts all 15; otherwise count starting 11 (position <= 11)
-            if active_chip == "bboost" or pick["position"] <= 11:
-                raw_live += points_map.get(pick["element"], 0) * pick["multiplier"]
-
-        results.append(
-            {
-                "id": m["id"],
-                "team_name": m["team_name"],
-                "player_name": m["player_name"],
-                "raw": raw_live,
-                "hit": hit,
-                "net": raw_live - hit,
-            }
-        )
-
-    results.sort(key=lambda x: (x["net"], x["raw"]), reverse=True)
-    return results
+def _env_int(env, key, default):
+    try:
+        return int(env.get(key) or default)
+    except (TypeError, ValueError):
+        return default
 
 
-def build_mid_gw_thai_message(gw, finished_count, total_fixtures, ranked):
-    leader = ranked[0]
-    last = ranked[-1]
-    remaining = total_fixtures - finished_count
-
-    openers = [
-        f"☕ อัปเดตวงกาแฟ GW{gw} (จบไป {finished_count}/{total_fixtures} คู่)",
-        f"🌅 เช็กชื่อคอกาแฟเช้านี้! GW{gw} (เตะจบ {finished_count}/{total_fixtures} คู่)",
-        f"🔥 รายงานสถานการณ์โต๊ะกาแฟ GW{gw} ({finished_count}/{total_fixtures} คู่)",
-    ]
-
-    banter_lines = [
-        f"👑 จ่าฝูงชั่วคราวอย่าง {leader['team_name']} ({leader['net']} แต้ม) นั่งจิบกาแฟรอสวยๆ ส่วน {last['team_name']} ({last['net']} แต้ม) เตรียมเช็กยอดเงินในบัญชีไว้ได้เลย!",
-        f"☕ {leader['team_name']} นำโด่งที่ {leader['net']} แต้ม ดูทรงได้กินฟรีสูงมาก ฝั่งบ๊วยอย่าง {last['team_name']} ({last['net']} แต้ม) ยังพอมีอีก {remaining} คู่ให้ปาฏิหาริย์เกิด!",
-        f"💸 โซนล่างเบียดกันเดือด! ตอนนี้ {last['team_name']} ({last['net']} แต้ม) รับบทเจ้ามือชั่วคราว รอดูอีก {remaining} คู่ที่เหลือว่าจะรอดหรือจะร่วง!",
-    ]
-
-    top3 = ranked[:3]
-    bottom3 = ranked[-3:]
-
-    lines = [
-        random.choice(openers),
-        "",
-        "🟢 โซนลุ้นกาแฟฟรี (Top 3 ตอนนี้):",
-    ]
-    for idx, p in enumerate(top3, start=1):
-        hit_note = f" (ลบ {p['hit']})" if p["hit"] > 0 else ""
-        lines.append(f"{idx}. {p['team_name']} ({p['player_name']}): {p['net']} แต้ม{hit_note}")
-
-    lines.extend(["", "🔴 โซนเสี่ยงเจ้ามือ (Bottom 3 ตอนนี้):"])
-    start_rank = len(ranked) - len(bottom3) + 1
-    for idx, p in enumerate(bottom3, start=start_rank):
-        hit_note = f" (ลบ {p['hit']})" if p["hit"] > 0 else ""
-        lines.append(f"{idx}. {p['team_name']} ({p['player_name']}): {p['net']} แต้ม{hit_note}")
-
-    lines.extend(
-        [
-            "",
-            f"💬 {random.choice(banter_lines)}",
-            f"⏳ เหลืออีก {remaining} คู่ก่อนสรุปยอดจริง",
-            f"📊 ดูตารางเต็ม: {DASHBOARD_URL}",
-        ]
-    )
-    return "\n".join(lines)
+def _read_dict(path):
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
 
 
-def build_final_gw_message(league_name, gw, ranked):
-    top3 = ranked[:3]
-    middle = ranked[3:-3] if len(ranked) > 6 else []
-    bottom3 = ranked[-3:]
-
-    lines = [f"☕ {league_name} — สรุปผลทางการ GW{gw}", "", "🏆 TOP 3 (ได้กินกาแฟฟรี ☕):"]
-    for idx, p in enumerate(top3, start=1):
-        lines.append(f"{idx}. {p['team_name']} ({p['player_name']}): {p['net']} pts")
-
-    if middle:
-        lines.extend(["", "😐 MIDDLE (เสมอตัว):"])
-        for idx, p in enumerate(middle, start=4):
-            lines.append(f"{idx}. {p['team_name']}: {p['net']} pts")
-
-    lines.extend(["", "💸 BOTTOM 3 (เจ้ามือจ่ายค่ากาแฟ 💸):"])
-    start_rank = len(ranked) - len(bottom3) + 1
-    for idx, p in enumerate(bottom3, start=start_rank):
-        lines.append(f"{idx}. {p['team_name']} ({p['player_name']}): {p['net']} pts")
-
-    lines.extend(["", f"📊 ตารางและสถิติสะสมทั้งฤดูกาล:\n{DASHBOARD_URL}"])
-    return "\n".join(lines)
+def _iso(now):
+    return now.astimezone(export.BANGKOK).replace(microsecond=0).isoformat()
 
 
-def main():
-    existing = load_existing_data()
-    last_notified_gw = existing.get("last_notified_gw", 0)
-    last_live_gw = existing.get("last_live_gw", 0)
-    last_live_finished_count = existing.get("last_live_finished_count", 0)
+def _stabilize(new, old):
+    """Keep the old ``updated_at`` when nothing else changed (no timestamp-only commits)."""
+    if isinstance(old, dict) and "updated_at" in old:
+        strip = lambda d: {k: v for k, v in d.items() if k != "updated_at"}
+        if strip(new) == strip(old):
+            new["updated_at"] = old["updated_at"]
+    return new
 
-    bootstrap = fetch_json("https://fantasy.premierleague.com/api/bootstrap-static/")
-    events = bootstrap.get("events", [])
 
-    current_event = next((e for e in events if e.get("is_current")), None)
-    finished_events = [e for e in events if e.get("finished") and e.get("data_checked")]
-    latest_finished_gw = max((e["id"] for e in finished_events), default=0)
+def _season(events):
+    for e in events:
+        raw = e.get("deadline_time")
+        if isinstance(raw, str) and raw[:4].isdigit():
+            y = int(raw[:4])
+            return "%d-%02d" % (y, (y + 1) % 100)
+    return None
 
-    standings_data = fetch_json(
-        f"https://fantasy.premierleague.com/api/leagues-classic/{FPL_LEAGUE_ID}/standings/"
-    )
-    league_name = standings_data["league"]["name"]
-    entries = standings_data["standings"]["results"]
 
-    max_gw = current_event["id"] if current_event else latest_finished_gw
-    print(
-        f"DEBUG: current_event={current_event['id'] if current_event else None}, "
-        f"latest_finished_gw={latest_finished_gw}, last_notified_gw={last_notified_gw}, "
-        f"last_live_gw={last_live_gw}, last_live_finished_count={last_live_finished_count}"
-    )
+# ---- data building ---------------------------------------------------------
 
+def _build_league(api, entries, league_name, old_league):
+    old = {m["id"]: m for m in (old_league or {}).get("managers", [])}
     managers = []
     for entry in entries:
-        entry_id = entry["entry"]
-        hist_data = fetch_json(
-            f"https://fantasy.premierleague.com/api/entry/{entry_id}/history/"
-        )
-        history_map = {}
-        for h in hist_data.get("current", []):
-            gw_num = str(h["event"])
-            raw = h["points"]
-            hit = h["event_transfers_cost"]
-            history_map[gw_num] = {
-                "raw": raw,
-                "hit": hit,
-                "net": raw - hit,
-                "total": h["total_points"],
-            }
+        mid = entry["entry"]
+        hist = api.history(mid)
+        chips = {c["event"]: c["name"] for c in hist.get("chips", [])}
+        history = {}
+        old_hist = (old.get(mid) or {}).get("history") or {}
+        for h in hist.get("current", []):
+            gw = str(h["event"])
+            rec = {"raw": h["points"], "hit": h["event_transfers_cost"],
+                   "net": h["points"] - h["event_transfers_cost"],
+                   "total": h["total_points"], "bench": h.get("points_on_bench", 0),
+                   "transfers": h.get("event_transfers", 0), "chip": chips.get(h["event"])}
+            cap = (old_hist.get(gw) or {}).get("captain")
+            if cap:
+                rec["captain"] = cap
+            history[gw] = rec
+        managers.append({"id": mid, "team_name": entry["entry_name"],
+                         "player_name": entry["player_name"], "history": history})
+    return {"schema_version": export.SCHEMA_VERSION, "league_name": league_name,
+            "managers": managers}
 
-        managers.append(
-            {
-                "id": entry_id,
-                "team_name": entry["entry_name"],
-                "player_name": entry["player_name"],
-                "history": history_map,
-            }
-        )
 
-    # 1. Check if a Gameweek has officially finished and hasn't been notified yet
-    if latest_finished_gw > last_notified_gw:
-        final_ranked = []
-        for m in managers:
-            rec = m["history"].get(str(latest_finished_gw), {"raw": 0, "hit": 0, "net": 0})
-            final_ranked.append(
-                {
-                    "team_name": m["team_name"],
-                    "player_name": m["player_name"],
-                    "raw": rec["raw"],
-                    "hit": rec["hit"],
-                    "net": rec["net"],
-                }
-            )
-        final_ranked.sort(key=lambda x: (x["net"], x["raw"]), reverse=True)
-        msg = build_final_gw_message(league_name, latest_finished_gw, final_ranked)
-        send_line_message(msg)
-        last_notified_gw = latest_finished_gw
-        last_live_gw = latest_finished_gw
-        last_live_finished_count = 0
+def _apply_captains(league, gw_file):
+    players = {p["el"]: p for p in gw_file.get("players", [])}
+    gw = str(gw_file["gw"])
+    for m in league["managers"]:
+        squad = (gw_file.get("squads") or {}).get(str(m["id"]))
+        rec = m["history"].get(gw)
+        if not squad or rec is None:
+            continue
+        cap = next((p["el"] for p in squad["picks"] if p.get("c")), None)
+        if cap is not None and cap in players:
+            rec["captain"] = {"el": cap, "points": players[cap]["pts"]}
 
-    # 2. Otherwise, check if the current active GW has newly finished matches (mid-GW banter)
-    elif current_event and not (current_event.get("finished") and current_event.get("data_checked")):
-        active_gw = current_event["id"]
-        fixtures = fetch_json(
-            f"https://fantasy.premierleague.com/api/fixtures/?event={active_gw}"
-        )
-        total_fixtures = len(fixtures)
-        finished_count = sum(
-            1 for fx in fixtures if fx.get("finished_provisional") or fx.get("finished")
-        )
 
-        prev_count = last_live_finished_count if last_live_gw == active_gw else 0
-        print(
-            f"DEBUG MID-GW: active_gw={active_gw}, "
-            f"finished_count={finished_count}/{total_fixtures}, prev_count={prev_count}"
-        )
+def _build_gw(api, n, fixtures_n, managers, elements, teams, transfers_of, now,
+              skip_missing=False):
+    live = {e["id"]: e for e in api.live(n).get("elements", [])}
+    picks = {}
+    for m in managers:
+        try:
+            picks[m["id"]] = api.picks(m["id"], n)
+        except FplError:
+            if not skip_missing:
+                raise
+            log("backfill GW%d: picks unavailable for one manager; skipped" % n)
+    rows = [fpl_live.score_manager(mid, p, elements, fixtures_n, live)
+            for mid, p in picks.items()]
+    transfers = {mid: transfers_of(mid) for mid in picks}
+    gw = export.gw_file(n, fixtures_n, rows, picks, transfers, elements, teams, live,
+                        updated_at=_iso(now))
+    return gw, rows
 
-        if finished_count > 0 and finished_count > prev_count:
-            live_ranked = compute_live_gw_scores(active_gw, managers)
-            msg = build_mid_gw_thai_message(
-                active_gw, finished_count, total_fixtures, live_ranked
-            )
-            send_line_message(msg)
-            last_live_gw = active_gw
-            last_live_finished_count = finished_count
-    else:
-        print("DEBUG: No new finished GW and no active mid-GW fixtures to notify.")
 
-    output = {
-        "league_name": league_name,
-        "max_gw": max_gw,
-        "last_notified_gw": last_notified_gw,
-        "last_live_gw": last_live_gw,
-        "last_live_finished_count": last_live_finished_count,
-        "managers": managers,
-    }
+# ---- messages --------------------------------------------------------------
 
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(output, f, ensure_ascii=False, indent=2)
+def _name(league):
+    return {m["id"]: m["team_name"] for m in league["managers"]}
+
+
+def _close_call(ranked):
+    n = len(ranked)
+    if n < 7:
+        return None
+    safe, pay = ranked[n - 4], ranked[n - 3]
+    return {"team": pay["team"], "other": safe["team"], "gap": safe["net"] - pay["net"]}
+
+
+def _final_events(league, gw, names, ranked):
+    aw = stats.awards(league, gw)
+    ev = {}
+    if aw["captain_fail"]:
+        ev["captain_fail"] = {"team": names[aw["captain_fail"]["id"]],
+                              "pts": aw["captain_fail"]["value"]}
+    if aw["worst_hit"]:
+        ev["worst_hit"] = {"team": names[aw["worst_hit"]["id"]],
+                           "hit": aw["worst_hit"]["value"]}
+    if aw["bench_hero"]:
+        ev["bench_hero"] = {"team": names[aw["bench_hero"]["id"]],
+                            "pts": aw["bench_hero"]["value"]}
+    cc = _close_call(ranked)
+    if cc:
+        ev["close_call"] = cc
+    best = None
+    for m in league["managers"]:
+        z, run = stats.streak(league, gw, m["id"])
+        if z == "pay" and (best is None or run > best[1]):
+            best = (m["id"], run)
+    if best:
+        ev["streak_pay"] = {"team": names[best[0]], "n": best[1]}
+    cups = stats.season_cups(league, gw)
+    owed = [c for c in cups if c["balance"] < 0]
+    if owed:
+        worst = min(owed, key=lambda c: c["balance"])
+        ev["cups_owed"] = {"team": names[worst["id"]], "n": -worst["balance"]}
+    return ev
+
+
+def _final_message(plan, league, fixtures, catalog, state, base_url):
+    gw = plan["gw"]
+    names = _name(league)
+    ranked = [{"id": r["id"], "team": names[r["id"]], "net": r["net"], "raw": r["raw"]}
+              for r in stats.rank_gw(league, gw)]
+    events = _final_events(league, gw, names, ranked)
+    seed = gw * 100 + decide.finished_count(fixtures)
+    bp = banter.build_plan("final", gw, ranked, events, state.recent_template_ids,
+                           seed, base_url, catalog)
+    return banter.render(bp, catalog), banter.used_template_ids(bp)
+
+
+def _live_message(plan, rows, league, fixtures, catalog, state, base_url):
+    gw = plan["gw"]
+    names = _name(league)
+    ordered = fpl_live.rank_live(rows)
+    ranked = [{"id": r.id, "team": names[r.id], "net": r.net, "raw": r.raw}
+              for r in ordered]
+    done = decide.finished_count(fixtures)
+    events = {"progress": {"finished": done, "total": len(fixtures)}}
+    if ordered:
+        cap = min(ordered, key=lambda r: (r.captain_points, -r.id))
+        events["captain_fail"] = {"team": names[cap.id], "pts": cap.captain_points}
+        hits = [r for r in ordered if r.hit > 0]
+        if hits:
+            h = max(hits, key=lambda r: (r.hit, -r.id))
+            events["worst_hit"] = {"team": names[h.id], "hit": h.hit}
+    cc = _close_call(ranked)
+    if cc:
+        events["close_call"] = cc
+    bp = banter.build_plan("live", gw, ranked, events, state.recent_template_ids,
+                           gw * 100 + done, base_url, catalog)
+    return banter.render(bp, catalog), banter.used_template_ids(bp)
+
+
+# ---- state persistence -----------------------------------------------------
+
+def _save_state(root, state, max_gw, now):
+    path = Path(root) / "data" / "meta.json"
+    old = _read_dict(path) or {}
+    meta = export.build_meta(
+        max_gw=old.get("max_gw", max_gw), last_notified_gw=state.last_notified_gw,
+        last_live_gw=state.last_live_gw,
+        last_live_finished_count=state.last_live_finished_count,
+        bot=state.bot_dict(), files=old.get("files"), season=old.get("season"), now=now)
+    export.write_if_changed(path, _stabilize(meta, old))
+
+
+# ---- early exit ------------------------------------------------------------
+
+def _has_squads(root, n):
+    d = _read_dict(Path(root) / "data" / "gw" / ("%d.json" % n))
+    return d if d is not None and "squads" in d else None
+
+
+def _nothing_new(root, gw, fixtures):
+    root = Path(root)
+    cur = _has_squads(root, gw)
+    if cur is None or decide.any_in_progress(fixtures):
+        return False
+    gw_fixtures = [f for f in fixtures if f.get("event") == gw]
+    final = bool(gw_fixtures) and all(f.get("finished") for f in gw_fixtures)
+    if (cur.get("live") or {}).get("finished_fixtures") != decide.finished_count(gw_fixtures):
+        return False
+    if cur.get("final") is not final:
+        return False
+    if not all((root / "data" / name).exists() for name in
+               ("meta.json", "league.json", "season/teams.json", "season/fixtures.json")):
+        return False
+    return all(_has_squads(root, n) for n in range(1, gw))
+
+
+# ---- main ------------------------------------------------------------------
+
+def main(env=os.environ, api=fpl_api, line=fpl_line, root=Path("."), now=None):
+    try:
+        _run(env, api, line, Path(root), now or datetime.now(timezone.utc))
+    except FplError as exc:
+        log("FPL API failure; nothing sent, nothing written: %s" % exc)
+    except Exception as exc:  # never fail the workflow; type only, no message
+        log("Unexpected error (%s); run aborted" % type(exc).__name__)
+    return 0
+
+
+def _run(env, api, line, root, now):
+    dry = env.get("DRY_RUN") == "1"
+    league_id = env.get("FPL_LEAGUE_ID")
+    token = env.get("LINE_CHANNEL_ACCESS_TOKEN")
+    target = env.get("LINE_TARGET_ID")
+    if not league_id:
+        log("FPL_LEAGUE_ID is not set; nothing to do")
+        return
+    catalog = i18n.load(env.get("BOT_LOCALE", "th"))
+    state = decide.roll_month(decide.load_state(root), now)
+
+    bootstrap = api.bootstrap()
+    events = bootstrap.get("events", [])
+    current = next((e for e in events if e.get("is_current")), None)
+    if current is None:
+        log("No current gameweek; nothing to do")
+        return
+    gw = current["id"]
+    latest_final = max((e["id"] for e in events
+                        if e.get("finished") and e.get("data_checked")), default=0)
+    if state.fresh:  # no state at all: start from now, no backlog (design 7.3)
+        state = replace(state, last_notified_gw=latest_final)
+    fixtures = api.fixtures(gw)
+    plans = decide.plan_sends(state, events, current, fixtures, now)
+    log("gw=%d finished=%d/%d last_notified=%d plans=%s" % (
+        gw, decide.finished_count(fixtures), len(fixtures), state.last_notified_gw,
+        [(p["kind"], p["gw"]) for p in plans]))
+    if not dry and not plans and _nothing_new(root, gw, fixtures):
+        log("Nothing new; exiting early")
+        return
+
+    standings = api.standings(league_id)
+    entries = standings["standings"]["results"]
+    elements = {e["id"]: e for e in bootstrap["elements"]}
+    teams = {t["id"]: t for t in bootstrap["teams"]}
+    old_league = _read_dict(root / "data" / "league.json")
+    league = _build_league(api, entries, standings["league"]["name"], old_league)
+
+    transfer_cache = {}
+
+    def transfers_of(mid):
+        if mid not in transfer_cache:
+            transfer_cache[mid] = api.transfers(mid)
+        return transfer_cache[mid]
+
+    gw_path = root / "data" / "gw" / ("%d.json" % gw)
+    cur_file, live_rows = _build_gw(api, gw, fixtures, league["managers"], elements,
+                                    teams, transfers_of, now)
+    _stabilize(cur_file, _read_dict(gw_path))
+    _apply_captains(league, cur_file)
+
+    base_url = env.get("DASHBOARD_URL") or DASHBOARD_URL
+    fixtures_cache = {gw: fixtures}
+    can_send = bool(token and target) and not dry
+    group_size = _env_int(env, "LINE_GROUP_SIZE", DEFAULT_GROUP_SIZE)
+    budget = _env_int(env, "MONTHLY_PUSH_BUDGET", DEFAULT_MONTHLY_BUDGET)
+
+    for plan in plans:
+        if plan["kind"] == "final":
+            if plan["gw"] not in fixtures_cache:
+                fixtures_cache[plan["gw"]] = api.fixtures(plan["gw"])
+            text, ids = _final_message(plan, league, fixtures_cache[plan["gw"]],
+                                       catalog, state, base_url)
+        else:
+            text, ids = _live_message(plan, live_rows, league, fixtures, catalog,
+                                      state, base_url)
+        if not can_send:
+            why = "DRY_RUN" if dry else "no LINE credentials"
+            log("[%s] would send %s for GW%d:\n%s" % (why, plan["kind"], plan["gw"], text))
+            continue
+        try:
+            quota = line.read_quota(token, target)
+        except LineError:
+            log("LINE quota endpoints unavailable; using local budget")
+            quota = line.Quota(limit=None, used=None, members=group_size)
+        local_used = state.pushes_this_month * quota.members
+        if not decide.allow_push(line, quota, plan["kind"], local_used, budget):
+            log("Quota tight; skipping %s for GW%d" % (plan["kind"], plan["gw"]))
+            if plan["kind"] == "final":
+                break  # keep finals in order; retry on the next run
+            continue
+        try:
+            line.push(token, target, text)
+        except LineError as exc:
+            log("LINE push failed (%s); state not advanced" % exc)
+            break
+        state = decide.record_push(state, plan, now, ids)
+        log("Sent %s for GW%d" % (plan["kind"], plan["gw"]))
+        _save_state(root, state, gw, now)
+
+    if dry:
+        log("DRY_RUN: nothing written")
+        return
+
+    # ---- export ----
+    gw_files = {gw: cur_file}
+    old_meta = _read_dict(root / "data" / "meta.json") or {}
+    files = dict(old_meta.get("files") or {})
+    files_gw = dict(files.get("gw") or {})
+    stamp = _iso(now)
+
+    def build_old(n):
+        fx = api.fixtures(n)
+        return _build_gw(api, n, fx, league["managers"], elements, teams,
+                         transfers_of, now, skip_missing=True)[0]
+
+    try:
+        filled = export.backfill_gw_files(root, range(1, gw), build_old,
+                                          limit=BACKFILL_LIMIT)
+    except FplError as exc:
+        log("Backfill stopped early (%s); will retry next run" % exc)
+        filled = []
+    for n in filled:
+        files_gw[str(n)] = stamp
+        _apply_captains(league, _read_dict(root / "data" / "gw" / ("%d.json" % n)))
+    if filled:
+        log("Backfilled GWs: %s" % filled)
+
+    season = _season(events)
+    teams_out = {"schema_version": export.SCHEMA_VERSION, "season": season,
+                 "teams": [{"id": t["id"], "short": t["short_name"], "name": t["name"],
+                            "code": t["code"]} for t in bootstrap["teams"]]}
+    sf_path = root / "data" / "season" / "fixtures.json"
+    season_fixtures = _read_dict(sf_path)
+    if season_fixtures is None or decide.is_morning_run(now):
+        season_fixtures = {"schema_version": export.SCHEMA_VERSION, "season": season,
+                           "fixtures": [
+                               {"id": f["id"], "gw": f["event"], "ko": f.get("kickoff_time"),
+                                "home": f["team_h"], "away": f["team_a"],
+                                "fdr_home": f.get("team_h_difficulty"),
+                                "fdr_away": f.get("team_a_difficulty")}
+                               for f in api.all_fixtures() if f.get("event") is not None]}
+
+    def changed(path, obj):
+        return _read_dict(path) != obj
+
+    data = root / "data"
+    if changed(data / "league.json", league):
+        files["league"] = stamp
+    if changed(data / "season" / "teams.json", teams_out):
+        files["season_teams"] = stamp
+    if changed(sf_path, season_fixtures):
+        files["season_fixtures"] = stamp
+    if changed(gw_path, cur_file):
+        files_gw[str(gw)] = stamp
+    files["gw"] = files_gw
+
+    meta = export.build_meta(
+        max_gw=gw, last_notified_gw=state.last_notified_gw, last_live_gw=state.last_live_gw,
+        last_live_finished_count=state.last_live_finished_count, bot=state.bot_dict(),
+        files=files, season=season, now=now)
+    _stabilize(meta, old_meta)
+    finalized = {n for n, f in gw_files.items() if f["final"]}
+    paths = export.export_all(root, meta=meta, league=league, teams=teams_out,
+                              season_fixtures=season_fixtures, gw_files=gw_files,
+                              finalized_gws=finalized)
+    log("Exported %d changed file(s)" % len(paths))
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
