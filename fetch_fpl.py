@@ -232,7 +232,9 @@ def main():
             f"https://fantasy.premierleague.com/api/fixtures/?event={active_gw}"
         )
         total_fixtures = len(fixtures)
-        finished_count = sum(1 for fx in fixtures if fx.get("finished"))
+        finished_count = sum(
+            1 for fx in fixtures if fx.get("finished_provisional") or fx.get("finished")
+        )
 
         prev_count = last_live_finished_count if last_live_gw == active_gw else 0
         print(
