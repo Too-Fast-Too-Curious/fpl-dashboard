@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 import urllib.request
 from urllib.error import URLError
 
@@ -62,6 +63,25 @@ class FetchJsonTest(unittest.TestCase):
         self.assertEqual(
             seen[0].get_header("User-agent"), "Mozilla/5.0 (fpl-coffee-league bot)"
         )
+
+
+class TransfersTest(unittest.TestCase):
+    def test_api_transfers_filters_by_event(self):
+        body = [
+            {"element_in": 9001, "element_out": 9010, "event": 15, "entry": 1001},
+            {"element_in": 9002, "element_out": 9011, "event": 14, "entry": 1001},
+        ]
+        urls = []
+
+        def fake_fetch(url, **kwargs):
+            urls.append(url)
+            return body
+
+        with mock.patch.object(api, "fetch_json", fake_fetch):
+            self.assertEqual(api.transfers(1001), body)
+            only = api.transfers(1001, gw=15)
+        self.assertEqual([t["element_in"] for t in only], [9001])
+        self.assertTrue(urls[0].endswith("/entry/1001/transfers/"))
 
 
 if __name__ == "__main__":

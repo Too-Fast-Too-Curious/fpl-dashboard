@@ -49,3 +49,11 @@ def history(entry_id):
 
 def picks(entry_id, gw):
     return fetch_json(f"{BASE_URL}/entry/{entry_id}/event/{gw}/picks/")
+
+
+def transfers(entry_id, gw=None):
+    """All transfers of an entry; only those made in event ``gw`` when given."""
+    rows = fetch_json(f"{BASE_URL}/entry/{entry_id}/transfers/")
+    if gw is None:
+        return rows
+    return [t for t in rows if t.get("event") == gw]

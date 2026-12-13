@@ -1,0 +1,268 @@
+"""Writes the split data files under ``data/`` and the legacy ``data.json``.
+
+Standard library only; Python 3.10 compatible.
+
+Public API
+- ``write_if_changed(path, obj) -> bool``
+- ``build_meta(*, max_gw, last_notified_gw, last_live_gw, last_live_finished_count,
+  bot=None, files=None, season=None, now=None) -> dict``
+- ``gw_file(gw, fixtures, live_rows, picks_by_manager, transfers_by_manager, elements,
+  teams, live, *, updated_at=None, final=None) -> dict`` (contract:
+  ideas/ux-ui-enhance/phase2-design.md, "Data contract")
+- ``legacy_data_json(meta, league) -> dict`` and ``write_legacy(root, meta, league)``
+- ``export_all(root, *, meta, league, teams, season_fixtures, gw_files,
+  finalized_gws) -> list[Path]`` (changed paths; also refreshes ``data.json``)
+- ``backfill_gw_files(root, gws, build_gw, *, limit=5) -> list[int]``: for Task 7.
+  ``build_gw(n) -> dict`` fetches picks and transfers for GW ``n`` and returns
+  ``gw_file(...)``. GWs in ``gws`` (ascending) whose ``data/gw/{n}.json`` is missing
+  or has no ``squads`` are built and written, at most ``limit`` (5) per run. Returns
+  the GWs filled.
+
+Input conventions: ``elements`` and ``teams`` are dicts keyed by id (as in
+``fpl.live``); lists of FPL dicts are accepted too. ``live`` is ``{element_id:
+{"stats": ...}}``. ``picks_by_manager`` is ``{entry_id: picks_response}``;
+``transfers_by_manager`` is ``{entry_id: [transfer, ...]}`` (filtered by ``event``
+here, so passing a whole season is safe).
+"""
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from fpl.live import provisional_bonus, rank_live
+
+SCHEMA_VERSION = 1
+BANGKOK = timezone(timedelta(hours=7))
+_LEGACY_HISTORY_KEYS = ("raw", "hit", "net", "total")
+
+
+def _dumps(obj):
+    return json.dumps(obj, ensure_ascii=False, indent=2)
+
+
+def _write_text(path, text):
+    path = Path(path)
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return True
+
+
+def write_if_changed(path, obj):
+    return _write_text(path, _dumps(obj) + "\n")
+
+
+def _bangkok_iso(now=None):
+    now = now or datetime.now(timezone.utc)
+    return now.astimezone(BANGKOK).replace(microsecond=0).isoformat()
+
+
+def build_meta(*, max_gw, last_notified_gw, last_live_gw, last_live_finished_count,
+               bot=None, files=None, season=None, now=None):
+    meta = {
+        "schema_version": SCHEMA_VERSION,
+        "updated_at": _bangkok_iso(now),
+        "max_gw": max_gw,
+        "last_notified_gw": last_notified_gw,
+        "last_live_gw": last_live_gw,
+        "last_live_finished_count": last_live_finished_count,
+        "bot": bot if bot is not None else {},
+    }
+    if season is not None:
+        meta["season"] = season
+    if files is not None:
+        meta["files"] = files
+    return meta
+
+
+# ---- legacy data.json -------------------------------------------------------
+
+def legacy_data_json(meta, league):
+    managers = []
+    for m in league["managers"]:
+        history = {
+            gw: {k: rec[k] for k in _LEGACY_HISTORY_KEYS}
+            for gw, rec in (m.get("history") or {}).items()
+        }
+        managers.append({"id": m["id"], "team_name": m["team_name"],
+                         "player_name": m["player_name"], "history": history})
+    return {
+        "league_name": league["league_name"],
+        "max_gw": meta["max_gw"],
+        "last_notified_gw": meta["last_notified_gw"],
+        "last_live_gw": meta["last_live_gw"],
+        "last_live_finished_count": meta["last_live_finished_count"],
+        "managers": managers,
+    }
+
+
+def write_legacy(root, meta, league):
+    """Same bytes as fetch_fpl.py's ``json.dump(..., indent=2)``: no trailing newline."""
+    return _write_text(Path(root) / "data.json", _dumps(legacy_data_json(meta, league)))
+
+
+# ---- data/gw/{n}.json -------------------------------------------------------
+
+def _by_id(items):
+    return items if isinstance(items, dict) else {i["id"]: i for i in items}
+
+
+def _status(fx):
+    if fx.get("finished"):
+        return "ft"
+    if fx.get("finished_provisional"):
+        return "ft_provisional"
+    if fx.get("started"):
+        return "live"
+    return "pre"
+
+
+def _stat_pairs(fx, identifier):
+    pairs = []
+    for stat in fx.get("stats") or []:
+        if stat.get("identifier") == identifier:
+            for side in ("h", "a"):
+                pairs.extend([e["element"], e["value"]] for e in stat.get(side, []))
+    return pairs
+
+
+def _fixture_entry(fx):
+    bonus = _stat_pairs(fx, "bonus")
+    if not bonus:
+        prov = provisional_bonus(fx)
+        bonus = [[el, v] for el, v in sorted(prov.items(), key=lambda kv: -kv[1])]
+    return {
+        "id": fx["id"], "ko": fx.get("kickoff_time"),
+        "home": fx["team_h"], "away": fx["team_a"],
+        "home_score": fx.get("team_h_score"), "away_score": fx.get("team_a_score"),
+        "status": _status(fx), "minutes": fx.get("minutes", 0),
+        "goals": _stat_pairs(fx, "goals_scored"),
+        "assists": _stat_pairs(fx, "assists"),
+        "bonus": bonus,
+    }
+
+
+def gw_file(gw, fixtures, live_rows, picks_by_manager, transfers_by_manager,
+            elements, teams, live, *, updated_at=None, final=None):
+    elements, teams = _by_id(elements), _by_id(teams)
+    gw_fixtures = [fx for fx in fixtures if fx.get("event") == gw]  # drops postponed
+    if final is None:
+        final = bool(gw_fixtures) and all(fx.get("finished") for fx in gw_fixtures)
+
+    fixture_entries = [_fixture_entry(fx) for fx in gw_fixtures]
+    provisional_by_el = {}
+    for fx in gw_fixtures:
+        for el, v in provisional_bonus(fx).items():
+            provisional_by_el[el] = provisional_by_el.get(el, 0) + v
+
+    squads, owners, captains, bench = {}, {}, {}, {}
+    rows = {r.id: r for r in live_rows}
+    needed = set()
+    for mid in sorted(picks_by_manager):
+        resp = picks_by_manager[mid]
+        chip = resp.get("active_chip")
+        picks = sorted(resp["picks"], key=lambda p: p["position"])
+        moves = [t for t in transfers_by_manager.get(mid, []) if t.get("event") == gw]
+        t_in = [t["element_in"] for t in moves]
+        t_out = [t["element_out"] for t in moves]
+        for p in picks:
+            el = p["element"]
+            owners.setdefault(el, []).append(mid)
+            if p.get("is_captain"):
+                captains.setdefault(el, []).append(mid)
+            if p["position"] > 11 and chip != "bboost":
+                bench.setdefault(el, []).append(mid)
+        needed.update(p["element"] for p in picks)
+        needed.update(t_out)
+        needed.update(t_in)
+        row = rows.get(mid)
+        squads[str(mid)] = {
+            "picks": [{"el": p["element"], "pos": p["position"], "mult": p["multiplier"],
+                       "c": bool(p.get("is_captain")), "vc": bool(p.get("is_vice_captain"))}
+                      for p in picks],
+            "chip": chip,
+            "hit": abs(resp.get("entry_history", {}).get("event_transfers_cost", 0)),
+            "transfers": {"in": t_in, "out": t_out},
+            "autosubs": [dict(a) for a in row.autosubs] if row else [],
+        }
+
+    players = []
+    for el in sorted(needed):
+        e = elements[el]
+        stats = live.get(el, {}).get("stats", {})
+        bonus_in = stats.get("bonus", 0) > 0
+        pts = stats.get("total_points", 0) + (0 if bonus_in else provisional_by_el.get(el, 0))
+        players.append({
+            "el": el, "name": e["web_name"], "team": e["team"], "pos": e["element_type"],
+            "code": e["code"], "pts": pts, "min": stats.get("minutes", 0),
+            "owners": owners.get(el, []), "captains": captains.get(el, []),
+            "bench": bench.get(el, []),
+        })
+
+    team_ids = {fx["team_h"] for fx in gw_fixtures} | {fx["team_a"] for fx in gw_fixtures}
+    team_ids |= {p["team"] for p in players}
+    teams_out = {str(t): {"short": teams[t]["short_name"], "name": teams[t]["name"],
+                          "code": teams[t]["code"]} for t in sorted(team_ids)}
+
+    ranked = rank_live(live_rows)
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "gw": gw,
+        "updated_at": updated_at or _bangkok_iso(),
+        "final": final,
+        "teams": teams_out,
+        "fixtures": fixture_entries,
+        "players": players,
+        "squads": squads,
+        "live": {
+            "finished_fixtures": sum(1 for fx in gw_fixtures
+                                     if fx.get("finished_provisional") or fx.get("finished")),
+            "total_fixtures": len(gw_fixtures),
+            "provisional": not final,
+            "standings": [{"id": r.id, "raw": r.raw, "hit": r.hit, "net": r.net,
+                           "captain_points": r.captain_points} for r in ranked],
+        },
+    }
+
+
+# ---- orchestration ----------------------------------------------------------
+
+def export_all(root, *, meta, league, teams, season_fixtures, gw_files, finalized_gws):
+    root = Path(root)
+    data = root / "data"
+    changed = []
+
+    def put(path, obj):
+        if write_if_changed(path, obj):
+            changed.append(path)
+
+    for n in sorted(gw_files):
+        path = data / "gw" / f"{n}.json"
+        if n in finalized_gws and path.exists():
+            continue
+        put(path, gw_files[n])
+    put(data / "league.json", league)
+    put(data / "season" / "teams.json", teams)
+    put(data / "season" / "fixtures.json", season_fixtures)
+    put(data / "meta.json", meta)
+    if write_legacy(root, meta, league):
+        changed.append(root / "data.json")
+    return changed
+
+
+def backfill_gw_files(root, gws, build_gw, *, limit=5):
+    gw_dir = Path(root) / "data" / "gw"
+    done = []
+    for n in sorted(gws):
+        if len(done) >= limit:
+            break
+        path = gw_dir / f"{n}.json"
+        if path.exists():
+            try:
+                if "squads" in json.loads(path.read_text(encoding="utf-8")):
+                    continue
+            except ValueError:
+                pass
+        write_if_changed(path, build_gw(n))
+        done.append(n)
+    return done
