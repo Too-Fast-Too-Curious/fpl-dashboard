@@ -211,7 +211,7 @@ class MessageTest(unittest.TestCase):
         self.assertIn("01:30", text)
         self.assertIn(CAT.strings["deadline_day_tonight"], text)
         self.assertIn("~3", text)
-        self.assertTrue(text.endswith(URL + "/"))
+        self.assertTrue(text.endswith(URL + "/?openExternalBrowser=1"))
         # No ranking rows: plain text in both formats.
         for fmt in ("card", "text"):
             msgs = flex.messages(plan, CAT, fmt)

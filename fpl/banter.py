@@ -37,6 +37,7 @@ RECENT_WINDOW = 20
 CLOSE_CALL_MAX = 2
 STREAK_MIN = 3
 MAX_FUN = {"final": 2, "live": 1}
+EXTERNAL_BROWSER = "openExternalBrowser=1"  # LINE URL option: open outside the in-app browser
 
 EVENT_PRIORITY = ["streak_pay", "close_call", "captain_fail", "worst_hit", "bench_hero"]
 POOL_SLOTS = {
@@ -143,6 +144,14 @@ def used_template_ids(plan: MessagePlan) -> list:
     return [t for _, t, _ in plan.lines if not t.startswith("str:") and t != "_blank"]
 
 
+def dashboard_link(base_url, gw=None) -> str:
+    """Dashboard URL for a LINE message. ``openExternalBrowser=1`` makes LINE open the
+    link in the phone's browser, not its in-app one, so the dashboard can be installed
+    to the home screen and can share images."""
+    query = EXTERNAL_BROWSER if gw is None else "gw=%d&%s" % (gw, EXTERNAL_BROWSER)
+    return "%s/?%s" % (base_url.rstrip("/"), query)
+
+
 def build_plan(kind, gw, ranked, events, recent_ids, seed, base_url, catalog) -> MessagePlan:
     events = events or {}
     rng = random.Random(seed)
@@ -150,7 +159,7 @@ def build_plan(kind, gw, ranked, events, recent_ids, seed, base_url, catalog) ->
     n = len(ranked)
     progress = events.get("progress") or {}
     finished, total = progress.get("finished", 0), progress.get("total", 0)
-    url = "%s/?gw=%d" % (base_url.rstrip("/"), gw)
+    url = dashboard_link(base_url, gw)
     lines = []
 
     def pool_line(prio, pool, slots):
@@ -243,7 +252,7 @@ def build_deadline_plan(gw, info, recent_ids, seed, base_url, catalog) -> Messag
     day_key = info["day"] if info.get("day") in DEADLINE_DAYS else "date"
     day = catalog.strings["deadline_day_" + day_key].format(date=info.get("date", ""))
     slots = {"gw": gw, "day": day, "time": info["time"], "hours": info["hours"]}
-    url = base_url.rstrip("/") + "/"
+    url = dashboard_link(base_url)
     lines = []
     e = _pick(catalog.pools.get("opener_deadline", []), list(recent_ids or []),
               random.Random(seed), slots)

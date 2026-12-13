@@ -82,12 +82,13 @@ class BanterTests(unittest.TestCase):
         text = banter.render(build(), CAT)
         pos = [text.index(x) for x in (
             "GW15", "1. Team 01", "3. Team 03", "4. Team 04", "9. Team 09",
-            "10. Team 10", "12. Team 12", "ยอดกาแฟค้างจ่าย", URL + "/?gw=15")]
+            "10. Team 10", "12. Team 12", "ยอดกาแฟค้างจ่าย", URL + "/?gw=15&openExternalBrowser=1")]
         self.assertEqual(pos, sorted(pos))
         self.assertIn("กินฟรี", text)
         self.assertIn("เสมอตัว", text)
         self.assertIn("จ่าย", text)
-        self.assertTrue(text.endswith("https://pksng.github.io/fpl-dashboard/?gw=15"))
+        self.assertTrue(text.endswith(
+            "https://pksng.github.io/fpl-dashboard/?gw=15&openExternalBrowser=1"))
         fun = [t for t in banter.used_template_ids(build()) if not t.startswith("opener")]
         self.assertEqual(len(fun), 2)
 
@@ -101,13 +102,18 @@ class BanterTests(unittest.TestCase):
         fun = [t for t in banter.used_template_ids(plan) if not t.startswith("opener")]
         self.assertEqual(len(fun), 1)
 
+    def test_dashboard_link_opens_outside_line(self):
+        # LINE opens a link carrying openExternalBrowser=1 in the phone's browser.
+        self.assertEqual(banter.dashboard_link(URL, 15), URL + "/?gw=15&openExternalBrowser=1")
+        self.assertEqual(banter.dashboard_link(URL + "/"), URL + "/?openExternalBrowser=1")
+
     def test_hard_cap_1500_drops_lowest_priority_first(self):
         plan = build(ranked=ranked(100))
         text = banter.render(plan, CAT)
         self.assertLessEqual(len(text), 1500)
         self.assertIn("1. Team 01", text)
         self.assertIn("100. Team 100", text)
-        self.assertTrue(text.endswith("?gw=15"))
+        self.assertTrue(text.endswith("?gw=15&openExternalBrowser=1"))
         self.assertNotIn("90. Team 90", text)  # tail of middle rows goes first
         self.assertIn("4. Team 04", text)
         self.assertEqual(len(banter.used_template_ids(plan)), 3)  # fun lines kept
