@@ -8,7 +8,6 @@ never printed. Standard library only.
 """
 import json
 import os
-import sys
 import traceback
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -484,6 +483,3 @@ def _run(env, api, line, root, now):
                               finalized_gws=finalized)
     log("Exported %d changed file(s)" % len(paths))
 
-
-if __name__ == "__main__":  # python -m fpl is the entry point
-    sys.exit(main())

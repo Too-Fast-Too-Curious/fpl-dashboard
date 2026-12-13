@@ -7,13 +7,41 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
-concurrency:
-  group: update-and-deploy
-  cancel-in-progress: false
-
 jobs:
-  update-build:
+  # Outside the concurrency group so a cron tick that is not due never replaces a pending run.
+  gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      due: ${{ github.event_name != 'schedule' && 'true' || steps.gate.outputs.due }}
+    steps:
+      - name: Checkout
+        if: github.event_name == 'schedule'
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        if: github.event_name == 'schedule'
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      # Schedule only (push and workflow_dispatch are always due). Exit 0 = due,
+      # 78 = not due (must not fail the job). The gate fails open on its own errors.
+      - name: Schedule gate
+        id: gate
+        if: github.event_name == 'schedule'
+        run: python -m fpl.gate || [ $? -eq 78 ]
+
+  update-build:
+    needs: gate
+    if: needs.gate.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: update-and-deploy
+      cancel-in-progress: false
     permissions:
       contents: write
     outputs:
@@ -27,15 +55,9 @@ jobs:
         with:
           python-version: '3.11'
 
-      # Schedule only. Exit 0 = due, 78 = not due (must not fail the job).
-      - name: Schedule gate
-        id: gate
-        if: github.event_name == 'schedule'
-        run: python -m fpl.gate || [ $? -eq 78 ]
-
       - name: Bot tests
         id: tests
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && steps.gate.outputs.due == 'true')
+        if: github.event_name != 'push'
         run: python -m unittest discover -s tests -v
 
       - name: Run bot
@@ -58,15 +80,22 @@ jobs:
           git add data
           if git diff --staged --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            git commit -m "chore(data): update FPL data"
-            git push
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          git commit -m "chore(data): update FPL data"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "push attempt $attempt failed"
+            git rebase --abort 2>/dev/null || true
+            sleep $((attempt * 5))
+          done
+          echo "::error title=data push::could not push the data commit after 3 attempts"
+          exit 1
 
       - name: Set up Node
-        id: node
-        if: steps.commit.outputs.changed == 'true' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -74,40 +103,34 @@ jobs:
           cache-dependency-path: web/package-lock.json
 
       - name: Install web dependencies
-        if: steps.node.outcome == 'success'
         working-directory: web
         run: npm ci
 
       - name: Test web
-        if: steps.node.outcome == 'success'
         working-directory: web
         run: npm test
 
       - name: Build web
-        if: steps.node.outcome == 'success'
         working-directory: web
         run: npm run build
 
       # npm run build does not copy data/ (only predev/prepreview do), so add it here.
       - name: Add data to the site
-        if: steps.node.outcome == 'success'
         run: |
           mkdir -p web/dist/data
           cp -R data/. web/dist/data/
+          rm -f web/dist/data/README.md
 
       - name: Setup Pages
-        if: steps.node.outcome == 'success'
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
-        if: steps.node.outcome == 'success'
         uses: actions/upload-pages-artifact@v4
         with:
           path: web/dist
 
       - name: Mark for deploy
         id: pages
-        if: steps.node.outcome == 'success'
         run: echo "deploy=true" >> "$GITHUB_OUTPUT"
 
   deploy:

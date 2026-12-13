@@ -47,37 +47,44 @@ format (2-space indent).
 
 ## Workflow
 
-`.github/workflows/update-and-deploy.yml` has one job `update-build` and one job `deploy`.
+`.github/workflows/update-and-deploy.yml` has three jobs: `gate`, `update-build` and `deploy`.
 
-- `schedule` (every 30 minutes, cron `7,37 * * * *` UTC): `python -m fpl.gate` decides if a run
-  is due. It is due in these cases:
-  - `bootstrap`: the committed schedule files are missing or unreadable.
+- `schedule` (every 30 minutes, cron `7,37 * * * *` UTC): the `gate` job runs `python -m fpl.gate`
+  to decide if a run is due. It runs outside the concurrency group, so a tick that is not due never
+  replaces a pending run. It is due in these cases:
+  - `bootstrap`: a schedule file is missing or unusable (`data/season/fixtures.json`), or
+    `data/meta.json` is unreadable or lacks `last_notified_gw`.
   - `match-window`: from 30 minutes before the first kickoff of a day to 2 h 30 after the last.
   - `morning-after`: 08:00-09:00 Bangkok, when a fixture kicked off in the previous 24 hours.
-  - `final-pending`: 15:00-18:00 Bangkok, when a finished gameweek is not yet notified.
-  - `daily-refresh`: 06:00-06:30 Bangkok (calendar and postponements).
-  - Otherwise `idle`: the run ends without running the bot or building.
-- When due: bot tests, then `python -m fpl`, then commit `data/` if it changed, then build and
-  deploy when data changed.
+  - `final-pending`: 15:00-23:00 Bangkok, when a finished gameweek is not yet notified.
+  - `daily-refresh`: 06:00-08:00 Bangkok (calendar and postponements).
+  - Otherwise `idle`: nothing else runs.
+  - If the gate itself errors it fails open (due).
+- When due, `update-build` runs bot tests, then `python -m fpl`, commits `data/` if it changed
+  (pull --rebase and push, 3 tries), then always builds and deploys.
 - `push` to `main`: build and deploy only (the bot does not run).
-- `workflow_dispatch`: skips the gate, runs tests and the bot, then builds and deploys.
+- `workflow_dispatch`: no gate; runs tests and the bot, then builds and deploys.
 - A failing bot test fails the job before anything is sent.
 
 ### Repository variables
 
-`FPL_LEAGUE_ID`, `DRY_RUN` (`1` = no LINE sends), `MONTHLY_PUSH_BUDGET` (default 200),
-`BOT_LOCALE` (default `th`), `LINE_GROUP_SIZE` (default 10), `DASHBOARD_URL` (default is the
-Pages URL above). The workflow passes `FPL_LEAGUE_ID`, `DRY_RUN` and `MONTHLY_PUSH_BUDGET`;
-the others are read by the bot if you add them to the workflow `env`.
+`FPL_LEAGUE_ID`, `DRY_RUN` (`1` = no LINE sends), `MONTHLY_PUSH_BUDGET` (default 200). The
+workflow passes these three.
 
 ### Repository secrets
 
 `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_TARGET_ID`. Never commit their values.
 
+### Advanced environment (local runs; not wired in the workflow)
+
+`BOT_LOCALE` (default `th`), `LINE_GROUP_SIZE` (default 10), `DASHBOARD_URL` (default is the Pages
+URL). Do not set them as empty repository variables: an empty `BOT_LOCALE` breaks the locale load.
+
 ### Rollback
 
 Revert the merge commit on `main`. The push triggers a rebuild and redeploy of Pages.
-Data commits are plain commits and can be reverted the same way.
+To roll back data, revert only the other `data/` files. Never revert `data/meta.json`: it holds
+the bot send state, and reverting it re-sends finals and under-counts the monthly LINE quota.
 
 ## Premier League images
 
