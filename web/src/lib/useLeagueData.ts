@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { dataUrl } from './paths';
 import { parseLeagueData, type LeagueData } from './league';
 
 export type LoadState =
@@ -13,7 +14,7 @@ export function useLeagueData(): { state: LoadState; reload: () => void } {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    const url = `${import.meta.env.BASE_URL}data.json?t=${Date.now()}`;
+    const url = `${dataUrl('data.json')}?t=${Date.now()}`;
     fetch(url, { signal: ctrl.signal, cache: 'no-store' })
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);

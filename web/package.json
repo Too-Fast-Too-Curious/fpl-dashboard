@@ -4,8 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/copy-data.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "prepreview": "node scripts/copy-data.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b --noEmit"

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
+import { dataUrl } from './paths';
 import { NO_SUPPORTERS, parseSupporters, type Supporters } from './supporters';
 
-/** Fetch supporters.json next to data.json. Optional: any failure means no shirts, never an error state. */
+/** Fetch supporters.json from data/. Optional: any failure means no shirts, never an error state. */
 export function useSupporters(): Supporters {
   const [s, setS] = useState<Supporters>(NO_SUPPORTERS);
   useEffect(() => {
     const ctrl = new AbortController();
-    fetch(`${import.meta.env.BASE_URL}supporters.json`, { signal: ctrl.signal, cache: 'no-cache' })
+    fetch(dataUrl('data/supporters.json'), { signal: ctrl.signal, cache: 'no-cache' })
       .then((res) => (res.ok ? res.json() : null))
       .then((json: unknown) => {
         const parsed = json === null ? NO_SUPPORTERS : parseSupporters(json);

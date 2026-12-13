@@ -92,3 +92,23 @@ describe('object form, skin and hair', () => {
     expect(looks.size).toBe(8);
   });
 });
+
+describe('repo-shaped file', () => {
+  // Synthetic ids and names, same shape as data/supporters.json.
+  const file = JSON.stringify({
+    schema_version: 1,
+    clubs: { AAA: { name: 'Alpha FC' }, BBB: { name: 'Bravo United' }, CCC: { name: 'Charlie Town' } },
+    managers: { '101': 'AAA', '102': 'AAA', '103': 'AAA', '104': 'AAA', '105': 'AAA', '106': 'BBB', '107': 'BBB', '108': 'CCC' },
+  });
+
+  it('parses a repo-shaped file into 8 managers', () => {
+    const s = parseSupporters(JSON.parse(file));
+    expect(s.byManager.size).toBe(8);
+    expect(clubFor(s, 108)).toEqual({ code: 'CCC', name: 'Charlie Town' });
+  });
+
+  it('returns empty without throwing for a non-JSON string or an empty object', () => {
+    expect(parseSupporters('not json')).toBe(NO_SUPPORTERS);
+    expect(parseSupporters({})).toBe(NO_SUPPORTERS);
+  });
+});
