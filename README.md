@@ -10,13 +10,13 @@ A dashboard and a LINE bot for a Fantasy Premier League coffee league. Weekly ne
 
 ## Architecture
 
-![Architecture: a scheduled GitHub Actions run gates on match times, runs the bot against the FPL API, pushes LINE messages, commits data/, then builds the dashboard and deploys it to GitHub Pages](docs/architecture.png)
+![Architecture: a GitHub Actions run, started again by its own tick job, gates on match times, runs the bot against the FPL API, pushes LINE messages, commits data/, then builds the dashboard and deploys it to GitHub Pages](docs/architecture.png)
 
 Source: [docs/architecture.html](docs/architecture.html).
 
 ## Schedule
 
-![Schedule: the bot runs only inside the gate windows, and LINE messages go out only between 08:00 and 23:00 Bangkok time](docs/schedule.png)
+![Schedule: a tick job starts the next run every 5 minutes in a match window and otherwise at :07 and :37, the bot runs only inside the gate windows, and LINE messages go out only between 08:00 and 23:00 Bangkok time](docs/schedule.png)
 
 All times are Asia/Bangkok. Source: [docs/schedule.html](docs/schedule.html).
 
@@ -98,9 +98,20 @@ format (2-space indent).
 
 ## Workflow
 
-`.github/workflows/update-and-deploy.yml` has three jobs: `gate`, `update-build` and `deploy`.
+`.github/workflows/update-and-deploy.yml` has four jobs: `gate`, `update-build`, `deploy` and `tick`.
 
-- `schedule` (every 30 minutes, cron `7,37 * * * *` UTC): the `gate` job runs `python -m fpl.gate`
+- `tick`: GitHub's cron often starts late or not at all, so every run on `main` ends with a `tick`
+  job that waits and then dispatches the workflow with `tick=true`. The wait comes from
+  `python -m fpl.gate --next-tick`: 5 minutes inside a match window, otherwise the next :07 or :37
+  (UTC, at least 3 minutes ahead). That run is gated like a cron run and queues the next tick, so
+  the rhythm keeps going on its own. More runs do not mean more LINE messages: sends follow
+  match events and the bot's saved state (at most one live message per Bangkok day, one final and
+  one deadline reminder per gameweek), not the number of runs. Only one tick waits at a time (a newer one cancels an
+  older one), so a push, a manual run or a late cron run never doubles the chain; any of them
+  restarts it if it breaks. Because of the wait, each run shows as in progress until the next
+  tick (5 minutes during a match, up to about 35 minutes otherwise).
+- `schedule` (every 30 minutes, cron `7,37 * * * *` UTC, kept as a backup) and `tick` runs: the
+  `gate` job runs `python -m fpl.gate`
   to decide if a run is due. It runs outside the concurrency group, so a tick that is not due never
   replaces a pending run. It is due in these cases:
   - `bootstrap`: a schedule file is missing or unusable (`data/season/fixtures.json`), or
@@ -116,7 +127,7 @@ format (2-space indent).
 - When due, `update-build` runs bot tests, then `python -m fpl`, commits `data/` if it changed
   (pull --rebase and push, 3 tries), then always builds and deploys.
 - `push` to `main`: build and deploy only (the bot does not run).
-- `workflow_dispatch`: no gate; runs tests and the bot, then builds and deploys. On a branch other
+- `workflow_dispatch` started by hand (`tick` off): no gate; runs tests and the bot, then builds and deploys. On a branch other
   than `main` it only tests and builds: the bot does not run and nothing is pushed.
 - Jobs check out the current tip of the branch, so a queued run reads the newest `data/meta.json`.
 - A failing bot test fails the job before anything is sent.

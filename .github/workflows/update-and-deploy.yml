@@ -2,6 +2,8 @@ name: Update data, build web and deploy Pages
 
 on:
   schedule:
+    # Backup only: GitHub's cron often starts late or not at all. The tick job below keeps the
+    # 30-minute rhythm; a run started by either one restarts the chain.
     - cron: '7,37 * * * *'  # every 30 minutes (UTC); fpl.gate decides whether a run is due
   push:
     branches: ["main"]
@@ -12,6 +14,10 @@ on:
         type: choice
         options: [auto, live, final, deadline]
         default: auto
+      tick:
+        description: "Started by the tick job: gated like a cron run (leave off for a manual run)"
+        type: boolean
+        default: false
 
 jobs:
   # Outside the concurrency group so a cron tick that is not due never replaces a pending run.
@@ -24,23 +30,23 @@ jobs:
       due: ${{ steps.due.outputs.due }}
     steps:
       - name: Checkout
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.tick
         uses: actions/checkout@v5
         with:
           ref: ${{ github.ref }}
 
       - name: Set up Python
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.tick
         uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
-      # Schedule only (push and workflow_dispatch are always due). Exit 0 = due,
+      # Schedule and tick only (push and a manual workflow_dispatch are always due). Exit 0 = due,
       # 78 = not due (must not fail the job). Any other exit (a crash before main())
       # is ignored here and treated as due below.
       - name: Schedule gate
         id: gate
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.tick
         continue-on-error: true
         run: python -m fpl.gate || [ $? -eq 78 ]
 
@@ -49,14 +55,14 @@ jobs:
         id: due
         if: always()
         env:
-          EVENT: ${{ github.event_name }}
+          GATED: ${{ github.event_name == 'schedule' || inputs.tick }}
           GATE_DUE: ${{ steps.gate.outputs.due }}
           GATE_OUTCOME: ${{ steps.gate.outcome }}
         run: |
           if [ "$GATE_OUTCOME" = "failure" ]; then
             echo "::warning title=gate::schedule gate crashed; running the bot anyway"
           fi
-          if [ "$EVENT" = "schedule" ] && [ "$GATE_DUE" = "false" ]; then
+          if [ "$GATED" = "true" ] && [ "$GATE_DUE" = "false" ]; then
             echo "due=false" >> "$GITHUB_OUTPUT"
           else
             echo "due=true" >> "$GITHUB_OUTPUT"
@@ -185,3 +191,48 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # GitHub's cron is unreliable, so every run on main queues the next one itself: wait, then
+  # dispatch this workflow with tick=true, which the gate treats like a cron run. The wait comes
+  # from `python -m fpl.gate --next-tick`: 5 minutes inside a match window, otherwise the next
+  # :07 or :37 (UTC, at least 3 minutes ahead). A workflow_dispatch made with GITHUB_TOKEN is
+  # allowed to start a new run. One tick at a time: a newer run's tick cancels an older one still
+  # waiting, so pushes, manual runs and a late cron never fork the chain. If the chain breaks (a
+  # failed dispatch), the next push, manual run or cron run restarts it.
+  tick:
+    needs: gate
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: tick
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      # Fallback when the gate cannot answer: the next :07/:37 computed in the shell.
+      - name: Wait for the next tick and dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          wait=$(python3 -m fpl.gate --next-tick 2>/dev/null) || wait=""
+          case "$wait" in
+            ''|*[!0-9]*)
+              s=$(( $(date -u +%s) % 3600 ))
+              for target in 420 2220 4020; do
+                [ "$target" -ge $(( s + 180 )) ] && break
+              done
+              wait=$(( target - s ))
+              echo "::warning title=tick::gate --next-tick failed; using the next :07/:37 slot"
+              ;;
+          esac
+          echo "next tick in ${wait}s"
+          sleep "$wait"
+          gh workflow run update-and-deploy.yml --repo "$REPO" --ref main -f send=auto -f tick=true

@@ -176,6 +176,36 @@ class GateTest(unittest.TestCase):
         self.assertEqual(buf.getvalue().strip(), "due=true reason=error:ZeroDivisionError")
         self.assertEqual(out.read_text().splitlines(), ["due=true"])
 
+    def wait(self, now):
+        return gate.next_tick(self.root, now)
+
+    def test_next_tick_every_5_minutes_in_match_window(self):
+        self.assertEqual(self.wait(utc(13, 14, 20)), 300)       # live: 14:25
+        self.assertEqual(self.wait(utc(13, 13, 31)), 300)       # window opened 13:30
+        # Late in the window a nearer :07/:37 slot still wins.
+        self.assertEqual(self.wait(utc(13, 14, 33)), 240)     # 14:37 slot, not 14:38
+
+    def test_next_tick_half_hourly_outside_match_window(self):
+        self.assertEqual(self.wait(utc(10, 3, 0)), 7 * 60)      # 03:07
+        self.assertEqual(self.wait(utc(10, 3, 5)), 32 * 60)     # 03:07 is under 3 min away
+        self.assertEqual(self.wait(utc(10, 3, 50)), 17 * 60)    # 04:07
+        # Window ends at 19:00 (16:30 + 2h30): 18:58 + 5 min is outside it.
+        self.assertEqual(self.wait(utc(13, 18, 58)), 9 * 60)    # 19:07
+
+    def test_next_tick_falls_back_to_slots_without_data(self):
+        (self.root / "data" / "season" / "fixtures.json").unlink()
+        self.assertEqual(self.wait(utc(13, 14, 20)), 17 * 60)
+
+    def test_main_next_tick_prints_seconds_only(self):
+        out = self.root / "gh_output"
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = gate.main(["--root", str(self.root), "--next-tick"],
+                           env={"GITHUB_OUTPUT": str(out)}, now=utc(13, 14, 20))
+        self.assertEqual(rc, 0)
+        self.assertEqual(buf.getvalue().strip(), "300")
+        self.assertFalse(out.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

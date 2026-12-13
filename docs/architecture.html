@@ -51,7 +51,7 @@
     <div class="diagram-container">
       <svg viewBox="0 72 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
         <title id="architecture-title">FPL Coffee League architecture</title>
-        <desc id="architecture-desc">A scheduled GitHub Actions run gates on match times, runs the bot against the public FPL API, pushes LINE messages, commits data JSON, then builds the React dashboard and deploys it to GitHub Pages, where browsers hotlink Premier League images.</desc>
+        <desc id="architecture-desc">A GitHub Actions run, started again by its own tick job (every 5 minutes in a match window, otherwise at :07 and :37), gates on match times, runs the bot against the public FPL API, pushes LINE messages, commits data JSON, then builds the React dashboard and deploys it to GitHub Pages, where browsers hotlink Premier League images.</desc>
         <defs>
           <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6b7280"/></marker>
           <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b45309"/></marker>
@@ -97,11 +97,14 @@
         <rect x="728" y="394" width="52" height="12" rx="2" fill="#f4f5f7"/>
         <text x="754" y="403" fill="#2563eb" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">HOTLINK</text>
 
+        <path d="M 900 240 L 900 230 L 110 230 L 110 238" fill="none" stroke="#6b7280" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <rect x="560" y="224" width="140" height="12" rx="2" fill="#f4f5f7"/>
+        <text x="630" y="233" fill="#6b7280" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TICK · STARTS NEXT RUN</text>
         <rect x="40" y="240" width="140" height="64" rx="6" fill="#ffffff" stroke="rgba(11,31,51,0.35)" stroke-width="1"/>
         <rect x="48" y="248" width="32" height="12" rx="2" fill="transparent" stroke="rgba(11,31,51,0.30)" stroke-width="0.8"/>
-        <text x="64" y="257" fill="#6b7280" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CRON</text>
+        <text x="64" y="257" fill="#6b7280" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TICK</text>
         <text x="110" y="278" fill="#0b1f33" font-size="12" font-weight="600" font-family="'Kanit', sans-serif" text-anchor="middle">Schedule gate</text>
-        <text x="110" y="294" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">:07 :37 · fpl.gate</text>
+        <text x="110" y="294" fill="#6b7280" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">5 min live · :07 :37</text>
 
         <rect x="228" y="240" width="140" height="64" rx="6" fill="#facc15" stroke="#0b1f33" stroke-width="1.2"/>
         <rect x="236" y="248" width="28" height="12" rx="2" fill="transparent" stroke="rgba(11,31,51,0.45)" stroke-width="0.8"/>

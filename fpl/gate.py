@@ -23,6 +23,11 @@ Due when (first match wins):
 Unscheduled fixtures (null or unparsable kickoff) are ignored everywhere; a GW needs
 at least one scheduled kickoff to become final-pending.
 Any unexpected error fails open: ``due=true reason=error:<Type>``, exit 0.
+
+``python -m fpl.gate --next-tick`` prints only the seconds the workflow's tick job waits before
+starting the next run: 5 minutes when that moment is inside a match window, otherwise the next
+:07 or :37 (UTC) at least 3 minutes ahead, whichever comes first. Unusable data or any error
+gives the :07/:37 slot. Nothing is written to ``$GITHUB_OUTPUT``.
 """
 import argparse
 import json
@@ -40,6 +45,9 @@ BANGKOK = timezone(timedelta(hours=7))  # no DST in Bangkok: the fixed offset is
 WINDOW_LEAD = timedelta(minutes=30)
 WINDOW_TAIL = timedelta(hours=2, minutes=30)
 SAME_DAY_GAP = timedelta(hours=8)  # kickoffs closer than this share one match window
+LIVE_TICK = timedelta(minutes=5)
+SLOT_MINUTES = (7, 37)
+SLOT_LEAD = timedelta(minutes=3)
 
 
 def _read(path):
@@ -141,10 +149,43 @@ def evaluate(root, now):
     return False, "idle"
 
 
+def _next_slot(now):
+    """The first :07 or :37 (UTC) at least SLOT_LEAD after ``now``."""
+    earliest = now + SLOT_LEAD
+    hour = earliest.replace(minute=0, second=0, microsecond=0)
+    for h in (hour, hour + timedelta(hours=1)):
+        for m in SLOT_MINUTES:
+            t = h.replace(minute=m)
+            if t >= earliest:
+                return t
+    raise AssertionError("unreachable")
+
+
+def next_tick(root, now):
+    """Seconds until the next tick run (see the module docstring)."""
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    best = _next_slot(now)
+    try:
+        loaded = _load(root)
+    except Exception:  # never let bad data stop the chain: the slot still works
+        loaded = "error"
+    if not isinstance(loaded, str):
+        soon = now + LIVE_TICK
+        if soon < best and any(start <= soon < end for start, end in _windows(loaded[0])):
+            best = soon
+    return int((best - now).total_seconds())
+
+
 def main(argv=None, env=os.environ, now=None):
     parser = argparse.ArgumentParser(prog="python -m fpl.gate")
     parser.add_argument("--root", default=".")
+    parser.add_argument("--next-tick", action="store_true",
+                        help="print the seconds until the next tick run and exit")
     args = parser.parse_args(argv)
+    if args.next_tick:
+        print(next_tick(args.root, now or datetime.now(timezone.utc)))
+        return EXIT_DUE
     try:
         due, reason = evaluate(args.root, now or datetime.now(timezone.utc))
     except Exception as exc:  # fail open: a broken gate must never skip a run
