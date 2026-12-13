@@ -283,6 +283,20 @@ class MainTest(unittest.TestCase):
         self.assertIsNotNone(bot._has_squads(self.root, 1))
         self.assertTrue(bot._nothing_new(self.root, 2, fx))
 
+        # A finished GW whose players lack the points breakdown is something new to do.
+        def with_players(n, player):
+            path = data / "gw" / ("%d.json" % n)
+            doc = json.loads(path.read_text())
+            doc["players"] = [player]
+            path.write_text(json.dumps(doc))
+
+        with_players(1, {"el": 9001, "pts": 2})
+        self.assertFalse(bot._nothing_new(self.root, 2, fx))
+        with_players(1, {"el": 9001, "pts": 2, "exp": [], "st": {}})
+        self.assertTrue(bot._nothing_new(self.root, 2, fx))
+        with_players(1, {"el": 9001, "pts": 2, "st": {}})  # exp did not add up: done anyway
+        self.assertTrue(bot._nothing_new(self.root, 2, fx))
+
     def test_push_failure_does_not_advance_state(self):
         self.seed_state(last_notified=14)
         line = FakeLine(push_error=True)

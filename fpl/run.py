@@ -23,6 +23,9 @@ from fpl.line import LineError
 
 DASHBOARD_URL = "https://pksng.github.io/fpl-dashboard"
 BACKFILL_LIMIT = 5
+# Final GW files given the points breakdown per run: one FPL request each, so a whole
+# backlog of finished GWs is done in one run.
+BREAKDOWN_LIMIT = 14
 DEFAULT_GROUP_SIZE = 10
 DEFAULT_MONTHLY_BUDGET = 200  # LINE free plan; override with MONTHLY_PUSH_BUDGET
 
@@ -284,7 +287,9 @@ def _nothing_new(root, gw, fixtures):
     if not all((root / "data" / name).exists() for name in
                ("meta.json", "league.json", "season/teams.json", "season/fixtures.json")):
         return False
-    return all(_has_squads(root, n) for n in range(1, gw))
+    # A finished GW still missing the points breakdown keeps the run going until it is added.
+    files = [_has_squads(root, n) for n in range(1, gw)]
+    return all(files) and not any(export.needs_breakdown(f) for f in files)
 
 
 # ---- LINE send ---------------------------------------------------------------
@@ -544,7 +549,7 @@ def _run(env, api, line, root, now, clock, sent):
             log("Points breakdown backfill stopped early (%s); will retry next run" % exc)
             return None
 
-    explained = export.add_breakdowns(root, range(1, gw), live_of, limit=BACKFILL_LIMIT)
+    explained = export.add_breakdowns(root, range(1, gw), live_of, limit=BREAKDOWN_LIMIT)
     for n in explained:
         files_gw[str(n)] = stamp
     if explained:

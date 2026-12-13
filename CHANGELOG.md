@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Finished gameweeks get the points breakdown without waiting for a match: a run no longer
+  exits early while a final GW file lacks it, and up to 14 GWs are done per run.
+
 ## [1.2.0] - 2026-12-13
 
 ### Added

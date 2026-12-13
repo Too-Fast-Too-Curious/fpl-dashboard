@@ -35,9 +35,9 @@ data/
   whole-GW stats that are shown whether they scored or not (`bps`, `saves`,
   `defensive_contribution`, `expected_goals`, `expected_assists`, `expected_goals_conceded`;
   expected stats as numbers to 2 decimals), e.g. `{"bps": 14, "saves": 3}`; `{}` when the player
-  did not play. The bot adds a missing `exp` and `st` to final files (`export.add_breakdowns`, at
-  most 5 GWs a run) and changes nothing else in them; a player whose breakdown does not add up
-  to `pts` keeps no `exp`. Readers must still fall back to `fixtures`
+  did not play. The bot adds a missing `exp` and `st` to final files (`export.add_breakdowns`, up to
+  14 GWs a run; a run does not exit early while one is missing) and changes nothing else in
+  them; a player whose breakdown does not add up to `pts` keeps no `exp` and is not retried. Readers must still fall back to `fixtures`
   (goals, assists, bonus) and `min` when `exp` is absent.
 
 Rules:

@@ -339,10 +339,13 @@ def gw_file_complete(data):
     return all("tb" in row for row in standings)
 
 
-def _needs_breakdown(data):
+def needs_breakdown(data):
+    """A final GW file with a player not yet processed by ``add_breakdowns``.
+
+    ``st`` marks a processed player: it is always added, while ``exp`` is left out when it does
+    not add up, so such a player is not retried on every run."""
     return (isinstance(data, dict) and data.get("final") is True
-            and any(isinstance(p, dict) and ("exp" not in p or "st" not in p)
-                    for p in data.get("players") or []))
+            and any(isinstance(p, dict) and "st" not in p for p in data.get("players") or []))
 
 
 def add_breakdowns(root, gws, live_of, *, limit=5):
@@ -366,7 +369,7 @@ def add_breakdowns(root, gws, live_of, *, limit=5):
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if not _needs_breakdown(data):
+        if not needs_breakdown(data):
             continue
         attempts += 1
         live = live_of(n)

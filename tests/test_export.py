@@ -502,6 +502,10 @@ class AddBreakdownsTest(unittest.TestCase):
             export.add_breakdowns(root, [3], lambda n: live)
             players = {p["el"]: p for p in json.loads(path.read_text())["players"]}
             self.assertNotIn("exp", players[9001])
+            self.assertEqual(players[9001]["st"], {})  # processed: not retried every run
+            fetched = []
+            self.assertEqual(export.add_breakdowns(root, [3], lambda n: fetched.append(n) or {}), [])
+            self.assertEqual(fetched, [])
             self.assertEqual(players[9002]["exp"], [{"fx": 145, "s": [["minutes", 90, 2]]}])
 
     def test_blank_player_gets_an_empty_breakdown(self):
