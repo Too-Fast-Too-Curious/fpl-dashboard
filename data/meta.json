@@ -1,17 +1,21 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-13T12:54:49+07:00",
+  "updated_at": "2026-12-13T14:01:10+07:00",
   "max_gw": 15,
   "last_notified_gw": 14,
   "last_live_gw": 15,
   "last_live_finished_count": 4,
   "bot": {
     "month": "2026-12",
-    "pushes_this_month": 0,
-    "pushes_this_gw": 0,
-    "pushes_gw": 0,
-    "last_live_block_key": "",
-    "recent_template_ids": []
+    "pushes_this_month": 1,
+    "pushes_this_gw": 1,
+    "pushes_gw": 15,
+    "last_live_block_key": "15:4",
+    "last_live_day": "2026-12-13",
+    "recent_template_ids": [
+      "opener_live_14",
+      "close_call_5"
+    ]
   },
   "season": "2026-27",
   "files": {
