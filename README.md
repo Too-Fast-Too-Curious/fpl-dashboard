@@ -69,7 +69,9 @@ format (2-space indent).
 - When due, `update-build` runs bot tests, then `python -m fpl`, commits `data/` if it changed
   (pull --rebase and push, 3 tries), then always builds and deploys.
 - `push` to `main`: build and deploy only (the bot does not run).
-- `workflow_dispatch`: no gate; runs tests and the bot, then builds and deploys.
+- `workflow_dispatch`: no gate; runs tests and the bot, then builds and deploys. On a branch other
+  than `main` it only tests and builds: the bot does not run and nothing is pushed.
+- Jobs check out the current tip of the branch, so a queued run reads the newest `data/meta.json`.
 - A failing bot test fails the job before anything is sent.
 
 ### Repository variables
@@ -89,11 +91,19 @@ before). A card rejected by LINE with HTTP 400 is retried once as text.
 `BOT_LOCALE` (default `th`), `LINE_GROUP_SIZE` (default 10), `DASHBOARD_URL` (default is the Pages
 URL). Do not set them as empty repository variables: an empty `BOT_LOCALE` breaks the locale load.
 
+### Go-live
+
+1. Set the repository variable `DRY_RUN=1`.
+2. Push to `main`, then run the workflow by hand on `main` (a push run does not run the bot) and
+   watch it: Pages deploys and the log shows the planned messages.
+3. Delete `DRY_RUN`.
+
 ### Rollback
 
-Revert the merge commit on `main`. The push triggers a rebuild and redeploy of Pages.
-To roll back data, revert only the other `data/` files. Never revert `data/meta.json`: it holds
-the bot send state, and reverting it re-sends finals and under-counts the monthly LINE quota.
+Never revert `data/` or `data/meta.json`: `meta.json` holds the bot send state, and an older copy
+re-sends messages the group already has. First try a repository variable: `BOT_LINE_FORMAT=text`
+(text only) or `DRY_RUN=1` (no sends). To roll back code, revert only the code paths (`fpl/`,
+`web/`, `.github/`, `locales/`), never `data/`.
 
 ## Premier League images
 

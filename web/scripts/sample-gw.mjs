@@ -9,5 +9,5 @@ import { gwSample } from '../src/lib/testdata/gwSample.ts';
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(web, 'public/data/gw/15.json');
 mkdirSync(dirname(out), { recursive: true });
-writeFileSync(out, JSON.stringify(gwSample, null, 2) + '\n');
+writeFileSync(out, JSON.stringify(gwSample, null, 2));
 console.log(`sample-gw: wrote ${out}`);

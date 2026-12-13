@@ -61,7 +61,7 @@ def _write_text(path, text):
 
 
 def write_if_changed(path, obj):
-    return _write_text(path, _dumps(obj) + "\n")
+    return _write_text(path, _dumps(obj))
 
 
 def _bangkok_iso(now=None):

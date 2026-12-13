@@ -113,7 +113,7 @@ class WriteIfChangedTest(unittest.TestCase):
             p = Path(d) / "sub" / "x.json"
             self.assertTrue(export.write_if_changed(p, {"a": "ก"}))
             self.assertEqual(p.read_text(encoding="utf-8"),
-                             json.dumps({"a": "ก"}, ensure_ascii=False, indent=2) + "\n")
+                             json.dumps({"a": "ก"}, ensure_ascii=False, indent=2))
             mtime = p.stat().st_mtime_ns
             self.assertFalse(export.write_if_changed(p, {"a": "ก"}))
             self.assertEqual(p.stat().st_mtime_ns, mtime)

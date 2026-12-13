@@ -1,7 +1,7 @@
 import unittest
 from unittest import mock
 import urllib.request
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 from fpl import api
 
@@ -50,6 +50,33 @@ class FetchJsonTest(unittest.TestCase):
         with self.assertRaises(api.FplError):
             api.fetch_json("https://x.test/", retries=2, opener=opener, sleep=lambda s: None)
         self.assertEqual(len(calls), 3)
+
+    def test_error_names_kind_and_status_but_not_url_or_ids(self):
+        def opener(req, timeout=None):
+            raise HTTPError(req.full_url, 503, "unavailable", {}, None)
+
+        with self.assertRaises(api.FplError) as ctx:
+            api.fetch_json("https://x.test/leagues-classic/424242/standings/", kind="standings",
+                           opener=opener, sleep=lambda s: None)
+        msg = str(ctx.exception)
+        self.assertIn("standings", msg)
+        self.assertIn("503", msg)
+        for leak in ("424242", "http", "x.test"):
+            self.assertNotIn(leak, msg)
+        self.assertIsNone(ctx.exception.__cause__)
+
+    def test_endpoint_helpers_pass_their_kind(self):
+        kinds = []
+
+        def fake_fetch(url, **kwargs):
+            kinds.append(kwargs.get("kind"))
+            return {}
+
+        with mock.patch.object(api, "fetch_json", fake_fetch):
+            api.standings(424242)
+            api.picks(7777, 15)
+            api.history(7777)
+        self.assertEqual(kinds, ["standings", "picks", "history"])
 
     def test_user_agent_is_generic(self):
         seen = []
