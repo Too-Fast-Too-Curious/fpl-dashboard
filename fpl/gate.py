@@ -5,18 +5,20 @@ whether the 30-minute cron run is due. Exit code 0 = due, 78 = not due. Prints
 ``due=true|false reason=<short>`` and appends ``due=true|false`` to ``$GITHUB_OUTPUT``.
 
 Due when (first match wins):
-- a file is missing or unparsable: ``bootstrap`` (first run builds them);
+- a file is missing or unusable: ``bootstrap:missing <file>`` / ``bootstrap:invalid <file>``
+  (first run builds them);
 - inside a match window, first kickoff of a day - 30 min to last kickoff + 2 h 30:
   ``match-window``;
 - 08:00 <= t < 09:00 Bangkok and a fixture kicked off in the previous 24 h:
   ``morning-after``;
-- 15:00 <= t < 18:00 Bangkok and a GW after ``last_notified_gw`` has every fixture
-  scheduled and past kickoff + 2 h 30 (lock at 09:00 UK the next day = 16:00 Bangkok,
-  15:00 in BST): ``final-pending``;
-- 06:00 <= t < 06:30 Bangkok: ``daily-refresh`` (calendar, postponements);
+- 15:00 <= t < 23:00 Bangkok (quiet hours start) and a GW after ``last_notified_gw``
+  whose latest known kickoff + 2 h 30 has passed: ``final-pending`` (the lock is
+  09:00 UK the next day = 16:00 Bangkok, 15:00 in BST, later when it slips);
+- 06:00 <= t < 08:00 Bangkok: ``daily-refresh`` (calendar, postponements; 4 cron slots);
 - otherwise ``idle``.
-Unscheduled fixtures (null or unparsable kickoff) are ignored for windows and make
-their GW "not all played" for the final rule.
+Unscheduled fixtures (null or unparsable kickoff) are ignored everywhere; a GW needs
+at least one scheduled kickoff to become final-pending.
+Any unexpected error fails open: ``due=true reason=error:<Type>``, exit 0.
 """
 import argparse
 import json
@@ -51,17 +53,26 @@ def _parse_ko(value):
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
+FIXTURES_REL = "data/season/fixtures.json"
+META_REL = "data/meta.json"
+
+
+def _bad(root, rel, doc):
+    state = "invalid" if (Path(root) / rel).exists() else "missing"
+    return "bootstrap:%s %s" % (state, rel)
+
+
 def _load(root):
-    """Return (kickoffs, gw_kickoffs, last_notified) or None when state is unusable.
+    """Return (kickoffs, gw_kickoffs, last_notified) or a reason string when unusable.
 
     gw_kickoffs maps gw -> list of datetime or None (None = unscheduled)."""
-    fixtures = _read(Path(root) / "data" / "season" / "fixtures.json")
-    meta = _read(Path(root) / "data" / "meta.json")
+    fixtures = _read(Path(root) / FIXTURES_REL)
+    meta = _read(Path(root) / META_REL)
     if not isinstance(fixtures, dict) or not isinstance(fixtures.get("fixtures"), list):
-        return None
+        return _bad(root, FIXTURES_REL, fixtures)
     last = meta.get("last_notified_gw") if isinstance(meta, dict) else None
     if not isinstance(last, int) or isinstance(last, bool):
-        return None
+        return _bad(root, META_REL, meta)
     by_gw = {}
     for fx in fixtures["fixtures"]:
         if not isinstance(fx, dict):
@@ -87,8 +98,8 @@ def _windows(kickoffs):
 def evaluate(root, now):
     """Return (due, reason). ``now`` is an aware datetime (naive is read as UTC)."""
     loaded = _load(root)
-    if loaded is None:
-        return True, "bootstrap"
+    if isinstance(loaded, str):
+        return True, loaded
     kickoffs, by_gw, last_notified = loaded
     if now.tzinfo is None:
         now = now.replace(tzinfo=timezone.utc)
@@ -100,12 +111,12 @@ def evaluate(root, now):
     if (8, 0) <= hm < (9, 0) and any(now - timedelta(hours=24) <= k < now
                                      for k in kickoffs):
         return True, "morning-after"
-    if (15, 0) <= hm < (18, 0):
+    if (15, 0) <= hm < (23, 0):
         for gw, ks in by_gw.items():
-            if (gw > last_notified and ks and all(k is not None for k in ks)
-                    and max(ks) + WINDOW_TAIL <= now):
+            known = [k for k in ks if k is not None]
+            if gw > last_notified and known and max(known) + WINDOW_TAIL <= now:
                 return True, "final-pending"
-    if (6, 0) <= hm < (6, 30):
+    if (6, 0) <= hm < (8, 0):
         return True, "daily-refresh"
     return False, "idle"
 
@@ -114,13 +125,19 @@ def main(argv=None, env=os.environ, now=None):
     parser = argparse.ArgumentParser(prog="python -m fpl.gate")
     parser.add_argument("--root", default=".")
     args = parser.parse_args(argv)
-    due, reason = evaluate(args.root, now or datetime.now(timezone.utc))
+    try:
+        due, reason = evaluate(args.root, now or datetime.now(timezone.utc))
+    except Exception as exc:  # fail open: a broken gate must never skip a run
+        due, reason = True, "error:%s" % type(exc).__name__
     flag = "true" if due else "false"
     print("due=%s reason=%s" % (flag, reason))
     target = env.get("GITHUB_OUTPUT")
     if target:
-        with open(target, "a", encoding="utf-8") as fh:
-            fh.write("due=%s\n" % flag)
+        try:
+            with open(target, "a", encoding="utf-8") as fh:
+                fh.write("due=%s\n" % flag)
+        except OSError:
+            pass
     return EXIT_DUE if due else EXIT_NOT_DUE
 
 

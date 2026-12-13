@@ -414,6 +414,38 @@ class MainTest(unittest.TestCase):
         self.assertIn("Nothing new", out)
         self.assertEqual(snapshot, {p: p.read_bytes() for p in self.root.rglob("*.json")})
 
+    def _settled_quiet_root(self):
+        self.seed_state(last_notified=14)
+        for _ in range(3):
+            self.run_main(FakeApi(fixtures_state="one_live"), FakeLine(), now=NIGHT)
+        api = FakeApi(fixtures_state="all_done", finished_events={15})
+        self.seed_state(last_notified=15)
+        self.run_main(api, FakeLine(), now=NIGHT)
+        return api
+
+    def season_ko(self):
+        path = self.root / "data" / "season" / "fixtures.json"
+        return [f["ko"] for f in json.loads(path.read_text())["fixtures"]]
+
+    def test_quiet_day_refreshes_changed_calendar(self):
+        api = self._settled_quiet_root()
+        self.assertEqual(set(self.season_ko()), {None})
+        moved = FakeApi(fixtures_state="all_done", finished_events={15})
+        orig = moved.all_fixtures
+        moved.all_fixtures = lambda: [dict(f, kickoff_time="2026-12-19T12:30:00Z")
+                                      for f in orig()]
+        out = self.run_main(moved, FakeLine(), now=NIGHT)
+        self.assertNotIn("Nothing new", out)
+        self.assertEqual(set(self.season_ko()), {"2026-12-19T12:30:00Z"})
+        self.assertEqual(moved.calls.count("all_fixtures"), 1)  # fetched once
+
+    def test_quiet_day_identical_calendar_still_exits_early(self):
+        api = self._settled_quiet_root()
+        again = FakeApi(fixtures_state="all_done", finished_events={15})
+        out = self.run_main(again, FakeLine(), now=NIGHT)
+        self.assertIn("Nothing new", out)
+        self.assertEqual(again.calls.count("all_fixtures"), 1)
+
     def test_updated_at_stable_when_content_unchanged(self):
         self.seed_state(last_notified=15)
         api = FakeApi(fixtures_state="one_live")

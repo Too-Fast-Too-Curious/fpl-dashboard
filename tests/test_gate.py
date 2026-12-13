@@ -60,8 +60,8 @@ class GateTest(unittest.TestCase):
     def test_gate_due_morning_after_match_day(self):
         ok, why = self.due(utc(13, 1, 30))      # Sun 08:30 Bangkok
         self.assertEqual((ok, why), (True, "morning-after"))
-        self.assertFalse(self.due(utc(12, 23, 59))[0])  # 06:59 Bangkok, before 08:00
-        self.assertFalse(self.due(utc(13, 0, 0))[0])    # 07:00 Bangkok
+        self.assertEqual(self.due(utc(12, 23, 59))[1], "daily-refresh")  # 06:59 Bangkok
+        self.assertEqual(self.due(utc(13, 0, 0))[1], "daily-refresh")    # 07:00 Bangkok
         self.assertTrue(self.due(utc(13, 1, 0))[0])     # 08:00 Bangkok
         self.assertFalse(self.due(utc(13, 2, 5))[0])    # 09:05 Bangkok, window over
         # no kickoff in the previous 24 h: not due
@@ -72,24 +72,28 @@ class GateTest(unittest.TestCase):
         ok, why = self.due(utc(15, 9, 0))
         self.assertEqual((ok, why), (True, "final-pending"))
         self.assertTrue(self.due(utc(15, 10, 59))[0])   # 17:59 Bangkok
-        self.assertFalse(self.due(utc(15, 11, 0))[0])   # 18:00 Bangkok
+        self.assertTrue(self.due(utc(15, 11, 0))[0])    # 18:00 Bangkok, still pending
+        self.assertTrue(self.due(utc(15, 15, 59))[0])   # 22:59 Bangkok
+        self.assertFalse(self.due(utc(15, 16, 0))[0])   # 23:00 Bangkok, quiet hours
         self.assertFalse(self.due(utc(15, 7, 59))[0])   # 14:59 Bangkok
         self.write(fixtures_doc(), last_notified=15)    # final sent
         self.assertFalse(self.due(utc(15, 9, 0))[0])
 
     def test_gate_daily_refresh_otherwise(self):
-        ok, why = self.due(utc(17, 23, 7))      # 06:07 Bangkok on the 18th
-        self.assertEqual((ok, why), (True, "daily-refresh"))
-        self.assertEqual(self.due(utc(18, 0, 7))[1], "idle")    # 07:07 Bangkok
+        for h, m in ((23, 7), (23, 37), (0, 7), (0, 37)):  # 06:07 .. 07:37 Bangkok
+            day = 17 if h == 23 else 18
+            self.assertEqual(self.due(utc(day, h, m)), (True, "daily-refresh"))
+        self.assertEqual(self.due(utc(18, 1, 7))[1], "idle")    # 08:07 Bangkok
+        self.assertEqual(self.due(utc(17, 22, 37))[1], "idle")  # 05:37 Bangkok
         self.assertEqual(self.due(utc(17, 18, 7))[1], "idle")   # 01:07 Bangkok
-        self.assertFalse(self.due(utc(17, 23, 37))[0])          # 06:37: once a day only
 
     def test_gate_handles_null_kickoff(self):
         pairs = KICKOFFS + [(15, None), (17, None), (17, None)]
         self.write(fixtures_doc(pairs), last_notified=14)
         self.assertEqual(self.due(utc(12, 12, 5)), (True, "match-window"))
-        # GW15 has an unscheduled fixture: not "all done", so no final-pending
-        self.assertFalse(self.due(utc(15, 9, 0))[0])
+        # GW15 has an unscheduled fixture: the final rule uses the latest known kickoff
+        self.assertEqual(self.due(utc(15, 9, 0)), (True, "final-pending"))
+        self.assertFalse(self.due(utc(14, 22, 29, month=12))[1] == "final-pending")
         # a GW with only null kickoffs never makes the gate due
         self.write(fixtures_doc(pairs), last_notified=16)
         self.assertEqual(self.due(utc(25, 9, 0))[1], "idle")
@@ -101,15 +105,19 @@ class GateTest(unittest.TestCase):
 
     def test_missing_or_unparsable_files_are_due(self):
         (self.root / "data" / "meta.json").unlink()
-        self.assertEqual(self.due(utc(20, 3)), (True, "bootstrap"))
+        self.assertEqual(self.due(utc(20, 3)), (True, "bootstrap:missing data/meta.json"))
+        self.write(fixtures_doc())
+        (self.root / "data" / "season" / "fixtures.json").unlink()
+        self.assertEqual(self.due(utc(20, 3)),
+                         (True, "bootstrap:missing data/season/fixtures.json"))
         self.write(fixtures_doc())
         (self.root / "data" / "season" / "fixtures.json").write_text("{not json")
-        self.assertEqual(self.due(utc(20, 3)), (True, "bootstrap"))
+        self.assertTrue(self.due(utc(20, 3))[1].startswith("bootstrap"))
         self.write(fixtures_doc())
         (self.root / "data" / "meta.json").write_text("[]")
-        self.assertEqual(self.due(utc(20, 3)), (True, "bootstrap"))
+        self.assertTrue(self.due(utc(20, 3))[1].startswith("bootstrap"))
         (self.root / "data" / "meta.json").write_text(json.dumps({"max_gw": 15}))
-        self.assertEqual(self.due(utc(20, 3)), (True, "bootstrap"))
+        self.assertTrue(self.due(utc(20, 3))[1].startswith("bootstrap"))
 
     def test_main_exit_codes_and_github_output(self):
         out = self.root / "gh_output"
@@ -126,6 +134,47 @@ class GateTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(gate.main(["--root", str(self.root)], env={},
                                        now=utc(12, 12, 5)), 0)
+
+    def test_gate_due_evening_when_lock_late(self):
+        # last kickoff 20:00Z Mon; a late lock must not push the final to the next day
+        for h, m in ((9, 0), (13, 0), (15, 30)):   # 16:00, 20:00, 22:30 Bangkok
+            self.assertEqual(self.due(utc(15, h, m)), (True, "final-pending"))
+        self.assertFalse(self.due(utc(15, 16, 0))[0])   # 23:00 Bangkok
+
+    def test_final_pending_in_uk_summer_time(self):
+        # after 2027-03-28 the lock is 08:00Z = 15:00 Bangkok; 08:07Z must be due
+        pairs = [(30, "2027-04-03T14:00:00Z"), (30, "2027-04-04T15:30:00Z")]
+        self.write(fixtures_doc(pairs), last_notified=29)
+        now = datetime(2027, 4, 5, 8, 7, tzinfo=timezone.utc)
+        self.assertEqual(self.due(now), (True, "final-pending"))
+
+    def test_window_crossing_bangkok_midnight(self):
+        pairs = [(15, ko(12, 17, 30))]   # 00:30 Bangkok next day
+        self.write(fixtures_doc(pairs), last_notified=14)
+        self.assertEqual(self.due(utc(12, 19, 45)), (True, "match-window"))  # 02:45
+        self.assertTrue(self.due(utc(12, 19, 59))[0])
+        self.assertFalse(self.due(utc(12, 20, 1))[0])
+
+    def test_double_gameweek_final_waits_for_last_fixture(self):
+        pairs = [(15, ko(12, 12, 30)), (15, ko(12, 15)), (15, ko(16, 19, 45))]
+        self.write(fixtures_doc(pairs), last_notified=14)
+        self.assertFalse(self.due(utc(15, 9, 0))[0])    # midweek leg still to come
+        self.assertEqual(self.due(utc(17, 9, 0)), (True, "final-pending"))
+
+    def test_main_fails_open_on_unexpected_error(self):
+        out = self.root / "gh_output"
+        buf = io.StringIO()
+        real = gate.evaluate
+        gate.evaluate = lambda *a, **k: 1 / 0
+        try:
+            with contextlib.redirect_stdout(buf):
+                rc = gate.main(["--root", str(self.root)],
+                               env={"GITHUB_OUTPUT": str(out)}, now=utc(12, 12, 5))
+        finally:
+            gate.evaluate = real
+        self.assertEqual(rc, 0)
+        self.assertEqual(buf.getvalue().strip(), "due=true reason=error:ZeroDivisionError")
+        self.assertEqual(out.read_text().splitlines(), ["due=true"])
 
 
 if __name__ == "__main__":

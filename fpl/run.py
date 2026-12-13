@@ -316,7 +316,20 @@ def _run(env, api, line, root, now):
     log("gw=%d finished=%d/%d last_notified=%d plans=%s" % (
         gw, decide.finished_count(fixtures), len(fixtures), state.last_notified_gw,
         [(p["kind"], p["gw"]) for p in plans]))
-    if not dry and not plans and _nothing_new(root, gw, fixtures):
+    # The calendar is fetched once, before the early exit: kickoffs move and the
+    # schedule gate reads them, so a changed calendar alone makes the run proceed.
+    season = _season(events)
+    season_fixtures = {"schema_version": export.SCHEMA_VERSION, "season": season,
+                       "fixtures": [
+                           {"id": f["id"], "gw": f["event"], "ko": f.get("kickoff_time"),
+                            "home": f["team_h"], "away": f["team_a"],
+                            "fdr_home": f.get("team_h_difficulty"),
+                            "fdr_away": f.get("team_a_difficulty")}
+                           for f in api.all_fixtures() if f.get("event") is not None]}
+    sf_path = root / "data" / "season" / "fixtures.json"
+    calendar_changed = _read_dict(sf_path) != season_fixtures
+    if (not dry and not plans and not calendar_changed
+            and _nothing_new(root, gw, fixtures)):
         log("Nothing new; exiting early")
         return
 
@@ -439,20 +452,9 @@ def _run(env, api, line, root, now):
     if filled:
         log("Backfilled GWs: %s" % filled)
 
-    season = _season(events)
     teams_out = {"schema_version": export.SCHEMA_VERSION, "season": season,
                  "teams": [{"id": t["id"], "short": t["short_name"], "name": t["name"],
                             "code": t["code"]} for t in bootstrap["teams"]]}
-    sf_path = root / "data" / "season" / "fixtures.json"
-    # Refresh the calendar on every full run: kickoffs move and the gate reads it.
-    season_fixtures = {"schema_version": export.SCHEMA_VERSION, "season": season,
-                       "fixtures": [
-                           {"id": f["id"], "gw": f["event"], "ko": f.get("kickoff_time"),
-                            "home": f["team_h"], "away": f["team_a"],
-                            "fdr_home": f.get("team_h_difficulty"),
-                            "fdr_away": f.get("team_a_difficulty")}
-                           for f in api.all_fixtures() if f.get("event") is not None]}
-
     def changed(path, obj):
         return _read_dict(path) != obj
 
