@@ -8,7 +8,7 @@ Rules (user decisions of 2026-12-13, see ideas/bot-analytics-enhancement/design.
   tolerance for cron drift), when no fixture is in progress and more fixtures have
   finished than at the last live of that GW. The 00:45 and 05:30 runs never push.
 - State is read from ``data/meta.json`` (``bot`` block plus the top-level
-  ``last_*`` fields) and falls back to the legacy ``data.json``.
+  ``last_*`` fields) and falls back to ``data/league.json`` and then the legacy root ``data.json``.
 """
 import json
 from dataclasses import dataclass, field, replace
@@ -40,7 +40,7 @@ class State:
     pushes_gw: int = 0  # the GW that pushes_this_gw counts
     last_live_block_key: str = ""
     recent_template_ids: list = field(default_factory=list)
-    fresh: bool = False  # neither data/meta.json nor data.json existed
+    fresh: bool = False  # no state file existed (meta.json, league.json, legacy data.json)
 
     def bot_dict(self):
         return {
@@ -69,7 +69,9 @@ def load_state(root):
     root = Path(root)
     src = _read_dict(root / "data" / "meta.json")
     if src is None:
-        src = _read_dict(root / "data.json")
+        src = _read_dict(root / "data" / "league.json")
+    if src is None:
+        src = _read_dict(root / "data.json")  # one-time migration from the old layout
     if src is None:
         return State(fresh=True)
     bot = src.get("bot") if isinstance(src.get("bot"), dict) else {}

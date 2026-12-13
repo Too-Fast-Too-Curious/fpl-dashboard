@@ -31,7 +31,7 @@ function totalsByGw(m: Manager, maxGw: number): number[] {
 /**
  * League position (1 = top) by season total after each GW, GW 1..max_gw (the live GW included).
  * Order: total desc, then that GW's net desc, then that GW's raw desc (the weekly rule in
- * rankGameweek), then data.json order (stable sort). Result is in data.managers order.
+ * rankGameweek), then league.json order (stable sort). Result is in data.managers order.
  */
 export function tablePositions(data: LeagueData): TeamSeries[] {
   const totals = data.managers.map((m) => totalsByGw(m, data.max_gw));

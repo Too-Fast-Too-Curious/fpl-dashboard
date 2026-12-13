@@ -163,7 +163,18 @@ class StateTest(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.addCleanup(self.tmp.cleanup)
 
-    def test_state_migrates_from_legacy_data_json(self):
+    def test_state_migrates_from_league_json(self):
+        (self.root / "data").mkdir()
+        (self.root / "data" / "league.json").write_text(json.dumps({
+            "league_name": "X", "max_gw": 15, "last_notified_gw": 14,
+            "last_live_gw": 15, "last_live_finished_count": 3, "managers": []}))
+        (self.root / "data.json").write_text(json.dumps({"last_notified_gw": 1}))
+        s = decide.load_state(self.root)
+        self.assertEqual((s.last_notified_gw, s.last_live_gw, s.last_live_finished_count),
+                         (14, 15, 3))
+        self.assertFalse(s.fresh)
+
+    def test_state_migrates_from_root_data_json_when_no_league_json(self):
         (self.root / "data.json").write_text(json.dumps({
             "league_name": "X", "max_gw": 15, "last_notified_gw": 14,
             "last_live_gw": 15, "last_live_finished_count": 3, "managers": []}))
@@ -191,11 +202,13 @@ class StateTest(unittest.TestCase):
         self.assertTrue(s.fresh)
         self.assertEqual((s.last_notified_gw, s.pushes_this_month), (0, 0))
 
-    def test_corrupt_meta_falls_back_to_legacy(self):
+    def test_corrupt_meta_falls_back_to_league_then_legacy(self):
         (self.root / "data").mkdir()
         (self.root / "data" / "meta.json").write_text("{not json")
         (self.root / "data.json").write_text(json.dumps({"last_notified_gw": 9}))
         self.assertEqual(decide.load_state(self.root).last_notified_gw, 9)
+        (self.root / "data" / "league.json").write_text(json.dumps({"last_notified_gw": 12}))
+        self.assertEqual(decide.load_state(self.root).last_notified_gw, 12)
 
 
 if __name__ == "__main__":

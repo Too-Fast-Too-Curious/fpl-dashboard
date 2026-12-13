@@ -438,7 +438,11 @@ def _run(env, api, line, root, now):
         return _read_dict(path) != obj
 
     data = root / "data"
-    if changed(data / "league.json", league):
+    league_doc = export.league_json(
+        {"max_gw": gw, "last_notified_gw": state.last_notified_gw,
+         "last_live_gw": state.last_live_gw,
+         "last_live_finished_count": state.last_live_finished_count}, league)
+    if changed(data / "league.json", league_doc):
         files["league"] = stamp
     if changed(data / "season" / "teams.json", teams_out):
         files["season_teams"] = stamp

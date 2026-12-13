@@ -7,14 +7,14 @@ export type LoadState =
   | { status: 'error' }
   | { status: 'ready'; data: LeagueData; updatedAt: Date | null };
 
-/** Fetch data.json relative to the deploy base path, with cache-busting. */
+/** Fetch data/league.json relative to the deploy base path, with cache-busting. */
 export function useLeagueData(): { state: LoadState; reload: () => void } {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [nonce, setNonce] = useState(0);
 
   useEffect(() => {
     const ctrl = new AbortController();
-    const url = `${dataUrl('data.json')}?t=${Date.now()}`;
+    const url = `${dataUrl('data/league.json')}?t=${Date.now()}`;
     fetch(url, { signal: ctrl.signal, cache: 'no-store' })
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -25,7 +25,7 @@ export function useLeagueData(): { state: LoadState; reload: () => void } {
       })
       .catch((err: unknown) => {
         if (ctrl.signal.aborted) return;
-        console.error('Failed to load data.json', err);
+        console.error('Failed to load data/league.json', err);
         setState({ status: 'error' });
       });
     return () => ctrl.abort();

@@ -85,7 +85,7 @@
 
     async function init() {
       try {
-        const res = await fetch('data.json?t=' + Date.now());
+        const res = await fetch('data/league.json?t=' + Date.now());
         fplData = await res.json();
         document.getElementById('leagueTitle').innerText = fplData.league_name + ' ☕';
 
@@ -99,7 +99,7 @@
         renderSeasonCoffeeStats();
         renderDashboard();
       } catch (e) {
-        document.getElementById('standingsBody').innerHTML = '<tr><td colspan="6">ยังไม่มีไฟล์ data.json กรุณากด Run workflow ในแท็บ Actions ของ GitHub ก่อนครับ</td></tr>';
+        document.getElementById('standingsBody').innerHTML = '<tr><td colspan="6">ยังไม่มีไฟล์ data/league.json กรุณากด Run workflow ในแท็บ Actions ของ GitHub ก่อนครับ</td></tr>';
       }
     }
 

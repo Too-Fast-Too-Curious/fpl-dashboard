@@ -1,4 +1,7 @@
-"""Writes the split data files under ``data/`` and the legacy ``data.json``.
+"""Writes every published data file under ``data/`` (see ``data/README.md``).
+
+The league summary lives in ``data/league.json`` (formerly the root ``data.json``);
+the bot never writes a root ``data.json``.
 
 Standard library only; Python 3.10 compatible.
 
@@ -9,9 +12,10 @@ Public API
 - ``gw_file(gw, fixtures, live_rows, picks_by_manager, transfers_by_manager, elements,
   teams, live, *, updated_at=None, final=None) -> dict`` (contract:
   ideas/ux-ui-enhance/phase2-design.md, "Data contract")
-- ``legacy_data_json(meta, league) -> dict`` and ``write_legacy(root, meta, league)``
+- ``league_json(meta, league) -> dict`` and ``write_league(root, meta, league)``
+  (``data/league.json``; history keeps raw/hit/net/total plus ``captain`` when known)
 - ``export_all(root, *, meta, league, teams, season_fixtures, gw_files,
-  finalized_gws) -> list[Path]`` (changed paths; also refreshes ``data.json``)
+  finalized_gws) -> list[Path]`` (changed paths; also refreshes ``data/league.json``)
 - ``backfill_gw_files(root, gws, build_gw, *, limit=5) -> list[int]``: for Task 7.
   ``build_gw(n) -> dict`` fetches picks and transfers for GW ``n`` and returns
   ``gw_file(...)``. GWs in ``gws`` (ascending) whose ``data/gw/{n}.json`` is missing
@@ -39,7 +43,8 @@ from fpl.live import provisional_bonus, rank_live
 
 SCHEMA_VERSION = 1
 BANGKOK = timezone(timedelta(hours=7))
-_LEGACY_HISTORY_KEYS = ("raw", "hit", "net", "total")
+_LEAGUE_HISTORY_KEYS = ("raw", "hit", "net", "total")
+_LEAGUE_HISTORY_OPTIONAL = ("captain",)
 
 
 def _dumps(obj):
@@ -82,15 +87,16 @@ def build_meta(*, max_gw, last_notified_gw, last_live_gw, last_live_finished_cou
     return meta
 
 
-# ---- legacy data.json -------------------------------------------------------
+# ---- data/league.json -------------------------------------------------------
 
-def legacy_data_json(meta, league):
+def league_json(meta, league):
     managers = []
     for m in league["managers"]:
-        history = {
-            gw: {k: rec[k] for k in _LEGACY_HISTORY_KEYS}
-            for gw, rec in (m.get("history") or {}).items()
-        }
+        history = {}
+        for gw, rec in (m.get("history") or {}).items():
+            row = {k: rec[k] for k in _LEAGUE_HISTORY_KEYS}
+            row.update({k: rec[k] for k in _LEAGUE_HISTORY_OPTIONAL if rec.get(k)})
+            history[gw] = row
         managers.append({"id": m["id"], "team_name": m["team_name"],
                          "player_name": m["player_name"], "history": history})
     return {
@@ -103,9 +109,9 @@ def legacy_data_json(meta, league):
     }
 
 
-def write_legacy(root, meta, league):
+def write_league(root, meta, league):
     """Same bytes as fetch_fpl.py's ``json.dump(..., indent=2)``: no trailing newline."""
-    return _write_text(Path(root) / "data.json", _dumps(legacy_data_json(meta, league)))
+    return _write_text(Path(root) / "data" / "league.json", _dumps(league_json(meta, league)))
 
 
 # ---- data/gw/{n}.json -------------------------------------------------------
@@ -256,12 +262,11 @@ def export_all(root, *, meta, league, teams, season_fixtures, gw_files, finalize
         if n in finalized_gws and _is_final_file(path):
             continue
         put(path, gw_files[n])
-    put(data / "league.json", league)
     put(data / "season" / "teams.json", teams)
     put(data / "season" / "fixtures.json", season_fixtures)
     put(data / "meta.json", meta)
-    if write_legacy(root, meta, league):
-        changed.append(root / "data.json")
+    if write_league(root, meta, league):
+        changed.append(data / "league.json")
     return changed
 
 

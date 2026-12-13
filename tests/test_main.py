@@ -144,7 +144,8 @@ class MainTest(unittest.TestCase):
                 "last_notified_gw": last_notified, "last_live_gw": 0,
                 "last_live_finished_count": 0, "managers": []}
         body.update(extra)
-        (self.root / "data.json").write_text(json.dumps(body))
+        (self.root / "data").mkdir(exist_ok=True)
+        (self.root / "data" / "league.json").write_text(json.dumps(body))
 
     def run_main(self, api, line, env=None, now=MORNING):
         buf = io.StringIO()
@@ -167,12 +168,12 @@ class MainTest(unittest.TestCase):
     def test_fpl_failure_sends_nothing_writes_nothing(self):
         for name in ("bootstrap", "standings", "picks"):
             self.seed_state(last_notified=14)
-            before = (self.root / "data.json").read_text()
+            before = (self.root / "data" / "league.json").read_text()
             line = FakeLine()
             out = self.run_main(FakeApi(finished_events={15}, fail=name), line)
             self.assertEqual(line.pushed, [], name)
-            self.assertFalse((self.root / "data").exists(), name)
-            self.assertEqual((self.root / "data.json").read_text(), before, name)
+            self.assertFalse((self.root / "data" / "meta.json").exists(), name)
+            self.assertEqual((self.root / "data" / "league.json").read_text(), before, name)
             self.assertIn("nothing sent", out)
 
     def test_final_push_success_advances_state_and_exports(self):
@@ -192,9 +193,9 @@ class MainTest(unittest.TestCase):
             json.loads((self.root / "data" / rel).read_text())
         gw = json.loads((self.root / "data" / "gw" / "15.json").read_text())
         self.assertTrue(gw["final"])
-        legacy = json.loads((self.root / "data.json").read_text())
-        self.assertEqual(legacy["last_notified_gw"], 15)
+        self.assertFalse((self.root / "data.json").exists())
         league = json.loads((self.root / "data" / "league.json").read_text())
+        self.assertEqual(league["last_notified_gw"], 15)
         self.assertIn("captain", league["managers"][0]["history"]["15"])
 
     def test_backfill_capped_at_five_per_run(self):
@@ -217,14 +218,14 @@ class MainTest(unittest.TestCase):
 
     def test_dry_run_writes_nothing_and_pushes_nothing(self):
         self.seed_state(last_notified=14)
-        before = (self.root / "data.json").read_text()
+        before = (self.root / "data" / "league.json").read_text()
         line = FakeLine()
         env = dict(self.env, DRY_RUN="1")
         out = self.run_main(FakeApi(finished_events={15}, fixtures_state="all_done"),
                             line, env=env)
         self.assertEqual(line.pushed, [])
-        self.assertFalse((self.root / "data").exists())
-        self.assertEqual((self.root / "data.json").read_text(), before)
+        self.assertFalse((self.root / "data" / "meta.json").exists())
+        self.assertEqual((self.root / "data" / "league.json").read_text(), before)
         self.assertIn("DRY_RUN", out)
         self.assertIn("Team", out)
 

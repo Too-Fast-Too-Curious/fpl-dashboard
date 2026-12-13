@@ -15,6 +15,8 @@ npm run preview      # serve dist/ locally
 
 ## Data
 
-The page fetches `data.json` (and optionally `data/supporters.json`) next to `index.html`.
-`data.json` is produced by the bot at the repo root and contains real names, so the local copy
-`public/data.json` is git-ignored. To refresh it for local work: `cp ../data.json public/data.json`.
+The page fetches `data/league.json` (plus `data/gw/*.json`, `data/season/*.json` and
+`data/supporters.json`) relative to `index.html`. All of it lives in the repo-root `data/` folder
+(see `../data/README.md`) and contains real names, so the local copy `public/data/` is git-ignored.
+`npm run dev` and `npm run preview` mirror `../data` into `public/data` first (stale files are
+pruned); to refresh by hand: `node scripts/copy-data.mjs`.

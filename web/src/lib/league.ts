@@ -152,12 +152,12 @@ export function clampGw(value: unknown, maxGw: number): number {
   return Math.min(Math.max(Math.trunc(n), 1), Math.max(maxGw, 1));
 }
 
-/** Minimal runtime shape check so a broken data.json shows the error state instead of crashing. */
+/** Minimal runtime shape check so a broken league.json shows the error state instead of crashing. */
 export function parseLeagueData(json: unknown): LeagueData {
-  if (!json || typeof json !== 'object') throw new Error('data.json is not an object');
+  if (!json || typeof json !== 'object') throw new Error('data/league.json is not an object');
   const d = json as Partial<LeagueData>;
   if (!Array.isArray(d.managers) || typeof d.max_gw !== 'number') {
-    throw new Error('data.json is missing managers or max_gw');
+    throw new Error('data/league.json is missing managers or max_gw');
   }
   return {
     league_name: typeof d.league_name === 'string' ? d.league_name : 'FPL League',

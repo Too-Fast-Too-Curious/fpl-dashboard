@@ -149,7 +149,7 @@ class LegacyTest(unittest.TestCase):
     }
   ]
 }"""
-        got = json.dumps(export.legacy_data_json(meta, league),
+        got = json.dumps(export.league_json(meta, league),
                          ensure_ascii=False, indent=2)
         self.assertEqual(got, expected)
 
@@ -158,16 +158,38 @@ class LegacyTest(unittest.TestCase):
                 "last_live_finished_count": 0}
         league = {"league_name": "L", "managers": [
             {"id": 7, "team_name": "Newcomers", "player_name": "Manager Seven"}]}
-        out = export.legacy_data_json(meta, league)
+        out = export.league_json(meta, league)
         self.assertEqual(out["managers"][0]["history"], {})
 
-    def test_write_legacy_has_no_trailing_newline(self):
+    def test_league_json_keeps_captain_when_known(self):
+        meta = {"max_gw": 1, "last_notified_gw": 0, "last_live_gw": 0,
+                "last_live_finished_count": 0}
+        league = {"league_name": "L", "managers": [
+            {"id": 1, "team_name": "T", "player_name": "P",
+             "history": {"1": {"raw": 1, "hit": 0, "net": 1, "total": 1,
+                               "captain": "Synthetic Player"},
+                         "2": {"raw": 2, "hit": 0, "net": 2, "total": 3}}}]}
+        hist = export.league_json(meta, league)["managers"][0]["history"]
+        self.assertEqual(hist["1"]["captain"], "Synthetic Player")
+        self.assertNotIn("captain", hist["2"])
+
+    def test_league_json_written_under_data_not_root(self):
         meta = {"max_gw": 1, "last_notified_gw": 0, "last_live_gw": 0,
                 "last_live_finished_count": 0}
         with tempfile.TemporaryDirectory() as d:
-            self.assertTrue(export.write_legacy(Path(d), meta,
+            root = Path(d)
+            self.assertTrue(export.write_league(root, meta,
                                                 {"league_name": "L", "managers": []}))
-            self.assertFalse((Path(d) / "data.json").read_text().endswith("\n"))
+            self.assertTrue((root / "data" / "league.json").exists())
+            self.assertFalse((root / "data.json").exists())
+
+    def test_write_league_has_no_trailing_newline(self):
+        meta = {"max_gw": 1, "last_notified_gw": 0, "last_live_gw": 0,
+                "last_live_finished_count": 0}
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(export.write_league(Path(d), meta,
+                                                {"league_name": "L", "managers": []}))
+            self.assertFalse((Path(d) / "data" / "league.json").read_text().endswith("\n"))
 
 
 class MetaTest(unittest.TestCase):
@@ -205,7 +227,8 @@ class ExportAllTest(unittest.TestCase):
             self.assertIn(root / "data" / "gw" / "15.json", changed)
             self.assertTrue((root / "data" / "meta.json").exists())
             self.assertTrue((root / "data" / "season" / "teams.json").exists())
-            self.assertTrue((root / "data.json").exists())
+            self.assertTrue((root / "data" / "league.json").exists())
+            self.assertFalse((root / "data.json").exists())
 
     def test_finalized_gw_nonfinal_file_is_overwritten(self):
         with tempfile.TemporaryDirectory() as d:
