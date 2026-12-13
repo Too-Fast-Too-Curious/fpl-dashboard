@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 15,
-  "updated_at": "2026-12-13T21:53:12+07:00",
+  "updated_at": "2026-12-13T22:03:41+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -320,7 +320,7 @@
         ],
         [
           60,
-          1
+          2
         ]
       ]
     },
@@ -694,7 +694,7 @@
       "team": 3,
       "pos": 2,
       "code": 463981,
-      "pts": 8,
+      "pts": 9,
       "min": 45,
       "owners": [
         8145626
@@ -719,15 +719,15 @@
             ],
             [
               "bonus",
-              1,
-              1
+              2,
+              2
             ]
           ]
         }
       ],
       "st": {
-        "bps": 17,
-        "defensive_contribution": 7,
+        "bps": 20,
+        "defensive_contribution": 9,
         "expected_goals": 0.59,
         "expected_assists": 0.01,
         "expected_goals_conceded": 1.6
@@ -968,7 +968,7 @@
       ],
       "st": {
         "bps": 11,
-        "defensive_contribution": 1,
+        "defensive_contribution": 2,
         "expected_goals": 0.09,
         "expected_assists": 0.06,
         "expected_goals_conceded": 0.17
