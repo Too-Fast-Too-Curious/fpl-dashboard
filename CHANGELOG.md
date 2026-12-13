@@ -7,6 +7,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-13
+
+### Changed
+
+- The workflow uses `actions/configure-pages@v6` and `actions/upload-pages-artifact@v5`, which run
+  on Node 24; the older versions ran on the deprecated Node 20 and logged a warning on every run.
+
 ## [1.4.0] - 2026-12-13
 
 ### Added
@@ -145,7 +152,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/pksng/fpl-dashboard/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/pksng/fpl-dashboard/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/pksng/fpl-dashboard/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/pksng/fpl-dashboard/compare/v1.1.1...v1.2.0
