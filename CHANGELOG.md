@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The workflow uses `actions/deploy-pages@v5` (Node 24), the last action that still logged the
+  Node 20 deprecation warning.
+
 ## [1.4.1] - 2026-12-13
 
 ### Changed
