@@ -1965,3 +1965,21 @@ button {
     transform: translateX(100%);
   }
 }
+
+.app-footer {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 16px;
+}
+.app-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 12px;
+  color: var(--fg-muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+.app-footer a:hover {
+  text-decoration: underline;
+}

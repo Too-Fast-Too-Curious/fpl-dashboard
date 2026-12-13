@@ -12,6 +12,7 @@ import { useUrlState, type Tab } from './lib/useUrlState';
 import { FixturesTab } from './components/FixturesTab';
 import { GwStepper } from './components/GwStepper';
 import { Header } from './components/Header';
+import { APP_VERSION, RELEASE_URL } from './lib/version';
 import { SquadSheet } from './components/SquadSheet';
 import { SeasonPanel } from './components/SeasonPanel';
 import { ErrorState, Skeleton } from './components/States';
@@ -63,6 +64,9 @@ function Shell({ header, children }: { header: ReactNode; children: ReactNode })
         <div className="wrap">{header}</div>
       </header>
       <main className="wrap main">{children}</main>
+      <footer className="wrap app-footer">
+        <a href={RELEASE_URL}>v{APP_VERSION}</a>
+      </footer>
     </>
   );
 }
