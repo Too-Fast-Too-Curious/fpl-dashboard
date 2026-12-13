@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "season": "2026-27",
+  "teams": [
+    {
+      "id": 1,
+      "short": "ARS",
+      "name": "Arsenal",
+      "code": 3
+    },
+    {
+      "id": 2,
+      "short": "AVL",
+      "name": "Aston Villa",
+      "code": 7
+    },
+    {
+      "id": 3,
+      "short": "BOU",
+      "name": "Bournemouth",
+      "code": 91
+    },
+    {
+      "id": 4,
+      "short": "BRE",
+      "name": "Brentford",
+      "code": 94
+    },
+    {
+      "id": 5,
+      "short": "BHA",
+      "name": "Brighton",
+      "code": 36
+    },
+    {
+      "id": 6,
+      "short": "CHE",
+      "name": "Chelsea",
+      "code": 8
+    },
+    {
+      "id": 7,
+      "short": "COV",
+      "name": "Coventry City",
+      "code": 9
+    },
+    {
+      "id": 8,
+      "short": "CRY",
+      "name": "Crystal Palace",
+      "code": 31
+    },
+    {
+      "id": 9,
+      "short": "EVE",
+      "name": "Everton",
+      "code": 11
+    },
+    {
+      "id": 10,
+      "short": "FUL",
+      "name": "Fulham",
+      "code": 54
+    },
+    {
+      "id": 11,
+      "short": "HUL",
+      "name": "Hull City",
+      "code": 88
+    },
+    {
+      "id": 12,
+      "short": "IPS",
+      "name": "Ipswich Town",
+      "code": 40
+    },
+    {
+      "id": 13,
+      "short": "LEE",
+      "name": "Leeds",
+      "code": 2
+    },
+    {
+      "id": 14,
+      "short": "LIV",
+      "name": "Liverpool",
+      "code": 14
+    },
+    {
+      "id": 15,
+      "short": "MCI",
+      "name": "Man City",
+      "code": 43
+    },
+    {
+      "id": 16,
+      "short": "MUN",
+      "name": "Man Utd",
+      "code": 1
+    },
+    {
+      "id": 17,
+      "short": "NEW",
+      "name": "Newcastle",
+      "code": 4
+    },
+    {
+      "id": 18,
+      "short": "NFO",
+      "name": "Nott'm Forest",
+      "code": 17
+    },
+    {
+      "id": 19,
+      "short": "TOT",
+      "name": "Spurs",
+      "code": 6
+    },
+    {
+      "id": 20,
+      "short": "SUN",
+      "name": "Sunderland",
+      "code": 56
+    }
+  ]
+}

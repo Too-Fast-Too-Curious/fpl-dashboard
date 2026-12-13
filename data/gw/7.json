@@ -1,0 +1,2570 @@
+{
+  "schema_version": 1,
+  "gw": 7,
+  "updated_at": "2026-12-13T12:54:33+07:00",
+  "final": true,
+  "teams": {
+    "1": {
+      "short": "ARS",
+      "name": "Arsenal",
+      "code": 3
+    },
+    "2": {
+      "short": "AVL",
+      "name": "Aston Villa",
+      "code": 7
+    },
+    "3": {
+      "short": "BOU",
+      "name": "Bournemouth",
+      "code": 91
+    },
+    "4": {
+      "short": "BRE",
+      "name": "Brentford",
+      "code": 94
+    },
+    "5": {
+      "short": "BHA",
+      "name": "Brighton",
+      "code": 36
+    },
+    "6": {
+      "short": "CHE",
+      "name": "Chelsea",
+      "code": 8
+    },
+    "7": {
+      "short": "COV",
+      "name": "Coventry City",
+      "code": 9
+    },
+    "8": {
+      "short": "CRY",
+      "name": "Crystal Palace",
+      "code": 31
+    },
+    "9": {
+      "short": "EVE",
+      "name": "Everton",
+      "code": 11
+    },
+    "10": {
+      "short": "FUL",
+      "name": "Fulham",
+      "code": 54
+    },
+    "11": {
+      "short": "HUL",
+      "name": "Hull City",
+      "code": 88
+    },
+    "12": {
+      "short": "IPS",
+      "name": "Ipswich Town",
+      "code": 40
+    },
+    "13": {
+      "short": "LEE",
+      "name": "Leeds",
+      "code": 2
+    },
+    "14": {
+      "short": "LIV",
+      "name": "Liverpool",
+      "code": 14
+    },
+    "15": {
+      "short": "MCI",
+      "name": "Man City",
+      "code": 43
+    },
+    "16": {
+      "short": "MUN",
+      "name": "Man Utd",
+      "code": 1
+    },
+    "17": {
+      "short": "NEW",
+      "name": "Newcastle",
+      "code": 4
+    },
+    "18": {
+      "short": "NFO",
+      "name": "Nott'm Forest",
+      "code": 17
+    },
+    "19": {
+      "short": "TOT",
+      "name": "Spurs",
+      "code": 6
+    },
+    "20": {
+      "short": "SUN",
+      "name": "Sunderland",
+      "code": 56
+    }
+  },
+  "fixtures": [
+    {
+      "id": 64,
+      "ko": "2026-10-17T11:30:00Z",
+      "home": 9,
+      "away": 6,
+      "home_score": 0,
+      "away_score": 2,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          156,
+          2
+        ]
+      ],
+      "assists": [
+        [
+          148,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          156,
+          3
+        ],
+        [
+          148,
+          2
+        ],
+        [
+          28,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 62,
+      "ko": "2026-10-17T14:00:00Z",
+      "home": 4,
+      "away": 14,
+      "home_score": 1,
+      "away_score": 2,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          86,
+          1
+        ],
+        [
+          377,
+          1
+        ],
+        [
+          379,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          106,
+          1
+        ],
+        [
+          366,
+          1
+        ],
+        [
+          627,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          86,
+          2
+        ],
+        [
+          379,
+          3
+        ],
+        [
+          377,
+          2
+        ]
+      ]
+    },
+    {
+      "id": 65,
+      "ko": "2026-10-17T14:00:00Z",
+      "home": 10,
+      "away": 11,
+      "home_score": 1,
+      "away_score": 0,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          261,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          265,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          261,
+          3
+        ],
+        [
+          258,
+          2
+        ],
+        [
+          254,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 67,
+      "ko": "2026-10-17T14:00:00Z",
+      "home": 15,
+      "away": 12,
+      "home_score": 3,
+      "away_score": 2,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          411,
+          2
+        ],
+        [
+          398,
+          1
+        ],
+        [
+          562,
+          1
+        ],
+        [
+          640,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          237,
+          1
+        ],
+        [
+          400,
+          1
+        ],
+        [
+          406,
+          1
+        ],
+        [
+          315,
+          1
+        ],
+        [
+          592,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          411,
+          3
+        ],
+        [
+          398,
+          2
+        ],
+        [
+          400,
+          1
+        ],
+        [
+          406,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 68,
+      "ko": "2026-10-17T16:30:00Z",
+      "home": 17,
+      "away": 2,
+      "home_score": 0,
+      "away_score": 1,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          53,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          54,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          53,
+          3
+        ],
+        [
+          597,
+          2
+        ],
+        [
+          33,
+          1
+        ],
+        [
+          37,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 61,
+      "ko": "2026-10-18T13:00:00Z",
+      "home": 3,
+      "away": 20,
+      "home_score": 2,
+      "away_score": 0,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          68,
+          1
+        ],
+        [
+          79,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          79,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          79,
+          3
+        ],
+        [
+          68,
+          2
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          566,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 63,
+      "ko": "2026-10-18T13:00:00Z",
+      "home": 5,
+      "away": 8,
+      "home_score": 5,
+      "away_score": 0,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          123,
+          1
+        ],
+        [
+          127,
+          1
+        ],
+        [
+          129,
+          1
+        ],
+        [
+          138,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          114,
+          1
+        ],
+        [
+          124,
+          1
+        ],
+        [
+          129,
+          1
+        ],
+        [
+          138,
+          1
+        ],
+        [
+          504,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          138,
+          3
+        ],
+        [
+          129,
+          2
+        ],
+        [
+          114,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 66,
+      "ko": "2026-10-18T13:00:00Z",
+      "home": 13,
+      "away": 16,
+      "home_score": 1,
+      "away_score": 1,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          346,
+          1
+        ],
+        [
+          427,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          334,
+          1
+        ],
+        [
+          43,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          346,
+          3
+        ],
+        [
+          43,
+          2
+        ],
+        [
+          427,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 69,
+      "ko": "2026-10-18T15:30:00Z",
+      "home": 18,
+      "away": 1,
+      "home_score": 0,
+      "away_score": 1,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          16,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          13,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          1,
+          3
+        ],
+        [
+          13,
+          3
+        ],
+        [
+          31,
+          3
+        ]
+      ]
+    },
+    {
+      "id": 70,
+      "ko": "2026-10-19T19:00:00Z",
+      "home": 19,
+      "away": 7,
+      "home_score": 3,
+      "away_score": 1,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          401,
+          1
+        ],
+        [
+          508,
+          1
+        ],
+        [
+          515,
+          1
+        ],
+        [
+          183,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          502,
+          1
+        ],
+        [
+          512,
+          1
+        ],
+        [
+          526,
+          1
+        ],
+        [
+          194,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          401,
+          3
+        ],
+        [
+          515,
+          2
+        ],
+        [
+          512,
+          1
+        ]
+      ]
+    }
+  ],
+  "players": [
+    {
+      "el": 1,
+      "name": "Raya",
+      "team": 1,
+      "pos": 1,
+      "code": 154561,
+      "pts": 9,
+      "min": 90,
+      "owners": [
+        2480809,
+        2962757,
+        4841479,
+        5082652,
+        7523204
+      ],
+      "captains": [],
+      "bench": [
+        2962757
+      ]
+    },
+    {
+      "el": 4,
+      "name": "Gabriel",
+      "team": 1,
+      "pos": 2,
+      "code": 226597,
+      "pts": 8,
+      "min": 90,
+      "owners": [],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 8,
+      "name": "Calafiori",
+      "team": 1,
+      "pos": 2,
+      "code": 466075,
+      "pts": 6,
+      "min": 90,
+      "owners": [
+        165116,
+        2480809,
+        2575232,
+        2962757,
+        4841479,
+        5082652,
+        7523204,
+        8145626
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 12,
+      "name": "Saka",
+      "team": 1,
+      "pos": 3,
+      "code": 223340,
+      "pts": 3,
+      "min": 90,
+      "owners": [
+        4841479,
+        5082652
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 15,
+      "name": "Ødegaard",
+      "team": 1,
+      "pos": 3,
+      "code": 184029,
+      "pts": 3,
+      "min": 90,
+      "owners": [
+        2480809,
+        2575232,
+        2962757,
+        7523204
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 40,
+      "name": "Rogers",
+      "team": 6,
+      "pos": 3,
+      "code": 244850,
+      "pts": 2,
+      "min": 90,
+      "owners": [
+        165116,
+        2480809,
+        2962757,
+        4841479,
+        5082652,
+        7523204,
+        8145626
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 69,
+      "name": "Scott",
+      "team": 3,
+      "pos": 3,
+      "code": 503139,
+      "pts": 0,
+      "min": 0,
+      "owners": [
+        2480809
+      ],
+      "captains": [],
+      "bench": [
+        2480809
+      ]
+    },
+    {
+      "el": 82,
+      "name": "Kelleher",
+      "team": 4,
+      "pos": 1,
+      "code": 200720,
+      "pts": 2,
+      "min": 90,
+      "owners": [
+        2480809
+      ],
+      "captains": [],
+      "bench": [
+        2480809
+      ]
+    },
+    {
+      "el": 94,
+      "name": "Schade",
+      "team": 4,
+      "pos": 3,
+      "code": 513418,
+      "pts": 0,
+      "min": 45,
+      "owners": [
+        5082652,
+        8145626
+      ],
+      "captains": [],
+      "bench": [
+        8145626
+      ]
+    },
+    {
+      "el": 109,
+      "name": "Verbruggen",
+      "team": 5,
+      "pos": 1,
+      "code": 489639,
+      "pts": 6,
+      "min": 90,
+      "owners": [
+        165116,
+        2575232,
+        8145626
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 115,
+      "name": "De Cuyper",
+      "team": 5,
+      "pos": 2,
+      "code": 465730,
+      "pts": 6,
+      "min": 90,
+      "owners": [
+        165116,
+        2480809,
+        2962757,
+        4841479,
+        5082652,
+        7523204,
+        8145626
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 124,
+      "name": "Groß",
+      "team": 5,
+      "pos": 3,
+      "code": 60307,
+      "pts": 5,
+      "min": 70,
+      "owners": [
+        2480809,
+        2575232,
+        4841479,
+        7523204,
+        8145626
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 138,
+      "name": "Kostoulas",
+      "team": 5,
+      "pos": 4,
+      "code": 647850,
+      "pts": 12,
+      "min": 70,
+      "owners": [
+        2962757
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 154,
+      "name": "Palmer",
+      "team": 6,
+      "pos": 3,
+      "code": 244851,
+      "pts": 2,
+      "min": 90,
+      "owners": [
+        165116
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 165,
+      "name": "João Pedro",
+      "team": 6,
+      "pos": 4,
+      "code": 475168,
+      "pts": 2,
+      "min": 90,
+      "owners": [
+        165116,
+        2575232,
+        2962757,
+        4841479,
+        5082652,
+        7523204,
+        8145626
+      ],
+      "captains": [
+        2962757,
+        5082652
+      ],
+      "bench": []
+    },
+    {
+      "el": 166,
+      "name": "N.Jackson",
+      "team": 2,
+      "pos": 4,
+      "code": 517052,
+      "pts": 2,
+      "min": 90,
+      "owners": [
+        2480809,
+        5082652
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 204,
+      "name": "Mitchell",
+      "team": 8,
+      "pos": 2,
+      "code": 244723,
+      "pts": 0,
+      "min": 90,
+      "owners": [
+        2575232,
+        2962757
+      ],
+      "captains": [],
+      "bench": [
+        2575232,
+        2962757
+      ]
+    },
+    {
+      "el": 229,
+      "name": "Tarkowski",
+      "team": 9,
+      "pos": 2,
+      "code": 17761,
+      "pts": 0,
+      "min": 90,
+      "owners": [
+        2480809,
+        2962757,
+        5082652
+      ],
+      "captains": [],
+      "bench": [
+        2480809,
+        5082652
+      ]
+    },
+    {
+      "el": 249,
+      "name": "Barry",
+      "team": 9,
+      "pos": 4,
+      "code": 586309,
+      "pts": 2,
+      "min": 90,
+      "owners": [
+        2575232,
+        8145626
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 259,
+      "name": "Diop",
+      "team": 12,
+      "pos": 2,
+      "code": 219924,
+      "pts": 3,
+      "min": 90,
+      "owners": [],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 268,
+      "name": "King",
+      "team": 10,
+      "pos": 3,
+      "code": 577725,
+      "pts": 2,
+      "min": 77,
+      "owners": [
+        4841479
+      ],
+      "captains": [],
+      "bench": [
+        4841479
+      ]
+    },
+    {
+      "el": 277,
+      "name": "Egan",
+      "team": 11,
+      "pos": 2,
+      "code": 108416,
+      "pts": 4,
+      "min": 90,
+      "owners": [
+        165116,
+        2575232,
+        7523204
+      ],
+      "captains": [],
+      "bench": [
+        165116
+      ]
+    },
+    {
+      "el": 279,
+      "name": "Ajayi",
+      "team": 11,
+      "pos": 2,
+      "code": 146426,
+      "pts": 2,
+      "min": 90,
+      "owners": [
+        165116,
+        7523204
+      ],
+      "captains": [],
+      "bench": [
+        165116,
+        7523204
+      ]
+    },
+    {
+      "el": 286,
+      "name": "Belloumi",
+      "team": 11,
+      "pos": 3,
+      "code": 540324,
+      "pts": 2,
+      "min": 90,
+      "owners": [
+        4841479,
+        8145626
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 305,
+      "name": "Davis",
+      "team": 12,
+      "pos": 2,
+      "code": 455084,
+      "pts": 0,
+      "min": 90,
+      "owners": [
+        165116
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 316,
+      "name": "Emersonn",
+      "team": 12,
+      "pos": 4,
+      "code": 543968,
+      "pts": 2,
+      "min": 77,
+      "owners": [
+        5082652
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 330,
+      "name": "Bogle",
+      "team": 13,
+      "pos": 2,
+      "code": 226182,
+      "pts": 2,
+      "min": 90,
+      "owners": [
+        2480809,
+        8145626
+      ],
+      "captains": [],
+      "bench": [
+        8145626
+      ]
+    },
+    {
+      "el": 346,
+      "name": "Calvert-Lewin",
+      "team": 13,
+      "pos": 4,
+      "code": 177815,
+      "pts": 9,
+      "min": 90,
+      "owners": [
+        2480809,
+        2962757
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 352,
+      "name": "Woodman",
+      "team": 14,
+      "pos": 1,
+      "code": 155503,
+      "pts": 0,
+      "min": 0,
+      "owners": [],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 367,
+      "name": "Gakpo",
+      "team": 14,
+      "pos": 3,
+      "code": 243298,
+      "pts": 0,
+      "min": 0,
+      "owners": [
+        7523204
+      ],
+      "captains": [],
+      "bench": [
+        7523204
+      ]
+    },
+    {
+      "el": 379,
+      "name": "Isak",
+      "team": 14,
+      "pos": 4,
+      "code": 219168,
+      "pts": 9,
+      "min": 78,
+      "owners": [],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 384,
+      "name": "Donnarumma",
+      "team": 15,
+      "pos": 1,
+      "code": 204936,
+      "pts": 1,
+      "min": 90,
+      "owners": [
+        2962757
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 391,
+      "name": "Gvardiol",
+      "team": 15,
+      "pos": 2,
+      "code": 477424,
+      "pts": 0,
+      "min": 29,
+      "owners": [
+        2575232,
+        5082652,
+        7523204,
+        8145626
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 397,
+      "name": "Semenyo",
+      "team": 15,
+      "pos": 3,
+      "code": 437730,
+      "pts": 1,
+      "min": 13,
+      "owners": [
+        165116
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 399,
+      "name": "Cherki",
+      "team": 15,
+      "pos": 3,
+      "code": 466052,
+      "pts": 0,
+      "min": 0,
+      "owners": [
+        165116,
+        2575232,
+        7523204,
+        8145626
+      ],
+      "captains": [],
+      "bench": [
+        165116,
+        2575232,
+        7523204,
+        8145626
+      ]
+    },
+    {
+      "el": 400,
+      "name": "Doku",
+      "team": 15,
+      "pos": 3,
+      "code": 248875,
+      "pts": 6,
+      "min": 76,
+      "owners": [
+        2962757
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 411,
+      "name": "Haaland",
+      "team": 15,
+      "pos": 4,
+      "code": 223094,
+      "pts": 13,
+      "min": 90,
+      "owners": [
+        165116,
+        2480809,
+        2575232,
+        4841479,
+        7523204,
+        8145626
+      ],
+      "captains": [
+        165116,
+        2480809,
+        2575232,
+        4841479,
+        7523204,
+        8145626
+      ],
+      "bench": []
+    },
+    {
+      "el": 426,
+      "name": "B.Fernandes",
+      "team": 16,
+      "pos": 3,
+      "code": 141746,
+      "pts": 1,
+      "min": 90,
+      "owners": [],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 427,
+      "name": "Mbeumo",
+      "team": 16,
+      "pos": 3,
+      "code": 446008,
+      "pts": 8,
+      "min": 90,
+      "owners": [
+        2480809,
+        5082652
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 428,
+      "name": "Cunha",
+      "team": 16,
+      "pos": 3,
+      "code": 430871,
+      "pts": 1,
+      "min": 6,
+      "owners": [
+        2962757
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 449,
+      "name": "Hall",
+      "team": 17,
+      "pos": 2,
+      "code": 487838,
+      "pts": 4,
+      "min": 90,
+      "owners": [
+        2480809,
+        2962757,
+        4841479,
+        8145626
+      ],
+      "captains": [],
+      "bench": [
+        2480809,
+        2962757,
+        4841479
+      ]
+    },
+    {
+      "el": 453,
+      "name": "Barnes",
+      "team": 17,
+      "pos": 3,
+      "code": 201666,
+      "pts": 2,
+      "min": 90,
+      "owners": [
+        2575232
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 464,
+      "name": "Wissa",
+      "team": 17,
+      "pos": 4,
+      "code": 216646,
+      "pts": 1,
+      "min": 90,
+      "owners": [
+        7523204
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 469,
+      "name": "N.Williams",
+      "team": 18,
+      "pos": 2,
+      "code": 215136,
+      "pts": 3,
+      "min": 90,
+      "owners": [
+        2575232
+      ],
+      "captains": [],
+      "bench": [
+        2575232
+      ]
+    },
+    {
+      "el": 473,
+      "name": "Aina",
+      "team": 18,
+      "pos": 2,
+      "code": 159506,
+      "pts": 0,
+      "min": 0,
+      "owners": [
+        5082652
+      ],
+      "captains": [],
+      "bench": [
+        5082652
+      ]
+    },
+    {
+      "el": 480,
+      "name": "Gibbs-White",
+      "team": 18,
+      "pos": 3,
+      "code": 222531,
+      "pts": 0,
+      "min": 0,
+      "owners": [
+        2962757,
+        5082652
+      ],
+      "captains": [],
+      "bench": [
+        2962757,
+        5082652
+      ]
+    },
+    {
+      "el": 496,
+      "name": "Kinsky",
+      "team": 19,
+      "pos": 1,
+      "code": 485055,
+      "pts": 2,
+      "min": 90,
+      "owners": [],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 497,
+      "name": "Dubravka",
+      "team": 19,
+      "pos": 1,
+      "code": 67089,
+      "pts": 0,
+      "min": 0,
+      "owners": [
+        5082652
+      ],
+      "captains": [],
+      "bench": [
+        5082652
+      ]
+    },
+    {
+      "el": 504,
+      "name": "Vuskovic",
+      "team": 5,
+      "pos": 2,
+      "code": 610799,
+      "pts": 11,
+      "min": 90,
+      "owners": [
+        4841479
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 542,
+      "name": "E.Le Fée",
+      "team": 20,
+      "pos": 3,
+      "code": 484420,
+      "pts": 4,
+      "min": 90,
+      "owners": [],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 569,
+      "name": "Gonzalo",
+      "team": 10,
+      "pos": 4,
+      "code": 551466,
+      "pts": 2,
+      "min": 84,
+      "owners": [
+        165116,
+        4841479
+      ],
+      "captains": [],
+      "bench": [
+        4841479
+      ]
+    },
+    {
+      "el": 572,
+      "name": "Tzolakis",
+      "team": 11,
+      "pos": 1,
+      "code": 473284,
+      "pts": 3,
+      "min": 90,
+      "owners": [
+        165116,
+        2575232,
+        4841479,
+        7523204,
+        8145626
+      ],
+      "captains": [],
+      "bench": [
+        165116,
+        2575232,
+        4841479,
+        7523204,
+        8145626
+      ]
+    },
+    {
+      "el": 586,
+      "name": "Mendy",
+      "team": 11,
+      "pos": 2,
+      "code": 606930,
+      "pts": 0,
+      "min": 0,
+      "owners": [],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 605,
+      "name": "Yalcouyé",
+      "team": 5,
+      "pos": 3,
+      "code": 611695,
+      "pts": 1,
+      "min": 9,
+      "owners": [
+        165116
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 627,
+      "name": "Barcola",
+      "team": 14,
+      "pos": 3,
+      "code": 482616,
+      "pts": 4,
+      "min": 90,
+      "owners": [
+        2575232
+      ],
+      "captains": [],
+      "bench": []
+    },
+    {
+      "el": 650,
+      "name": "Affengruber",
+      "team": 10,
+      "pos": 2,
+      "code": 442299,
+      "pts": 6,
+      "min": 90,
+      "owners": [
+        4841479
+      ],
+      "captains": [],
+      "bench": []
+    }
+  ],
+  "squads": {
+    "165116": {
+      "picks": [
+        {
+          "el": 109,
+          "pos": 1,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 305,
+          "pos": 2,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 8,
+          "pos": 3,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 115,
+          "pos": 4,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 605,
+          "pos": 5,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 40,
+          "pos": 6,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 154,
+          "pos": 7,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 397,
+          "pos": 8,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 411,
+          "pos": 9,
+          "mult": 2,
+          "c": true,
+          "vc": false
+        },
+        {
+          "el": 569,
+          "pos": 10,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 165,
+          "pos": 11,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 572,
+          "pos": 12,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 399,
+          "pos": 13,
+          "mult": 0,
+          "c": false,
+          "vc": true
+        },
+        {
+          "el": 279,
+          "pos": 14,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 277,
+          "pos": 15,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        }
+      ],
+      "chip": null,
+      "hit": 4,
+      "transfers": {
+        "in": [
+          399,
+          397
+        ],
+        "out": [
+          15,
+          12
+        ]
+      },
+      "autosubs": []
+    },
+    "2480809": {
+      "picks": [
+        {
+          "el": 1,
+          "pos": 1,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 8,
+          "pos": 2,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 115,
+          "pos": 3,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 330,
+          "pos": 4,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 427,
+          "pos": 5,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 40,
+          "pos": 6,
+          "mult": 1,
+          "c": false,
+          "vc": true
+        },
+        {
+          "el": 15,
+          "pos": 7,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 124,
+          "pos": 8,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 411,
+          "pos": 9,
+          "mult": 2,
+          "c": true,
+          "vc": false
+        },
+        {
+          "el": 166,
+          "pos": 10,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 346,
+          "pos": 11,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 82,
+          "pos": 12,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 449,
+          "pos": 13,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 229,
+          "pos": 14,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 69,
+          "pos": 15,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        }
+      ],
+      "chip": null,
+      "hit": 0,
+      "transfers": {
+        "in": [
+          166
+        ],
+        "out": [
+          464
+        ]
+      },
+      "autosubs": []
+    },
+    "2575232": {
+      "picks": [
+        {
+          "el": 109,
+          "pos": 1,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 8,
+          "pos": 2,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 277,
+          "pos": 3,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 391,
+          "pos": 4,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 124,
+          "pos": 5,
+          "mult": 1,
+          "c": false,
+          "vc": true
+        },
+        {
+          "el": 627,
+          "pos": 6,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 15,
+          "pos": 7,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 453,
+          "pos": 8,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 411,
+          "pos": 9,
+          "mult": 3,
+          "c": true,
+          "vc": false
+        },
+        {
+          "el": 249,
+          "pos": 10,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 165,
+          "pos": 11,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 572,
+          "pos": 12,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 399,
+          "pos": 13,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 469,
+          "pos": 14,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 204,
+          "pos": 15,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        }
+      ],
+      "chip": "3xc",
+      "hit": 4,
+      "transfers": {
+        "in": [
+          411,
+          627
+        ],
+        "out": [
+          379,
+          426
+        ]
+      },
+      "autosubs": []
+    },
+    "2962757": {
+      "picks": [
+        {
+          "el": 384,
+          "pos": 1,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 8,
+          "pos": 2,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 229,
+          "pos": 3,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 115,
+          "pos": 4,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 400,
+          "pos": 5,
+          "mult": 1,
+          "c": false,
+          "vc": true
+        },
+        {
+          "el": 428,
+          "pos": 6,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 40,
+          "pos": 7,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 15,
+          "pos": 8,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 138,
+          "pos": 9,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 165,
+          "pos": 10,
+          "mult": 2,
+          "c": true,
+          "vc": false
+        },
+        {
+          "el": 346,
+          "pos": 11,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 1,
+          "pos": 12,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 480,
+          "pos": 13,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 449,
+          "pos": 14,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 204,
+          "pos": 15,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        }
+      ],
+      "chip": null,
+      "hit": 0,
+      "transfers": {
+        "in": [
+          400
+        ],
+        "out": [
+          94
+        ]
+      },
+      "autosubs": []
+    },
+    "4841479": {
+      "picks": [
+        {
+          "el": 1,
+          "pos": 1,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 650,
+          "pos": 2,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 8,
+          "pos": 3,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 115,
+          "pos": 4,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 504,
+          "pos": 5,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 12,
+          "pos": 6,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 40,
+          "pos": 7,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 124,
+          "pos": 8,
+          "mult": 1,
+          "c": false,
+          "vc": true
+        },
+        {
+          "el": 286,
+          "pos": 9,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 165,
+          "pos": 10,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 411,
+          "pos": 11,
+          "mult": 2,
+          "c": true,
+          "vc": false
+        },
+        {
+          "el": 572,
+          "pos": 12,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 449,
+          "pos": 13,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 268,
+          "pos": 14,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 569,
+          "pos": 15,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        }
+      ],
+      "chip": null,
+      "hit": 0,
+      "transfers": {
+        "in": [],
+        "out": []
+      },
+      "autosubs": []
+    },
+    "5082652": {
+      "picks": [
+        {
+          "el": 1,
+          "pos": 1,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 391,
+          "pos": 2,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 8,
+          "pos": 3,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 115,
+          "pos": 4,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 427,
+          "pos": 5,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 40,
+          "pos": 6,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 94,
+          "pos": 7,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 12,
+          "pos": 8,
+          "mult": 1,
+          "c": false,
+          "vc": true
+        },
+        {
+          "el": 316,
+          "pos": 9,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 165,
+          "pos": 10,
+          "mult": 2,
+          "c": true,
+          "vc": false
+        },
+        {
+          "el": 166,
+          "pos": 11,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 497,
+          "pos": 12,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 480,
+          "pos": 13,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 473,
+          "pos": 14,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 229,
+          "pos": 15,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        }
+      ],
+      "chip": null,
+      "hit": 0,
+      "transfers": {
+        "in": [
+          115
+        ],
+        "out": [
+          586
+        ]
+      },
+      "autosubs": []
+    },
+    "7523204": {
+      "picks": [
+        {
+          "el": 1,
+          "pos": 1,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 391,
+          "pos": 2,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 8,
+          "pos": 3,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 115,
+          "pos": 4,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 277,
+          "pos": 5,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 40,
+          "pos": 6,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 15,
+          "pos": 7,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 124,
+          "pos": 8,
+          "mult": 1,
+          "c": false,
+          "vc": true
+        },
+        {
+          "el": 165,
+          "pos": 9,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 411,
+          "pos": 10,
+          "mult": 2,
+          "c": true,
+          "vc": false
+        },
+        {
+          "el": 464,
+          "pos": 11,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 572,
+          "pos": 12,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 367,
+          "pos": 13,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 399,
+          "pos": 14,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 279,
+          "pos": 15,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        }
+      ],
+      "chip": null,
+      "hit": 0,
+      "transfers": {
+        "in": [],
+        "out": []
+      },
+      "autosubs": []
+    },
+    "8145626": {
+      "picks": [
+        {
+          "el": 109,
+          "pos": 1,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 115,
+          "pos": 2,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 449,
+          "pos": 3,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 391,
+          "pos": 4,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 8,
+          "pos": 5,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 40,
+          "pos": 6,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 286,
+          "pos": 7,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 124,
+          "pos": 8,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 249,
+          "pos": 9,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 165,
+          "pos": 10,
+          "mult": 1,
+          "c": false,
+          "vc": true
+        },
+        {
+          "el": 411,
+          "pos": 11,
+          "mult": 2,
+          "c": true,
+          "vc": false
+        },
+        {
+          "el": 572,
+          "pos": 12,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 399,
+          "pos": 13,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 330,
+          "pos": 14,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 94,
+          "pos": 15,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        }
+      ],
+      "chip": "wildcard",
+      "hit": 0,
+      "transfers": {
+        "in": [
+          449,
+          249,
+          165,
+          286,
+          399,
+          94,
+          330,
+          572,
+          109
+        ],
+        "out": [
+          4,
+          346,
+          464,
+          542,
+          15,
+          427,
+          259,
+          352,
+          496
+        ]
+      },
+      "autosubs": []
+    }
+  },
+  "live": {
+    "finished_fixtures": 10,
+    "total_fixtures": 10,
+    "provisional": false,
+    "standings": [
+      {
+        "id": 4841479,
+        "raw": 78,
+        "hit": 0,
+        "net": 78,
+        "captain_points": 26,
+        "tb": [
+          13,
+          5,
+          2
+        ]
+      },
+      {
+        "id": 2480809,
+        "raw": 78,
+        "hit": 0,
+        "net": 78,
+        "captain_points": 26,
+        "tb": [
+          13,
+          2,
+          4
+        ]
+      },
+      {
+        "id": 2575232,
+        "raw": 73,
+        "hit": 4,
+        "net": 69,
+        "captain_points": 39,
+        "tb": [
+          13,
+          5,
+          2
+        ]
+      },
+      {
+        "id": 7523204,
+        "raw": 64,
+        "hit": 0,
+        "net": 64,
+        "captain_points": 26,
+        "tb": [
+          13,
+          5,
+          2
+        ]
+      },
+      {
+        "id": 8145626,
+        "raw": 61,
+        "hit": 0,
+        "net": 61,
+        "captain_points": 26,
+        "tb": [
+          13,
+          2,
+          2
+        ]
+      },
+      {
+        "id": 165116,
+        "raw": 54,
+        "hit": 4,
+        "net": 50,
+        "captain_points": 26,
+        "tb": [
+          13,
+          0,
+          2
+        ]
+      },
+      {
+        "id": 2962757,
+        "raw": 50,
+        "hit": 0,
+        "net": 50,
+        "captain_points": 4,
+        "tb": [
+          2,
+          6,
+          2
+        ]
+      },
+      {
+        "id": 5082652,
+        "raw": 42,
+        "hit": 0,
+        "net": 42,
+        "captain_points": 4,
+        "tb": [
+          2,
+          3,
+          1
+        ]
+      }
+    ]
+  }
+}
