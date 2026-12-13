@@ -7,6 +7,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- The player detail shows other stats that scored no points: BPS, saves, defensive contribution,
+  xG, xA and, for goalkeepers and defenders, xGC (whole GW). The bot writes them as an optional
+  `st` field per player in `data/gw/{n}.json` and adds it to finished gameweeks with the points
+  breakdown.
+
 ## [1.1.1] - 2026-12-13
 
 ### Changed

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { tFor } from '../i18n/I18nProvider';
 import type { GwFile, GwFixture } from './gwFile';
-import { pickNote, playerDetail, statLabel } from './playerDetail';
+import { extraText, pickNote, playerDetail, statLabel } from './playerDetail';
 import { gwSample } from './testdata/gwSample';
 
 const th = tFor('th');
@@ -196,5 +196,48 @@ describe('pickNote', () => {
       mult: 0,
       counted: 0,
     });
+  });
+});
+
+describe('extra stats (no points)', () => {
+  function withStats(el: number, st: Record<string, number>, exp?: NonNullable<GwFile['players'][number]['exp']>): GwFile {
+    const file = withExp();
+    const p = file.players.find((x) => x.el === el)!;
+    p.st = st;
+    if (exp) p.exp = exp;
+    return file;
+  }
+
+  it('lists non-zero stats in a fixed order and drops ones that already scored', () => {
+    const file = withStats(
+      9031,
+      { expected_goals: 1.234, bps: 41, saves: 0, defensive_contribution: 12, expected_goals_conceded: 0.8 },
+      [{ fx: 501, s: [['minutes', 90, 2], ['defensive_contribution', 12, 2]] }],
+    );
+    const d = playerDetail(file, 9031)!;
+    // saves is 0, defensive_contribution scored, xGC is only for GK/DEF (9031 is a forward).
+    expect(d.extras).toEqual([
+      { id: 'bps', value: 41 },
+      { id: 'expected_goals', value: 1.234 },
+    ]);
+    expect(d.extras.map(extraText)).toEqual(['41', '1.23']);
+  });
+
+  it('keeps expected goals conceded for defenders and negative BPS', () => {
+    const d = playerDetail(withStats(9014, { bps: -3, expected_goals_conceded: 1.5 }), 9014)!;
+    expect(d.extras).toEqual([
+      { id: 'bps', value: -3 },
+      { id: 'expected_goals_conceded', value: 1.5 },
+    ]);
+  });
+
+  it('is empty for older files without st', () => {
+    expect(playerDetail(withExp(), 9031)!.extras).toEqual([]);
+  });
+
+  it('has a localized label for each extra stat', () => {
+    for (const id of ['bps', 'expected_goals', 'expected_assists', 'expected_goals_conceded', 'saves']) {
+      expect(statLabel(id, th)).not.toBe(statLabel(id, en));
+    }
   });
 });

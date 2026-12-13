@@ -57,6 +57,8 @@ export interface GwPlayer {
   bench: number[];
   /** Points breakdown per fixture; absent in files written before it was added. */
   exp?: GwExp[];
+  /** Non-zero whole-GW extra stats (bps, saves, expected goals, ...); absent in older files. */
+  st?: Record<string, number>;
 }
 
 export interface GwPick {

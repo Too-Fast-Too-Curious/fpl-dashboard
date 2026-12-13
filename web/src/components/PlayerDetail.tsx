@@ -5,7 +5,15 @@ import { formatDayLabel } from '../i18n/format';
 import { useLocale, useT, type TFn } from '../i18n/I18nProvider';
 import { bangkokTime } from '../lib/fixtures';
 import type { GwFile } from '../lib/gwFile';
-import { pickNote, playerDetail, statLabel, type DetailFixture, type PickNote } from '../lib/playerDetail';
+import {
+  extraText,
+  pickNote,
+  playerDetail,
+  statLabel,
+  type DetailFixture,
+  type PickNote,
+  type PlayerDetail as PlayerDetailModel,
+} from '../lib/playerDetail';
 import type { SquadRow } from '../lib/squad';
 import { lookFor, type Supporters } from '../lib/supporters';
 import { pointsText } from '../lib/squadSheet';
@@ -135,6 +143,7 @@ export function PlayerDetailDialog({ file, el, pick, supporters, onClose }: Prop
               {d.fixtures.map((fx) => (
                 <FixtureBlock key={fx.id} fx={fx} showSum={d.full && d.fixtures.length > 1} t={t} />
               ))}
+              {d.extras.length > 0 && <ExtraStats d={d} t={t} />}
               <p className="pd-row">
                 <span>{t('pd.minutes_total')}</span>
                 <span className="num">{d.played ? d.minutes : <PlayerPoints text="" played={false} />}</span>
@@ -231,6 +240,34 @@ function FixtureBlock({ fx, showSum, t }: { fx: DetailFixture; showSum: boolean;
           )}
         </table>
       )}
+    </section>
+  );
+}
+
+function ExtraStats({ d, t }: { d: PlayerDetailModel; t: TFn }) {
+  const headId = useId();
+  return (
+    <section className="pd-fx pd-extra" aria-labelledby={headId}>
+      <h4 id={headId} className="pd-fx-h">
+        <span>{t('pd.extra_heading')}</span>
+        {d.fixtures.length > 1 && <span className="pd-min">{t('pd.extra_dgw')}</span>}
+      </h4>
+      <table className="pd-table">
+        <thead className="sr-only">
+          <tr>
+            <th scope="col">{t('pd.col_stat')}</th>
+            <th scope="col">{t('pd.col_value')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {d.extras.map((e) => (
+            <tr key={e.id}>
+              <th scope="row">{statLabel(e.id, t)}</th>
+              <td className="num">{extraText(e)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </section>
   );
 }

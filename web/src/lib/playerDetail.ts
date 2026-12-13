@@ -49,6 +49,42 @@ export interface PlayerDetail {
   /** The file carries the per-stat breakdown (`exp`); false for older GW files. */
   full: boolean;
   fixtures: DetailFixture[];
+  /** Whole-GW stats that scored no points (BPS, saves below the threshold, expected goals ...). */
+  extras: DetailExtra[];
+}
+
+export interface DetailExtra {
+  id: string;
+  value: number;
+}
+
+/** Display order of the extra stats; expected goals conceded only for goalkeepers and defenders. */
+const EXTRA_ORDER = [
+  'bps',
+  'saves',
+  'defensive_contribution',
+  'expected_goals',
+  'expected_assists',
+  'expected_goals_conceded',
+] as const;
+
+/** Extra stats to show: non-zero numbers that are not already a scoring line of the breakdown. */
+function extrasOf(pl: GwPlayer): DetailExtra[] {
+  const st = pl.st ?? {};
+  const scored = new Set((pl.exp ?? []).flatMap((x) => x.s.filter((l) => l[2] !== 0).map((l) => l[0])));
+  return EXTRA_ORDER.filter(
+    (id) =>
+      typeof st[id] === 'number' &&
+      Number.isFinite(st[id]) &&
+      st[id] !== 0 &&
+      !scored.has(id) &&
+      (id !== 'expected_goals_conceded' || pl.pos === 1 || pl.pos === 2),
+  ).map((id) => ({ id, value: st[id]! }));
+}
+
+/** Expected stats read with 2 decimals; counts as whole numbers. */
+export function extraText(e: DetailExtra): string {
+  return e.id.startsWith('expected_') ? e.value.toFixed(2) : String(e.value);
 }
 
 const sumFor = (pairs: [number, number][], el: number) => pairs.reduce((n, [e, v]) => (e === el ? n + v : n), 0);
@@ -140,6 +176,7 @@ export function playerDetail(file: GwFile, el: number): PlayerDetail | null {
     played: startedCount > 0,
     full,
     fixtures,
+    extras: extrasOf(pl),
   };
 }
 
@@ -157,6 +194,10 @@ const STAT_KEYS: Record<string, StringKey> = {
   saves: 'stat.saves',
   bonus: 'stat.bonus',
   defensive_contribution: 'stat.defensive_contribution',
+  bps: 'stat.bps',
+  expected_goals: 'stat.expected_goals',
+  expected_assists: 'stat.expected_assists',
+  expected_goals_conceded: 'stat.expected_goals_conceded',
 };
 
 /** Localized label of an FPL stat identifier; an unknown one reads as words ("tackles_won" -> "Tackles won"). */

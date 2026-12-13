@@ -31,9 +31,13 @@ data/
   `minutes` is always kept; other stats only when they scored points. While bonus is not
   confirmed, the provisional bonus that `pts` already includes appears as a `provisional_bonus`
   line, so the lines sum to `pts`. `exp` is `[]` for a blank gameweek or before kickoff. The field
-  is optional and additive (`schema_version` stays 1). The bot adds a missing `exp` to final
-  files (`export.add_breakdowns`, at most 5 GWs a run) and changes nothing else in them; a player
-  whose breakdown does not add up to `pts` keeps none. Readers must still fall back to `fixtures`
+  is optional and additive (`schema_version` stays 1). Each row may also carry `st`, the non-zero
+  whole-GW stats that are shown whether they scored or not (`bps`, `saves`,
+  `defensive_contribution`, `expected_goals`, `expected_assists`, `expected_goals_conceded`;
+  expected stats as numbers to 2 decimals), e.g. `{"bps": 14, "saves": 3}`; `{}` when the player
+  did not play. The bot adds a missing `exp` and `st` to final files (`export.add_breakdowns`, at
+  most 5 GWs a run) and changes nothing else in them; a player whose breakdown does not add up
+  to `pts` keeps no `exp`. Readers must still fall back to `fixtures`
   (goals, assists, bonus) and `min` when `exp` is absent.
 
 Rules:

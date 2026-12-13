@@ -186,6 +186,31 @@ def _explain(entry, provisional):
     return out
 
 
+# Whole-GW stats shown next to the points breakdown, whether they scored or not.
+EXTRA_STATS = ("bps", "saves", "defensive_contribution", "expected_goals",
+               "expected_assists", "expected_goals_conceded")
+
+
+def _extra_stats(stats):
+    """Non-zero ``EXTRA_STATS`` of a player who played, from the live ``stats`` (whole GW, so a
+    double gameweek is summed). Expected stats come as strings ("0.45") and are stored as numbers
+    rounded to 2 decimals. Empty when the player has not played."""
+    stats = stats or {}
+    if not stats.get("minutes"):
+        return {}
+    out = {}
+    for key in EXTRA_STATS:
+        raw = stats.get(key)
+        try:
+            value = float(raw) if isinstance(raw, str) else raw
+        except ValueError:
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not value:
+            continue
+        out[key] = round(value, 2) if isinstance(value, float) else value
+    return out
+
+
 def gw_file(gw, fixtures, live_rows, picks_by_manager, transfers_by_manager,
             elements, teams, live, *, updated_at=None, final=None):
     elements, teams = _by_id(elements), _by_id(teams)
@@ -244,6 +269,7 @@ def gw_file(gw, fixtures, live_rows, picks_by_manager, transfers_by_manager,
             "owners": owners.get(el, []), "captains": captains.get(el, []),
             "bench": bench.get(el, []),
             "exp": _explain(entry, {} if bonus_in else provisional_fx.get(el, {})),
+            "st": _extra_stats(stats),
         })
 
     team_ids = {fx["team_h"] for fx in gw_fixtures} | {fx["team_a"] for fx in gw_fixtures}
@@ -315,13 +341,15 @@ def gw_file_complete(data):
 
 def _needs_breakdown(data):
     return (isinstance(data, dict) and data.get("final") is True
-            and any(isinstance(p, dict) and "exp" not in p for p in data.get("players") or []))
+            and any(isinstance(p, dict) and ("exp" not in p or "st" not in p)
+                    for p in data.get("players") or []))
 
 
 def add_breakdowns(root, gws, live_of, *, limit=5):
-    """Add the ``exp`` points breakdown to final GW files written before it existed.
+    """Add the ``exp`` points breakdown and ``st`` extra stats to final GW files written before
+    they existed.
 
-    Only the missing ``exp`` of each player is added; every other field stays as it is, so a
+    Only a player's missing ``exp`` and ``st`` are added; every other field stays as it is, so a
     frozen file is never otherwise rewritten. ``live_of(n)`` returns ``{element id: live
     element}`` for GW ``n``, or None to stop (for example after an API error). A player's breakdown is added only when its points add up to the
     stored ``pts`` (a final GW has no provisional bonus); otherwise that player keeps none and
@@ -345,11 +373,15 @@ def add_breakdowns(root, gws, live_of, *, limit=5):
         if live is None:
             break
         for p in data["players"]:
-            if not isinstance(p, dict) or "exp" in p:
+            if not isinstance(p, dict):
                 continue
-            exp = _explain(live.get(p.get("el")), {})
-            if sum(line[2] for item in exp for line in item["s"]) == p.get("pts"):
-                p["exp"] = exp
+            entry = live.get(p.get("el"))
+            if "exp" not in p:
+                exp = _explain(entry, {})
+                if sum(line[2] for item in exp for line in item["s"]) == p.get("pts"):
+                    p["exp"] = exp
+            if "st" not in p:
+                p["st"] = _extra_stats((entry or {}).get("stats"))
         if write_if_changed(path, data):
             done.append(n)
     return done

@@ -305,7 +305,7 @@ class GwFileTest(unittest.TestCase):
             "el": 9001, "name": "Striker", "team": 2, "pos": 4, "code": 123456,
             "pts": 16, "min": 90, "owners": [1001, 1002], "captains": [1001],
             "bench": [],
-            "exp": [{"fx": 145, "s": [["provisional_bonus", 3, 3]]}]})
+            "exp": [{"fx": 145, "s": [["provisional_bonus", 3, 3]]}], "st": {}})
         # 13 live + 3 provisional bonus (LIVE has no explain here; see ExplainTest)
         self.assertIn(9010, players)  # transferred out, not in any squad
         self.assertEqual(players[9010]["owners"], [])
@@ -314,7 +314,7 @@ class GwFileTest(unittest.TestCase):
         self.assertEqual(list(players), sorted(players))
         for p in players.values():
             self.assertEqual(set(p), {"el", "name", "team", "pos", "code", "pts",
-                                      "min", "owners", "captains", "bench", "exp"})
+                                      "min", "owners", "captains", "bench", "exp", "st"})
 
         s = g["squads"]["1001"]
         self.assertEqual(s, {
@@ -429,6 +429,32 @@ class ExplainTest(unittest.TestCase):
         self.assertNotIn("points_modification", text)
 
 
+class ExtraStatsTest(unittest.TestCase):
+    def test_keeps_non_zero_extra_stats_as_numbers(self):
+        stats = {"minutes": 90, "bps": 27, "saves": 4, "defensive_contribution": 0,
+                 "expected_goals": "0.456", "expected_assists": "0.00",
+                 "expected_goals_conceded": "1.20", "tackles": 3, "total_points": 6}
+        self.assertEqual(export._extra_stats(stats), {
+            "bps": 27, "saves": 4, "expected_goals": 0.46, "expected_goals_conceded": 1.2})
+
+    def test_negative_bps_is_kept(self):
+        self.assertEqual(export._extra_stats({"minutes": 12, "bps": -3}), {"bps": -3})
+
+    def test_empty_when_not_played_or_unreadable(self):
+        self.assertEqual(export._extra_stats({"minutes": 0, "bps": 3}), {})
+        self.assertEqual(export._extra_stats(None), {})
+        self.assertEqual(export._extra_stats({"minutes": 90, "expected_goals": "n/a",
+                                              "saves": True}), {})
+
+    def test_gw_file_writes_st_after_exp(self):
+        live = dict(LIVE)
+        live[9001] = with_explain(LIVE[9001], explain(145, ("minutes", 90, 2)))
+        live[9001]["stats"].update(minutes=90, bps=18, expected_goals="0.31")
+        p = {p["el"]: p for p in build_gw(live=live)["players"]}[9001]
+        self.assertEqual(p["st"], {"bps": 18, "expected_goals": 0.31})
+        self.assertEqual(list(p)[-2:], ["exp", "st"])
+
+
 class AddBreakdownsTest(unittest.TestCase):
     def frozen(self, gw, *players, final=True):
         return {"schema_version": 1, "gw": gw, "final": final, "fixtures": [],
@@ -451,6 +477,8 @@ class AddBreakdownsTest(unittest.TestCase):
             path = self.write(root, old)
             live = self.live(9001, explain(145, ("minutes", 90, 2), ("goals_scored", 2, 8),
                                            ("bps", 40, 0)))
+            live[9001]["stats"] = {"minutes": 90, "bps": 40, "saves": 0, "expected_goals": "0.45",
+                                   "expected_assists": "0.00", "total_points": 10}
             done = export.add_breakdowns(root, [3], lambda n: live)
             self.assertEqual(done, [3])
             text = path.read_text(encoding="utf-8")
@@ -459,8 +487,9 @@ class AddBreakdownsTest(unittest.TestCase):
             player = new["players"][0]
             self.assertEqual(player["exp"], [{"fx": 145, "s": [
                 ["minutes", 90, 2], ["goals_scored", 2, 8]]}])
-            self.assertEqual(list(player)[-1], "exp")
-            del player["exp"]
+            self.assertEqual(player["st"], {"bps": 40, "expected_goals": 0.45})
+            self.assertEqual(list(player)[-2:], ["exp", "st"])
+            del player["exp"], player["st"]
             self.assertEqual(new, old)
 
     def test_skips_a_player_whose_breakdown_does_not_add_up(self):
@@ -486,7 +515,7 @@ class AddBreakdownsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             self.write(root, self.frozen(1, {"el": 9001, "pts": 0}, final=False))
-            self.write(root, self.frozen(2, {"el": 9001, "pts": 0, "exp": []}))
+            self.write(root, self.frozen(2, {"el": 9001, "pts": 0, "exp": [], "st": {}}))
             fetched = []
             done = export.add_breakdowns(root, [1, 2, 3], lambda n: fetched.append(n) or {})
             self.assertEqual((done, fetched), ([], []))
