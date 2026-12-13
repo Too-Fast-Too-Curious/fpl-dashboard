@@ -1,0 +1,28 @@
+import type { SquadRow, SquadView } from './squad';
+
+/** Armband badge from the API flags; the multiplier text always comes from `mult` (flags do not move). */
+export function armband(r: SquadRow): { badge: 'C' | 'V' | null; mult: string | null } {
+  const badge = r.captain ? 'C' : r.vice ? 'V' : null;
+  return { badge, mult: badge && r.mult > 1 ? `×${r.mult}` : null };
+}
+
+export function autosubMark(a: SquadRow['autosub']): { glyph: string; label: string } | null {
+  if (a === 'in') return { glyph: '↑', label: 'ลงแทน' };
+  if (a === 'out') return { glyph: '↓', label: 'ถูกเปลี่ยนออก' };
+  return null;
+}
+
+/** Points with U+2212 for negatives. */
+export function pointsText(n: number): string {
+  return n < 0 ? `−${Math.abs(n)}` : String(n);
+}
+
+/** The bench block is hidden on Bench Boost (all 15 are in the XI). */
+export function hasBench(v: SquadView): boolean {
+  return v.bench.length > 0;
+}
+
+/** XI rows show `points` (counted). Bench rows show what the player scored; an auto-sub in has points = pts. */
+export function shownPoints(r: SquadRow, onBench: boolean): number {
+  return onBench ? r.pts : r.points;
+}

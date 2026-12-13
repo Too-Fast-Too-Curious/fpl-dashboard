@@ -12,9 +12,11 @@ interface Props {
   live: boolean;
   finishedCount: number | null;
   supporters: Supporters;
+  /** Open the squad sheet for a manager. */
+  onOpen: (managerId: number) => void;
 }
 
-export function WeekPanel({ gw, rows, live, finishedCount, supporters }: Props) {
+export function WeekPanel({ gw, rows, live, finishedCount, supporters, onOpen }: Props) {
   return (
     <section className="panel" aria-labelledby="week-heading">
       <TopOfWeek gw={gw} top={topOfWeek(rows)} live={live} supporters={supporters} />
@@ -44,24 +46,32 @@ export function WeekPanel({ gw, rows, live, finishedCount, supporters }: Props) 
                 const club = clubFor(supporters, r.id);
                 return (
                   <li key={r.id} className="row">
-                    <span className="rank num" aria-label={`อันดับ ${r.rank}`}>
-                      {r.rank}
-                    </span>
-                    <PlayerAvatar code={club?.code ?? null} look={lookFor(supporters, r.id)} />
-                    <span className="who">
-                      <span className="team">{r.team_name}</span>
-                      <span className="meta">
-                        <ClubTag club={club} />
-                        <span className="meta-name">{r.player_name}</span>
-                        <span className="meta-nums num">
-                          {' · '}raw {r.raw}
-                          {r.hit > 0 && <span className="hit"> · -{r.hit}</span>}
+                    <button
+                      type="button"
+                      className="row-btn"
+                      data-sq-row={r.id}
+                      aria-haspopup="dialog"
+                      onClick={() => onOpen(r.id)}
+                    >
+                      <span className="rank num" aria-label={`อันดับ ${r.rank}`}>
+                        {r.rank}
+                      </span>
+                      <PlayerAvatar code={club?.code ?? null} look={lookFor(supporters, r.id)} />
+                      <span className="who">
+                        <span className="team">{r.team_name}</span>
+                        <span className="meta">
+                          <ClubTag club={club} />
+                          <span className="meta-name">{r.player_name}</span>
+                          <span className="meta-nums num">
+                            {' · '}raw {r.raw}
+                            {r.hit > 0 && <span className="hit"> · -{r.hit}</span>}
+                          </span>
                         </span>
                       </span>
-                    </span>
-                    <span className="pts num" aria-label={`net ${r.net} แต้ม`}>
-                      {r.net}
-                    </span>
+                      <span className="pts num" aria-label={`net ${r.net} แต้ม`}>
+                        {r.net}
+                      </span>
+                    </button>
                   </li>
                 );
               })}

@@ -135,14 +135,15 @@ export async function loadGwFile(
   }
 }
 
-export function useGwFile(gw: number): GwFileResult {
-  const [done, setDone] = useState<{ gw: number; result: GwFileResult } | null>(null);
+/** `attempt` is only a retry token: bump it to refetch the same GW. */
+export function useGwFile(gw: number, attempt = 0): GwFileResult {
+  const [done, setDone] = useState<{ gw: number; attempt: number; result: GwFileResult } | null>(null);
   useEffect(() => {
     const ctrl = new AbortController();
     loadGwFile(gw, ctrl.signal).then((result) => {
-      if (!ctrl.signal.aborted) setDone({ gw, result });
+      if (!ctrl.signal.aborted) setDone({ gw, attempt, result });
     });
     return () => ctrl.abort();
-  }, [gw]);
-  return done && done.gw === gw ? done.result : { state: 'loading' };
+  }, [gw, attempt]);
+  return done && done.gw === gw && done.attempt === attempt ? done.result : { state: 'loading' };
 }

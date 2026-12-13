@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CHART_VIEWS, type ChartView } from './charts';
+import { applyUrlUpdate, parseManagerParam, type Tab, type UrlUpdate } from './urlParams';
 
-export type Tab = 'week' | 'season' | 'chart';
+export type { Tab, UrlUpdate };
 const TABS: readonly Tab[] = ['week', 'season', 'chart'];
 
 export interface UrlState {
@@ -10,12 +11,8 @@ export interface UrlState {
   tab: Tab;
   /** Chart sub-view; calendar when absent or unknown. */
   view: ChartView;
-}
-
-export interface UrlUpdate {
-  gw?: number;
-  tab?: Tab;
-  view?: ChartView;
+  /** Manager id of the open squad sheet (`?m=`), or null. */
+  m: number | null;
 }
 
 function read(): UrlState {
@@ -26,11 +23,12 @@ function read(): UrlState {
     gw: p.get('gw'),
     tab: TABS.includes(tab as Tab) ? (tab as Tab) : 'week',
     view: CHART_VIEWS.includes(view as ChartView) ? (view as ChartView) : 'calendar',
+    m: parseManagerParam(p.get('m')),
   };
 }
 
-/** `?gw=&tab=&view=` deep links. Each change pushes a history entry so the back button works. */
-export function useUrlState(): [UrlState, (next: UrlUpdate) => void] {
+/** `?gw=&tab=&view=&m=` deep links. Each change pushes a history entry so the back button works. */
+export function useUrlState(): [UrlState, (next: UrlUpdate) => void, () => void] {
   const [state, setState] = useState<UrlState>(read);
 
   useEffect(() => {
@@ -40,15 +38,24 @@ export function useUrlState(): [UrlState, (next: UrlUpdate) => void] {
   }, []);
 
   const update = useCallback((next: UrlUpdate) => {
-    const p = new URLSearchParams(window.location.search);
-    if (next.gw !== undefined) p.set('gw', String(next.gw));
-    if (next.tab !== undefined) p.set('tab', next.tab);
-    if (next.view !== undefined) p.set('view', next.view);
-    const url = `${window.location.pathname}?${p.toString()}${window.location.hash}`;
+    const url = `${window.location.pathname}?${applyUrlUpdate(window.location.search, next)}${window.location.hash}`;
     if (url === `${window.location.pathname}${window.location.search}${window.location.hash}`) return;
-    window.history.pushState(null, '', url);
+    // Opening the squad sheet is marked in history state so closing it can go back instead of stacking entries.
+    const opensSheet = typeof next.m === 'number';
+    window.history.pushState(opensSheet ? { sheet: true } : null, '', url);
     setState(read());
   }, []);
 
-  return [state, update];
+  /** Close the sheet: step back if this page opened it, otherwise just drop `m` in place. */
+  const closeSheet = useCallback(() => {
+    if ((window.history.state as { sheet?: boolean } | null)?.sheet) {
+      window.history.back();
+      return;
+    }
+    const url = `${window.location.pathname}?${applyUrlUpdate(window.location.search, { m: null })}${window.location.hash}`;
+    window.history.replaceState(null, '', url);
+    setState(read());
+  }, []);
+
+  return [state, update, closeSheet];
 }

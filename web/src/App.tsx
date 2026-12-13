@@ -8,6 +8,7 @@ import { useMediaQuery } from './lib/useMediaQuery';
 import { useUrlState, type Tab } from './lib/useUrlState';
 import { GwStepper } from './components/GwStepper';
 import { Header } from './components/Header';
+import { SquadSheet } from './components/SquadSheet';
 import { SeasonPanel } from './components/SeasonPanel';
 import { ErrorState, Skeleton } from './components/States';
 import { ChartPanel } from './components/ChartPanel';
@@ -71,7 +72,7 @@ interface DashboardProps {
 }
 
 function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }: DashboardProps) {
-  const [url, setUrl] = useUrlState();
+  const [url, setUrl, closeSheet] = useUrlState();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const gw = clampGw(url.gw ?? data.max_gw, data.max_gw);
   const live = isLiveGw(data, gw);
@@ -90,7 +91,14 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
   const swipe = useSwipe((dir) => setGw(gw + dir));
 
   const week = (
-    <WeekPanel gw={gw} rows={weekRows} live={live} finishedCount={finishedCount} supporters={supporters} />
+    <WeekPanel
+      gw={gw}
+      rows={weekRows}
+      live={live}
+      finishedCount={finishedCount}
+      supporters={supporters}
+      onOpen={(id) => setUrl({ m: id })}
+    />
   );
   const seasonPanel = (
     <SeasonPanel rows={season} completedGw={doneGw} liveGw={liveForSeason} form={form} supporters={supporters} />
@@ -98,6 +106,8 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
   const chart = (
     <ChartPanel data={data} supporters={supporters} view={url.view} onView={(view) => setUrl({ view })} />
   );
+
+  const sheetRow = url.m === null ? undefined : weekRows.find((r) => r.id === url.m);
 
   const panels: Record<Tab, ReactNode> = { week, season: seasonPanel, chart };
 
@@ -137,6 +147,7 @@ function Dashboard({ data, updatedAt, onReload, supporters, themePref, onTheme }
           </div>
         </>
       )}
+      {sheetRow && <SquadSheet gw={gw} row={sheetRow} supporters={supporters} onClose={closeSheet} />}
     </Shell>
   );
 }
