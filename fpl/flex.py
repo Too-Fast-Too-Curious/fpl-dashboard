@@ -213,8 +213,12 @@ def render_card(plan, catalog: Catalog) -> dict:
 
 
 def render_alt(plan, catalog: Catalog) -> str:
-    """Notification / chat-list text for the card, <= 1,500 characters."""
-    top, _, bottom, _ = _split(plan)
+    """Notification / chat-list text for the card, <= 1,500 characters.
+
+    Readers without Flex see only this: summary, then cups owed, the notes that
+    apply and the dashboard link. The summary is trimmed first, never the link.
+    """
+    top, _, bottom, other = _split(plan)
     sep = _s(catalog, "flex_alt_sep")
 
     def item(r):
@@ -223,13 +227,25 @@ def render_alt(plan, catalog: Catalog) -> str:
     slots = {"gw": plan.gw, "finished": plan.progress[0], "total": plan.progress[1],
              "top": sep.join(item(r) for r in top[:3]),
              "bottom": item(bottom[-1]) if bottom else ""}
-    return _s(catalog, "flex_alt_" + plan.kind, **slots)[:ALT_MAX]
+    summary = _s(catalog, "flex_alt_" + plan.kind, **slots)
+    link = _s(catalog, "link_" + plan.kind, url=plan.link)
+    extras = [_s(catalog, k, **other[k])
+              for k in ("cups_owed", "finals_remaining", "live_skipped_quota")
+              if k in other]
+    while extras and len("\n".join(extras + [link])) > ALT_MAX:
+        extras.pop()  # least important note first
+    tail = "\n".join(extras + [link])
+    room = ALT_MAX - len(tail) - 1
+    if room <= 0:
+        return tail[-ALT_MAX:]
+    return "\n".join([summary[:room], tail])
 
 
 def messages(plan, catalog: Catalog, fmt: str = "card") -> list:
     """Message objects for one push: [text] or [text, flex] (default)."""
     full = banter.render(plan, catalog)
-    if fmt == "text":
+    top, mid, bottom, _ = _split(plan)
+    if fmt == "text" or not (top or mid or bottom):  # nothing to show in a card
         return [{"type": "text", "text": full}]
     text = banter.render_banter(plan, catalog) or full
     return [{"type": "text", "text": text},

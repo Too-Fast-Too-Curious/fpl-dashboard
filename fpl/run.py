@@ -420,7 +420,15 @@ def _run(env, api, line, root, now):
         text = banter.render(bp, catalog)
         if not can_send:
             why = "DRY_RUN" if dry else "no LINE credentials"
-            log("[%s] would send %s for GW%d:\n%s" % (why, plan["kind"], plan["gw"], text))
+            msgs = flex.messages(bp, catalog, fmt)
+            if len(msgs) > 1:
+                shown = "%s\naltText: %s\ncard bytes: %d" % (
+                    msgs[0]["text"], msgs[1]["altText"],
+                    len(json.dumps(msgs[1]["contents"], ensure_ascii=False,
+                                   separators=(",", ":")).encode("utf-8")))
+            else:
+                shown = text
+            log("[%s] would send %s for GW%d:\n%s" % (why, plan["kind"], plan["gw"], shown))
             continue
         reserve = quota.members if plan["kind"] == "live" else 0  # room for its final
         if not decide.allow_push(line, quota, local_used, budget,

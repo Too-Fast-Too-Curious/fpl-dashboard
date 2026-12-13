@@ -137,6 +137,43 @@ class CardTests(unittest.TestCase):
         self.assertIn(cat.strings["live_skipped_quota"], nodes)
 
 
+class AltTailTests(unittest.TestCase):
+    def test_alt_carries_cups_notes_and_link(self):
+        cat = i18n.load("th")
+        ev = final_events()
+        ev["finals_remaining"] = {"n": 2}
+        ev["live_skipped_quota"] = True
+        p = plan("final", cat, events=ev)
+        alt = flex.render_alt(p, cat)
+        self.assertTrue(alt.startswith(flex.render_alt(plan("final", cat), cat)
+                                       .split("\n")[0]))
+        for want in (cat.strings["cups_owed"].format(team="Hotel Rovers", n=3),
+                     cat.strings["finals_remaining"].format(n=2),
+                     cat.strings["live_skipped_quota"],
+                     cat.strings["link_final"].format(url=p.link)):
+            self.assertIn(want, alt)
+        self.assertTrue(alt.endswith(p.link))
+
+    def test_live_alt_has_link(self):
+        cat = i18n.load("th")
+        p = plan("live", cat)
+        self.assertIn(cat.strings["link_live"].format(url=p.link),
+                      flex.render_alt(p, cat))
+
+    def test_alt_cap_keeps_link_with_long_league(self):
+        cat = i18n.load("th")
+        rows = [{"id": i, "team": "N" * 60, "net": 90 - i, "raw": 90 - i}
+                for i in range(1, 41)]
+        ev = final_events()
+        ev["cups_owed"] = {"team": "M" * 60, "n": 3}
+        ev["finals_remaining"] = {"n": 2}
+        ev["live_skipped_quota"] = True
+        p = plan("final", cat, rows, ev)
+        alt = flex.render_alt(p, cat)
+        self.assertLessEqual(len(alt), 1500)
+        self.assertTrue(alt.endswith(p.link))
+
+
 class MessagesTests(unittest.TestCase):
     def test_text_format_is_exactly_current_output(self):
         cat = i18n.load("th")
@@ -158,6 +195,15 @@ class MessagesTests(unittest.TestCase):
                 self.assertIn(line, full)
             self.assertNotIn(p.link, msgs[0]["text"])
             self.assertIn("Hotel Rovers", msgs[0]["text"])  # the fun line
+
+    def test_empty_plan_is_sent_as_text_not_card(self):
+        cat = i18n.load("th")
+        for kind in ("final", "live"):
+            p = plan(kind, cat, rows=[])
+            p.lines = [(pr, t, sl) for pr, t, sl in p.lines
+                       if t not in ("str:row", "str:row_live")]
+            self.assertEqual(flex.messages(p, cat, "card"),
+                             flex.messages(p, cat, "text"))
 
     def test_unknown_format_means_card(self):
         cat = i18n.load("th")

@@ -301,6 +301,7 @@ class MainTest(unittest.TestCase):
         self.assertEqual([m["type"] for m in line.requests[1]], ["text"])
         self.assertEqual(len(line.pushed), 1)
         self.assertEqual(self.meta()["last_notified_gw"], 15)
+        self.assertEqual(self.meta()["bot"]["pushes_this_month"], 1)
         self.assertNotIn(TOKEN, out)
 
     def test_card_failure_other_than_400_does_not_retry_or_advance(self):
@@ -353,6 +354,10 @@ class MainTest(unittest.TestCase):
         self.assertEqual((self.root / "data" / "league.json").read_text(), before)
         self.assertIn("DRY_RUN", out)
         self.assertIn("Team", out)
+        self.assertIn("altText:", out)
+        self.assertIn("card bytes:", out)
+        self.assertNotIn('"type": "bubble"', out)
+        self.assertNotIn('"type":"bubble"', out)
 
     def test_no_credentials_logs_text_exports_but_does_not_advance(self):
         self.seed_state(last_notified=14)
