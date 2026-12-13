@@ -66,37 +66,67 @@ export function hairPath(style: HairStyle | undefined): string {
 
 const BROWS = 'M42 32.5Q47 28.5 53 31.5M67 31.5Q73 28.5 78 32.5';
 
-function Eye({ x, d }: { x: number; d: number }) {
+/** Glossy eye. `lite` (small avatars): eye white, iris and one catch-light only. */
+function Eye({ x, d, lite }: { x: number; d: number; lite: boolean }) {
   return (
     <>
       <ellipse cx={x} cy="41" rx="6.6" ry="7.8" fill="#fff" />
-      <ellipse cx={x} cy="41" rx="6.6" ry="7.8" fill="url(#p3-lid) none" />
-      <circle cx={x + d} cy="42" r="5.3" fill="url(#p3-iris) #3a1d0b" />
-      <circle cx={x + d} cy="42.3" r="2.4" fill="#120a05" />
+      {!lite && <ellipse cx={x} cy="41" rx="6.6" ry="7.8" fill="url(#p3-lid) none" />}
+      <circle cx={x + d} cy="42" r="5.3" fill={lite ? '#3a1d0b' : 'url(#p3-iris) #3a1d0b'} />
+      {!lite && <circle cx={x + d} cy="42.3" r="2.4" fill="#120a05" />}
       <circle cx={x + d - 2.2} cy="39.5" r="1.9" fill="#fff" />
-      <circle cx={x + d + 2.1} cy="44.6" r=".9" fill="#fff" opacity=".9" />
+      {!lite && <circle cx={x + d + 2.1} cy="44.6" r=".9" fill="#fff" opacity=".9" />}
     </>
   );
 }
 
-/** Head in hero coordinates (120x150). `open` = open cheering mouth, else a closed smile. */
-function Head({ hair, open }: { hair: HairStyle | undefined; open: boolean }) {
+/**
+ * Head in hero coordinates (120x150). The hero gets the open cheering mouth and every detail;
+ * `lite` (list avatars, 20-42 px) keeps the shaded head and hair, flat ears, one brow stroke,
+ * simple eyes and a closed smile, and drops what cannot be seen at that size.
+ */
+function Head({ hair, lite }: { hair: HairStyle | undefined; lite?: boolean }) {
   const h = hairPath(hair);
-  return (
-    <g className="p3-head">
+  const ears = (
+    <>
       <Sh t="circle" cx="32" cy="46" r="6" f="var(--skin)" />
       <Sh t="circle" cx="88" cy="46" r="6" f="var(--skin)" />
+    </>
+  );
+  return (
+    <g className="p3-head">
+      {lite ? <path d="M32 40a6 6 0 0 0 0 12M88 40a6 6 0 0 1 0 12" fill="var(--skin)" /> : ears}
+      {!lite && (
+        <>
+          <ellipse cx="32.5" cy="46.5" rx="2.4" ry="3.2" opacity=".12" />
+          <ellipse cx="87.5" cy="46.5" rx="2.4" ry="3.2" opacity=".12" />
+        </>
+      )}
       <Sh t="circle" cx="60" cy="42" r="28" f="var(--skin)" />
-      <path className="p3-rim" d="M87.4 40A27.5 27.5 0 0 1 69.4 67.8" />
-      <ellipse cx="40" cy="51" rx="5.5" ry="3.4" fill="url(#p3-blush) none" />
-      <ellipse cx="80" cy="51" rx="5.5" ry="3.4" fill="url(#p3-blush) none" />
+      {!lite && (
+        <>
+          <path className="p3-rim" d="M87.4 40A27.5 27.5 0 0 1 69.4 67.8" />
+          <ellipse cx="40" cy="51" rx="5.5" ry="3.4" fill="url(#p3-blush) none" />
+          <ellipse cx="80" cy="51" rx="5.5" ry="3.4" fill="url(#p3-blush) none" />
+        </>
+      )}
       <Sh t="path" d={h} f="var(--hair)" />
-      <path d={hair === 'spiky' ? 'M44 17Q54 11 66 13' : 'M45 21Q55 16 67 18'} fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="2.4" strokeLinecap="round" />
-      <path d={BROWS} fill="none" stroke="var(--hair)" strokeWidth="3.8" strokeLinecap="round" />
-      <path d={BROWS} fill="none" stroke="#000" strokeOpacity=".25" strokeWidth="3.8" strokeLinecap="round" />
-      <Eye x={48} d={0.9} />
-      <Eye x={72} d={-0.9} />
-      {open ? (
+      {!lite && (
+        <>
+          <path d={hair === 'spiky' ? 'M44 17Q54 11 66 13' : 'M45 21Q55 16 67 18'} fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="2.4" strokeLinecap="round" />
+          <path d={BROWS} fill="none" stroke="var(--hair)" strokeWidth="3.8" strokeLinecap="round" />
+        </>
+      )}
+      <path d={BROWS} fill="none" stroke={lite ? 'var(--hair)' : '#0004'} strokeWidth="3.8" strokeLinecap="round" />
+      <Eye x={48} d={0.9} lite={!!lite} />
+      <Eye x={72} d={-0.9} lite={!!lite} />
+      {!lite && (
+        <>
+          <ellipse cx="60" cy="49.5" rx="2.6" ry="1.8" opacity=".1" />
+          <circle cx="59.2" cy="48.7" r=".8" fill="#fff" opacity=".5" />
+        </>
+      )}
+      {!lite ? (
         <>
           <path d="M48.5 53Q60 55.5 71.5 53Q69.5 66.5 60 67Q50.5 66.5 48.5 53Z" fill={MOUTH} />
           <path d="M50.5 54Q60 56.2 69.5 54L68.6 57Q60 58.6 51.4 57Z" fill="#fff" />
@@ -132,14 +162,14 @@ export function PlayerAvatar({ code, look, size = 42 }: Props) {
       <circle cx="24" cy="24" r="24" fill="var(--ring)" opacity=".12" />
       <path d={body} fill="var(--kit)" />
       {kit.stripes && (
-        <path clipPath="url(#p3-bust)" d="M12 30v18M18 30v18M24 30v18M30 30v18M36 30v18" stroke="var(--stripes)" strokeWidth="3" />
+        <path className="p3-stripes" d="M19 33v15M24 33v15M29 33v15" stroke="var(--stripes)" strokeWidth="2.6" />
       )}
       <path d="M5 48Q6 38 11 34L14 39L10 48ZM43 48Q42 38 37 34L34 39L38 48Z" fill="var(--sleeve)" />
       <path d={body} fill="url(#p3-cloth) none" />
       <ellipse cx="24" cy="32" rx="8" ry="3" fill="url(#p3-ao) none" />
       <path d="M19 31Q24 36 29 31" fill="none" stroke="var(--collar)" strokeWidth="2.4" strokeLinecap="round" />
       <g transform="translate(-3 .6) scale(.45)">
-        <Head hair={look.hairStyle} open={false} />
+        <Head hair={look.hairStyle} lite />
       </g>
     </svg>
   );
@@ -165,6 +195,7 @@ function Leg({ x, boot }: { x: number; boot: string }) {
       <Sh t="rect" x={x - 1} y="117" width="12" height="16" rx="5" f="var(--socks)" g="cyl" stroke={OUTLINE} strokeWidth=".8" />
       <rect x={x - 1} y="118.5" width="12" height="3" fill="var(--collar)" />
       <Sh t="path" d={boot} f={BOOT} />
+      <path d={boot} fill="none" stroke="#fff" strokeOpacity=".08" />
     </>
   );
 }
@@ -190,17 +221,20 @@ export function PlayerFull({ code, look }: Omit<Props, 'size'>) {
         <rect x="53" y="62" width="14" height="14" rx="5" opacity=".22" />
         <path d={TORSO} fill="var(--kit)" />
         {kit.stripes && (
-          <path clipPath="url(#p3-torso)" d="M46 60v60M54 60v60M62 60v60M70 60v60M78 60v60" stroke="var(--stripes)" strokeWidth="4" />
+          <path className="p3-stripes" d="M47 79v24M54 76v30M61 75v32M68 76v30M75 79v24" stroke="var(--stripes)" strokeWidth="3.4" />
         )}
         <path d={TORSO} fill="url(#p3-cloth) none" />
         <path className="p3-rim" d="M79 86Q80.5 95 78 103" />
         <ellipse cx="60" cy="72" rx="15" ry="5" fill="url(#p3-ao) none" />
         <path d="M51 73.5Q60 82 69 73.5" fill="none" stroke="var(--collar)" strokeWidth="3.2" strokeLinecap="round" />
-        <Head hair={look.hairStyle} open />
+        <Head hair={look.hairStyle} />
       </g>
       <g>
         <circle cx="103" cy="133" r="8" fill="#fff" stroke="#1118" strokeWidth=".8" />
-        <path d="M103 130l3 2.2-1.1 3.5h-3.8l-1.1-3.5Z" fill="#1f2433" />
+        <path
+          d="M103 130l3 2.2-1.1 3.5h-3.8l-1.1-3.5ZM95.4 131l2.8 1 .3 3.4-2.4 1.5Q94.6 134 95.4 131ZM110.6 131l-2.8 1-.3 3.4 2.4 1.5Q111.4 134 110.6 131ZM100.5 140.5l1-2.4h3l1 2.4Q103 141.3 100.5 140.5ZM100 125.4l1 1.6h4l1-1.6Q103 124.4 100 125.4Z"
+          fill="#1f2433"
+        />
         <circle cx="103" cy="133" r="8" fill="url(#p3-ball) none" />
       </g>
     </svg>
@@ -247,12 +281,6 @@ export function CartoonDefs() {
           <stop stopColor="#3b2a1f" stopOpacity=".35" />
           <stop offset=".45" stopColor="#3b2a1f" stopOpacity="0" />
         </linearGradient>
-        <clipPath id="p3-torso">
-          <path d={TORSO} />
-        </clipPath>
-        <clipPath id="p3-bust">
-          <path d="M5 48Q7 34 18 31L30 31Q41 34 43 48Z" />
-        </clipPath>
       </defs>
     </svg>
   );

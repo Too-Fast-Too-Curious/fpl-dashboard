@@ -6,6 +6,12 @@ import { kitFor, NEUTRAL_KIT, type Kit } from './kits';
 
 const LOOK = { skin: '#E0AC69', hair: '#2B1B10' };
 
+// 'STR' is a synthetic striped kit; every other code goes to the real kitFor.
+vi.mock('./kits', async (orig) => {
+  const m = await orig<typeof import('./kits')>();
+  return { ...m, kitFor: (c: string | null | undefined) => (c === 'STR' ? { ...m.NEUTRAL_KIT, stripes: '#141414' } : m.kitFor(c)) };
+});
+
 function stubReducedMotion(reduce: boolean) {
   vi.stubGlobal('matchMedia', (q: string) => ({
     matches: reduce && q.includes('reduce'),
@@ -84,6 +90,20 @@ describe('faces', () => {
   });
 });
 
+describe('small avatar detail', () => {
+  it('renders a lighter head on the bust than on the hero', () => {
+    const bust = render(<PlayerAvatar code="LIV" look={LOOK} />).container.querySelector('.p3-head')!;
+    const hero = render(<PlayerFull code="LIV" look={LOOK} />).container.querySelector('.p3-head')!;
+    const shapes = (g: Element) => g.querySelectorAll('circle, ellipse, path, rect').length;
+    expect(shapes(bust)).toBeLessThan(shapes(hero) * 0.6);
+    // Hero-only detail: rim light, blush, eyelid shade, gradient iris.
+    for (const sel of ['.p3-rim', '[fill^="url(#p3-blush)"]', '[fill^="url(#p3-lid)"]', '[fill^="url(#p3-iris)"]']) {
+      expect(hero.querySelector(sel), sel).not.toBeNull();
+      expect(bust.querySelector(sel), sel).toBeNull();
+    }
+  });
+});
+
 describe('fallback without shared defs', () => {
   it('keeps flat base fills, and every shading url has a fallback paint', () => {
     const { container } = render(
@@ -116,8 +136,22 @@ describe('fallback without shared defs', () => {
     expect(defs.getAttribute('style')).not.toContain('display');
   });
 
-  it('draws stripes only for a striped kit', () => {
+  it('draws stripes only for a striped kit, without a clipPath that needs the defs', () => {
     const plain = render(<PlayerAvatar code="LIV" look={LOOK} />).container;
-    expect(plain.querySelector('[stroke="var(--stripes)"]')).toBeNull();
+    expect(plain.querySelector('.p3-stripes')).toBeNull();
+    cleanup();
+    const { container } = render(
+      <>
+        <PlayerAvatar code="STR" look={LOOK} />
+        <PlayerFull code="STR" look={LOOK} />
+      </>,
+    );
+    const stripes = container.querySelectorAll('.p3-stripes');
+    expect(stripes).toHaveLength(2);
+    for (const el of stripes) {
+      expect(el.getAttribute('stroke')).toBe('var(--stripes)');
+      expect(el.hasAttribute('clip-path')).toBe(false);
+    }
+    expect((container.querySelector('svg') as SVGElement).style.getPropertyValue('--stripes')).toBe('#141414');
   });
 });
