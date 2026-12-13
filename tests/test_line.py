@@ -110,6 +110,24 @@ class PushTests(unittest.TestCase):
             "to": GROUP, "messages": [{"type": "text", "text": "hello"}]})
         self.assertEqual(headers["Authorization"], f"Bearer {TOKEN}")
 
+    def test_push_accepts_message_objects_in_one_request(self):
+        seen = []
+
+        def post(url, headers, payload):
+            seen.append(payload)
+            return (200, {})
+
+        msgs = [{"type": "text", "text": "a"},
+                {"type": "flex", "altText": "b", "contents": {"type": "bubble"}}]
+        line.push(TOKEN, GROUP, msgs, post)
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(seen[0], {"to": GROUP, "messages": msgs})
+
+    def test_push_error_carries_http_status(self):
+        with self.assertRaises(line.LineError) as cm:
+            line.push(TOKEN, GROUP, "x", lambda u, h, p: (400, {}))
+        self.assertEqual(cm.exception.status, 400)
+
     def test_push_raises_on_429(self):
         with self.assertRaises(line.LineError):
             line.push(TOKEN, GROUP, "x", lambda u, h, p: (429, {}))

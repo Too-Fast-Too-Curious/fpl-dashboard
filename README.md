@@ -68,8 +68,11 @@ format (2-space indent).
 
 ### Repository variables
 
-`FPL_LEAGUE_ID`, `DRY_RUN` (`1` = no LINE sends), `MONTHLY_PUSH_BUDGET` (default 200). The
-workflow passes these three.
+`FPL_LEAGUE_ID`, `DRY_RUN` (`1` = no LINE sends), `MONTHLY_PUSH_BUDGET` (default 200),
+`BOT_LINE_FORMAT` (`card` or `text`). The workflow passes these four. Each update is one push
+with a text message plus a compact card (`card`, the default). Unset, empty or unknown values
+mean `card`. Rollback without a code change: set `BOT_LINE_FORMAT` to `text` (text only, as
+before). A card rejected by LINE with HTTP 400 is retried once as text.
 
 ### Repository secrets
 

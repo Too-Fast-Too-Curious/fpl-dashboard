@@ -117,7 +117,10 @@ class FakeApi:
 class FakeLine:
     Quota = Quota
 
-    def __init__(self, quota=None, quota_error=False, push_error=False):
+    def __init__(self, quota=None, quota_error=False, push_error=False,
+                 reject_card=False):
+        self.reject_card = reject_card
+        self.requests = []  # raw message lists, one per push request
         self.quota = quota or Quota(limit=200, used=20, members=10)
         self.quota_error = quota_error
         self.push_error = push_error
@@ -130,10 +133,16 @@ class FakeLine:
 
     can_push = staticmethod(real_line.can_push)
 
-    def push(self, token, target, text):
+    def push(self, token, target, messages):
+        if isinstance(messages, str):
+            messages = [{"type": "text", "text": messages}]
+        self.requests.append(messages)
         if self.push_error:
             raise LineError("LINE push failed (HTTP 500)")
-        self.pushed.append(text)
+        if self.reject_card and len(messages) > 1:
+            raise LineError("LINE push failed (HTTP 400)", status=400)
+        # one string per request: every text and every card node, for assertIn
+        self.pushed.append(json.dumps(messages, ensure_ascii=False))
 
 
 class MainTest(unittest.TestCase):
@@ -270,6 +279,67 @@ class MainTest(unittest.TestCase):
         self.assertEqual(meta["bot"]["pushes_this_month"], 0)
         self.assertEqual(meta["bot"]["recent_template_ids"], [])
         self.assertTrue((self.root / "data" / "gw" / "15.json").exists())  # still exports
+
+    def final_run(self, line, **env_extra):
+        self.seed_state(last_notified=14)
+        env = dict(self.env, **env_extra)
+        return self.run_main(FakeApi(finished_events={15}, fixtures_state="all_done"),
+                             line, env=env)
+
+    def test_card_push_is_one_request_two_messages(self):
+        line = FakeLine()
+        self.final_run(line)
+        self.assertEqual(len(line.requests), 1)
+        self.assertEqual([m["type"] for m in line.requests[0]], ["text", "flex"])
+        self.assertEqual(self.meta()["bot"]["pushes_this_month"], 1)
+
+    def test_card_400_falls_back_to_text_once(self):
+        line = FakeLine(reject_card=True)
+        out = self.final_run(line)
+        self.assertEqual(len(line.requests), 2)  # never more than 2 requests
+        self.assertEqual([m["type"] for m in line.requests[0]], ["text", "flex"])
+        self.assertEqual([m["type"] for m in line.requests[1]], ["text"])
+        self.assertEqual(len(line.pushed), 1)
+        self.assertEqual(self.meta()["last_notified_gw"], 15)
+        self.assertNotIn(TOKEN, out)
+
+    def test_card_failure_other_than_400_does_not_retry_or_advance(self):
+        line = FakeLine(push_error=True)
+        self.final_run(line)
+        self.assertEqual(len(line.requests), 1)
+        self.assertEqual(self.meta()["last_notified_gw"], 14)
+
+    def test_text_fallback_failing_too_does_not_advance(self):
+        class Both(FakeLine):
+            def push(self, token, target, messages):
+                self.requests.append(messages)
+                raise LineError("LINE push failed (HTTP 400)", status=400)
+        line = Both()
+        self.final_run(line)
+        self.assertEqual(len(line.requests), 2)
+        self.assertEqual(self.meta()["last_notified_gw"], 14)
+
+    def test_text_format_sends_single_text_message(self):
+        line = FakeLine()
+        self.final_run(line, BOT_LINE_FORMAT="text")
+        self.assertEqual([[m["type"] for m in r] for r in line.requests], [["text"]])
+
+    def test_unset_empty_or_unknown_format_means_card(self):
+        for value in (None, "", "  ", "flexy"):
+            line = FakeLine()
+            self.setUp()
+            env = {} if value is None else {"BOT_LINE_FORMAT": value}
+            out = self.final_run(line, **env)
+            self.assertEqual(len(line.requests[0]), 2, repr(value))
+            if value == "flexy":
+                self.assertNotIn("flexy", out)  # name only, never the value
+
+    def test_logs_never_contain_token_or_target(self):
+        for line in (FakeLine(), FakeLine(reject_card=True)):
+            self.setUp()
+            out = self.final_run(line)
+            self.assertNotIn(TOKEN, out)
+            self.assertNotIn(TARGET, out)
 
     def test_dry_run_writes_nothing_and_pushes_nothing(self):
         self.seed_state(last_notified=14)

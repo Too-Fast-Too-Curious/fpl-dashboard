@@ -33,6 +33,10 @@ QUOTA_FRACTION = 0.8
 class LineError(Exception):
     """LINE call failed. Messages never contain the token or target id."""
 
+    def __init__(self, message="", status=None):
+        super().__init__(message)
+        self.status = status  # HTTP status when the failure was an HTTP reply
+
 
 @dataclass
 class Quota:
@@ -135,12 +139,16 @@ def can_push(q, local_used, fallback_budget):
     return local_used + q.members <= fallback_budget
 
 
-def push(token, target_id, text, post=default_post):
-    payload = {"to": target_id, "messages": [{"type": "text", "text": text}]}
+def push(token, target_id, messages, post=default_post):
+    """One push request. ``messages`` is a text string (the original call) or a
+    list of LINE message objects (at most 5 per request)."""
+    if isinstance(messages, str):
+        messages = [{"type": "text", "text": messages}]
+    payload = {"to": target_id, "messages": list(messages)}
     headers = {"Content-Type": "application/json", **_auth(token)}
     try:
         status, _ = post(f"{BASE_URL}/message/push", headers, payload)
     except (OSError, ValueError):
         raise LineError("LINE push request failed") from None
     if not 200 <= status < 300:
-        raise LineError(f"LINE push failed (HTTP {status})")
+        raise LineError(f"LINE push failed (HTTP {status})", status=status)

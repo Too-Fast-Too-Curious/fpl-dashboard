@@ -57,6 +57,7 @@ class MessagePlan:
     gw: int
     lines: list = field(default_factory=list)  # (priority, template_id, slots)
     link: str = ""
+    progress: tuple = (0, 0)  # (finished, total) fixtures; live only
 
 
 def sanitize_name(s) -> str:
@@ -127,6 +128,13 @@ def render(plan: MessagePlan, catalog: Catalog) -> str:
     """Default (template) renderer; the plug-in point for an AI renderer."""
     texts = _pool_text(catalog)
     return "\n".join(_render_line(t, s, catalog, texts) for _, t, s in plan.lines)
+
+
+def render_banter(plan: MessagePlan, catalog: Catalog) -> str:
+    """Only the pool lines (opener and fun lines), for the text half of a card push."""
+    texts = _pool_text(catalog)
+    return "\n".join(_render_line(t, s, catalog, texts) for _, t, s in plan.lines
+                     if not t.startswith("str:") and t != "_blank")
 
 
 def used_template_ids(plan: MessagePlan) -> list:
@@ -200,7 +208,8 @@ def build_plan(kind, gw, ranked, events, recent_ids, seed, base_url, catalog) ->
     lines.append((0, "_blank", {}))
     lines.append((0, "str:link_%s" % kind, {"url": url}))
 
-    plan = MessagePlan(kind=kind, gw=gw, lines=lines, link=url)
+    plan = MessagePlan(kind=kind, gw=gw, lines=lines, link=url,
+                       progress=(finished, total))
     _enforce_cap(plan, catalog)
     return plan
 

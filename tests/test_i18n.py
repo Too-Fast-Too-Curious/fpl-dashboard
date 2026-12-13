@@ -51,6 +51,16 @@ class I18nTests(unittest.TestCase):
                 got = set().union(*(slots_of(e["text"]) for e in d["pools"][name]))
                 self.assertEqual(got, want, "%s/%s" % (f.name, name))
 
+    def test_flex_keys_present_in_every_locale(self):
+        keys = {"flex_title", "flex_gw", "flex_sub_final", "flex_sub_live",
+                "flex_tag_live", "flex_hero_tag", "flex_pts", "flex_zone_free_sub",
+                "flex_zone_even_sub", "flex_zone_pay_sub", "flex_live_note",
+                "flex_button", "flex_alt_item", "flex_alt_sep", "flex_alt_final",
+                "flex_alt_live"}
+        for f in sorted(LOCALES.glob("*.json")):
+            d = json.loads(f.read_text(encoding="utf-8"))
+            self.assertLessEqual(keys, set(d["strings"]), f.name)
+
     def test_no_message_text_in_python(self):
         for f in (ROOT / "fpl").glob("*.py"):
             for ch in f.read_text(encoding="utf-8"):

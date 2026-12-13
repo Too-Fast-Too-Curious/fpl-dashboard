@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from fpl import api as fpl_api
-from fpl import banter, decide, export, i18n, stats
+from fpl import banter, decide, export, flex, i18n, stats
 from fpl import line as fpl_line
 from fpl import live as fpl_live
 from fpl.api import FplError
@@ -206,7 +206,7 @@ def _final_message(plan, league, fixtures, catalog, state, base_url, notes=None)
     seed = gw * 100 + decide.finished_count(fixtures)
     bp = banter.build_plan("final", gw, ranked, events, state.recent_template_ids,
                            seed, base_url, catalog)
-    return banter.render(bp, catalog), banter.used_template_ids(bp)
+    return bp, banter.used_template_ids(bp)
 
 
 def _live_message(plan, rows, league, fixtures, catalog, state, base_url,
@@ -232,7 +232,7 @@ def _live_message(plan, rows, league, fixtures, catalog, state, base_url,
         events["close_call"] = cc
     bp = banter.build_plan("live", gw, ranked, events, state.recent_template_ids,
                            gw * 100 + done, base_url, catalog)
-    return banter.render(bp, catalog), banter.used_template_ids(bp)
+    return bp, banter.used_template_ids(bp)
 
 
 # ---- state persistence -----------------------------------------------------
@@ -272,6 +272,31 @@ def _nothing_new(root, gw, fixtures):
     return all(_has_squads(root, n) for n in range(1, gw))
 
 
+# ---- LINE send ---------------------------------------------------------------
+
+def _line_format(env):
+    """BOT_LINE_FORMAT: card (default) or text. Unset, empty or unknown means card."""
+    raw = (env.get("BOT_LINE_FORMAT") or "").strip().lower()
+    if raw in ("card", "text"):
+        return raw
+    if raw:
+        log("BOT_LINE_FORMAT has an unknown value; using card")
+    return "card"
+
+
+def _send(line, token, target, bp, catalog, fmt):
+    """Push one update. A card rejected with HTTP 400 is retried once as text
+    only, so a send is never more than 2 requests."""
+    msgs = flex.messages(bp, catalog, fmt)
+    try:
+        line.push(token, target, msgs)
+    except LineError as exc:
+        if len(msgs) < 2 or getattr(exc, "status", None) != 400:
+            raise
+        log("LINE rejected the card (HTTP 400); retrying as text only")
+        line.push(token, target, flex.messages(bp, catalog, "text"))
+
+
 # ---- main ------------------------------------------------------------------
 
 def main(env=os.environ, api=fpl_api, line=fpl_line, root=Path("."), now=None):
@@ -297,6 +322,7 @@ def _run(env, api, line, root, now):
         log("FPL_LEAGUE_ID is not set; nothing to do")
         return
     catalog = i18n.load(env.get("BOT_LOCALE", "th"))
+    fmt = _line_format(env)
     state = decide.roll_month(decide.load_state(root), now)
 
     bootstrap = api.bootstrap()
@@ -386,11 +412,12 @@ def _run(env, api, line, root, now):
                     notes["live_skipped_quota"] = True
             if plan["gw"] not in fixtures_cache:
                 fixtures_cache[plan["gw"]] = api.fixtures(plan["gw"])
-            text, ids = _final_message(plan, league, fixtures_cache[plan["gw"]],
-                                       catalog, state, base_url, notes)
+            bp, ids = _final_message(plan, league, fixtures_cache[plan["gw"]],
+                                     catalog, state, base_url, notes)
         else:
-            text, ids = _live_message(plan, live_rows, league, fixtures, catalog,
+            bp, ids = _live_message(plan, live_rows, league, fixtures, catalog,
                                       state, base_url, captain_ok)
+        text = banter.render(bp, catalog)
         if not can_send:
             why = "DRY_RUN" if dry else "no LINE credentials"
             log("[%s] would send %s for GW%d:\n%s" % (why, plan["kind"], plan["gw"], text))
@@ -403,7 +430,7 @@ def _run(env, api, line, root, now):
                 break  # keep finals in order; retry on the next run
             continue
         try:
-            line.push(token, target, text)
+            _send(line, token, target, bp, catalog, fmt)
         except LineError as exc:
             log("LINE push failed (%s); state not advanced" % exc)
             break

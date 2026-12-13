@@ -14,6 +14,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Live scoring with auto-subs, vice-captain and provisional bonus.
 - Thai banter engine with a locale catalog (`locales/line/th.json`) and LINE pushes capped by a
   monthly quota guard.
+- LINE card messages: each update is a text plus a compact dashboard-style card; set the
+  repository variable `BOT_LINE_FORMAT=text` to roll back.
 - GW tie-break by captain points, vice-captain points, then goals, shared with the web app.
 - Published data split under `data/` (`league.json`, `meta.json`, `supporters.json`,
   `season/`, `gw/{n}.json`).

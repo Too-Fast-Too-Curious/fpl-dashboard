@@ -18,7 +18,23 @@
     "finals_remaining": "📌 ยังมีสรุปค้างอยู่ เหลืออีก {n} สัปดาห์ เดี๋ยวทยอยส่งให้รอบหน้านะ",
     "live_skipped_quota": "🤫 โควตาข้อความเดือนนี้ใกล้เต็ม เลยข้ามอัปเดตระหว่างสัปดาห์ไว้ก่อนนะ",
     "link_final": "📊 ตารางและสถิติสะสมทั้งฤดูกาล:\n{url}",
-    "link_live": "📊 ดูตารางเต็ม: {url}"
+    "link_live": "📊 ดูตารางเต็ม: {url}",
+    "flex_title": "COFFEE CUP",
+    "flex_gw": "GW ",
+    "flex_sub_final": "   สรุปผล",
+    "flex_sub_live": "   {finished}/{total} คู่",
+    "flex_tag_live": "LIVE",
+    "flex_hero_tag": "TOP OF GW{gw}",
+    "flex_pts": " pts",
+    "flex_zone_free_sub": "TOP 3",
+    "flex_zone_even_sub": "MID TABLE",
+    "flex_zone_pay_sub": "RELEGATION",
+    "flex_live_note": "คะแนนชั่วคราว GW นี้ยังแข่งไม่จบ (จบแล้ว {finished} นัด) ผลอาจเปลี่ยนได้",
+    "flex_button": "📊 ดูตารางเต็ม",
+    "flex_alt_item": "{team} {net}",
+    "flex_alt_sep": " · ",
+    "flex_alt_final": "🏁 จบ GW{gw} แล้ว! 🏆 {top} | 💸 {bottom}",
+    "flex_alt_live": "⏱ GW{gw} ({finished}/{total} คู่) 🏆 {top} | 💸 {bottom}"
   },
   "pools": {
     "opener_final": [

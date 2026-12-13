@@ -1,0 +1,711 @@
+{
+  "messages": [
+    {
+      "type": "text",
+      "text": "⏰ ได้เวลาเช็กผลแล้วทุกคน! ผลวงกาแฟ GW15 ออกแล้ว\n📰 ข่าวด่วน: กัปตันของ Hotel Rovers เก็บได้ 2 แต้ม ทั้งที่ได้ x2 นะ"
+    },
+    {
+      "type": "flex",
+      "altText": "🏁 จบ GW15 แล้ว! 🏆 Team Alpha 34 · Bravo FC 32 · Team Charlie 28 | 💸 Hotel Rovers 9",
+      "contents": {
+        "type": "bubble",
+        "size": "kilo",
+        "header": {
+          "type": "box",
+          "layout": "vertical",
+          "backgroundColor": "#0B1F33",
+          "paddingAll": "12px",
+          "contents": [
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "COFFEE CUP",
+                  "wrap": false,
+                  "size": "lg",
+                  "weight": "bold",
+                  "style": "italic",
+                  "flex": 1,
+                  "color": "#FFFFFF"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "wrap": false,
+              "margin": "sm",
+              "color": "#FFFFFF",
+              "contents": [
+                {
+                  "type": "span",
+                  "text": "GW ",
+                  "size": "md",
+                  "weight": "bold"
+                },
+                {
+                  "type": "span",
+                  "text": "15",
+                  "size": "xxl",
+                  "weight": "bold"
+                },
+                {
+                  "type": "span",
+                  "text": "   สรุปผล",
+                  "size": "xs",
+                  "color": "#CBD5E1"
+                }
+              ]
+            }
+          ]
+        },
+        "footer": {
+          "type": "box",
+          "layout": "vertical",
+          "backgroundColor": "#F4F5F7",
+          "paddingAll": "12px",
+          "paddingTop": "0px",
+          "contents": [
+            {
+              "type": "box",
+              "layout": "vertical",
+              "backgroundColor": "#0B1F33",
+              "cornerRadius": "8px",
+              "paddingAll": "10px",
+              "action": {
+                "type": "uri",
+                "label": "📊 ดูตารางเต็ม",
+                "uri": "https://pksng.github.io/fpl-dashboard/?gw=15"
+              },
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "📊 ดูตารางเต็ม",
+                  "wrap": false,
+                  "size": "sm",
+                  "weight": "bold",
+                  "align": "center",
+                  "color": "#FFFFFF"
+                }
+              ]
+            }
+          ]
+        },
+        "body": {
+          "type": "box",
+          "layout": "vertical",
+          "backgroundColor": "#F4F5F7",
+          "paddingAll": "12px",
+          "contents": [
+            {
+              "type": "box",
+              "layout": "vertical",
+              "backgroundColor": "#0C6334",
+              "cornerRadius": "14px",
+              "paddingAll": "12px",
+              "spacing": "xs",
+              "contents": [
+                {
+                  "type": "box",
+                  "layout": "horizontal",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "flex": 0,
+                      "backgroundColor": "#FACC15",
+                      "paddingStart": "6px",
+                      "paddingEnd": "6px",
+                      "paddingTop": "1px",
+                      "paddingBottom": "1px",
+                      "contents": [
+                        {
+                          "type": "text",
+                          "text": "TOP OF GW15",
+                          "wrap": false,
+                          "size": "xxs",
+                          "weight": "bold",
+                          "style": "italic",
+                          "flex": 0,
+                          "color": "#111111"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "filler"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "TEAM ALPHA",
+                  "wrap": false,
+                  "size": "lg",
+                  "weight": "bold",
+                  "style": "italic",
+                  "margin": "sm",
+                  "color": "#FFFFFF"
+                },
+                {
+                  "type": "text",
+                  "wrap": false,
+                  "color": "#FFFFFF",
+                  "contents": [
+                    {
+                      "type": "span",
+                      "text": "34",
+                      "size": "xxl",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "span",
+                      "text": " pts",
+                      "size": "xs",
+                      "weight": "bold"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "spacing": "sm",
+              "margin": "lg",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "กินฟรี",
+                  "wrap": false,
+                  "size": "sm",
+                  "weight": "bold",
+                  "flex": 0,
+                  "color": "#15803D"
+                },
+                {
+                  "type": "text",
+                  "text": "TOP 3",
+                  "wrap": false,
+                  "size": "xxs",
+                  "weight": "bold",
+                  "flex": 0,
+                  "color": "#15803D"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "height": "2px",
+                  "flex": 1,
+                  "backgroundColor": "#A6D8BA",
+                  "contents": []
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "spacing": "md",
+              "margin": "sm",
+              "backgroundColor": "#FFFFFF",
+              "borderWidth": "1px",
+              "borderColor": "#E5E7EB",
+              "cornerRadius": "8px",
+              "paddingAll": "4px",
+              "paddingEnd": "6px",
+              "contents": [
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "width": "26px",
+                  "height": "30px",
+                  "flex": 0,
+                  "cornerRadius": "6px",
+                  "backgroundColor": "#16A34A",
+                  "justifyContent": "center",
+                  "contents": [
+                    {
+                      "type": "text",
+                      "text": "1",
+                      "wrap": false,
+                      "size": "md",
+                      "weight": "bold",
+                      "style": "italic",
+                      "align": "center",
+                      "color": "#FFFFFF"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "Team Alpha",
+                  "wrap": false,
+                  "size": "sm",
+                  "weight": "bold",
+                  "flex": 1,
+                  "color": "#111827"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "width": "40px",
+                  "flex": 0,
+                  "cornerRadius": "4px",
+                  "backgroundColor": "#0B1F33",
+                  "paddingTop": "3px",
+                  "paddingBottom": "3px",
+                  "contents": [
+                    {
+                      "type": "text",
+                      "text": "34",
+                      "wrap": false,
+                      "size": "md",
+                      "weight": "bold",
+                      "align": "center",
+                      "color": "#FFFFFF"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "spacing": "md",
+              "margin": "sm",
+              "backgroundColor": "#FFFFFF",
+              "borderWidth": "1px",
+              "borderColor": "#E5E7EB",
+              "cornerRadius": "8px",
+              "paddingAll": "4px",
+              "paddingEnd": "6px",
+              "contents": [
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "width": "26px",
+                  "height": "30px",
+                  "flex": 0,
+                  "cornerRadius": "6px",
+                  "backgroundColor": "#16A34A",
+                  "justifyContent": "center",
+                  "contents": [
+                    {
+                      "type": "text",
+                      "text": "2",
+                      "wrap": false,
+                      "size": "md",
+                      "weight": "bold",
+                      "style": "italic",
+                      "align": "center",
+                      "color": "#FFFFFF"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "Bravo FC",
+                  "wrap": false,
+                  "size": "sm",
+                  "weight": "bold",
+                  "flex": 1,
+                  "color": "#111827"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "width": "40px",
+                  "flex": 0,
+                  "cornerRadius": "4px",
+                  "backgroundColor": "#0B1F33",
+                  "paddingTop": "3px",
+                  "paddingBottom": "3px",
+                  "contents": [
+                    {
+                      "type": "text",
+                      "text": "32",
+                      "wrap": false,
+                      "size": "md",
+                      "weight": "bold",
+                      "align": "center",
+                      "color": "#FFFFFF"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "spacing": "md",
+              "margin": "sm",
+              "backgroundColor": "#FFFFFF",
+              "borderWidth": "1px",
+              "borderColor": "#E5E7EB",
+              "cornerRadius": "8px",
+              "paddingAll": "4px",
+              "paddingEnd": "6px",
+              "contents": [
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "width": "26px",
+                  "height": "30px",
+                  "flex": 0,
+                  "cornerRadius": "6px",
+                  "backgroundColor": "#16A34A",
+                  "justifyContent": "center",
+                  "contents": [
+                    {
+                      "type": "text",
+                      "text": "3",
+                      "wrap": false,
+                      "size": "md",
+                      "weight": "bold",
+                      "style": "italic",
+                      "align": "center",
+                      "color": "#FFFFFF"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "Team Charlie",
+                  "wrap": false,
+                  "size": "sm",
+                  "weight": "bold",
+                  "flex": 1,
+                  "color": "#111827"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "width": "40px",
+                  "flex": 0,
+                  "cornerRadius": "4px",
+                  "backgroundColor": "#0B1F33",
+                  "paddingTop": "3px",
+                  "paddingBottom": "3px",
+                  "contents": [
+                    {
+                      "type": "text",
+                      "text": "28",
+                      "wrap": false,
+                      "size": "md",
+                      "weight": "bold",
+                      "align": "center",
+                      "color": "#FFFFFF"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "spacing": "sm",
+              "margin": "lg",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "เสมอตัว",
+                  "wrap": false,
+                  "size": "sm",
+                  "weight": "bold",
+                  "flex": 0,
+                  "color": "#4B5563"
+                },
+                {
+                  "type": "text",
+                  "text": "MID TABLE",
+                  "wrap": false,
+                  "size": "xxs",
+                  "weight": "bold",
+                  "flex": 0,
+                  "color": "#4B5563"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "height": "2px",
+                  "flex": 1,
+                  "backgroundColor": "#D5D8DE",
+                  "contents": []
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "vertical",
+              "margin": "sm",
+              "backgroundColor": "#FFFFFF",
+              "borderWidth": "1px",
+              "borderColor": "#E5E7EB",
+              "cornerRadius": "8px",
+              "paddingAll": "8px",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "Delta United 27 · Echo Town 27",
+                  "wrap": true,
+                  "size": "xs",
+                  "color": "#111827"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "spacing": "sm",
+              "margin": "lg",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "จ่าย",
+                  "wrap": false,
+                  "size": "sm",
+                  "weight": "bold",
+                  "flex": 0,
+                  "color": "#B91C1C"
+                },
+                {
+                  "type": "text",
+                  "text": "RELEGATION",
+                  "wrap": false,
+                  "size": "xxs",
+                  "weight": "bold",
+                  "flex": 0,
+                  "color": "#B91C1C"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "height": "2px",
+                  "flex": 1,
+                  "backgroundColor": "#ECADAE",
+                  "contents": []
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "spacing": "md",
+              "margin": "sm",
+              "backgroundColor": "#FFFFFF",
+              "borderWidth": "1px",
+              "borderColor": "#E5E7EB",
+              "cornerRadius": "8px",
+              "paddingAll": "4px",
+              "paddingEnd": "6px",
+              "contents": [
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "width": "26px",
+                  "height": "30px",
+                  "flex": 0,
+                  "cornerRadius": "6px",
+                  "backgroundColor": "#DC2626",
+                  "justifyContent": "center",
+                  "contents": [
+                    {
+                      "type": "text",
+                      "text": "6",
+                      "wrap": false,
+                      "size": "md",
+                      "weight": "bold",
+                      "style": "italic",
+                      "align": "center",
+                      "color": "#FFFFFF"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "Foxtrot FC",
+                  "wrap": false,
+                  "size": "sm",
+                  "weight": "bold",
+                  "flex": 1,
+                  "color": "#111827"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "width": "40px",
+                  "flex": 0,
+                  "cornerRadius": "4px",
+                  "backgroundColor": "#0B1F33",
+                  "paddingTop": "3px",
+                  "paddingBottom": "3px",
+                  "contents": [
+                    {
+                      "type": "text",
+                      "text": "26",
+                      "wrap": false,
+                      "size": "md",
+                      "weight": "bold",
+                      "align": "center",
+                      "color": "#FFFFFF"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "spacing": "md",
+              "margin": "sm",
+              "backgroundColor": "#FFFFFF",
+              "borderWidth": "1px",
+              "borderColor": "#E5E7EB",
+              "cornerRadius": "8px",
+              "paddingAll": "4px",
+              "paddingEnd": "6px",
+              "contents": [
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "width": "26px",
+                  "height": "30px",
+                  "flex": 0,
+                  "cornerRadius": "6px",
+                  "backgroundColor": "#DC2626",
+                  "justifyContent": "center",
+                  "contents": [
+                    {
+                      "type": "text",
+                      "text": "7",
+                      "wrap": false,
+                      "size": "md",
+                      "weight": "bold",
+                      "style": "italic",
+                      "align": "center",
+                      "color": "#FFFFFF"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "Team Golf",
+                  "wrap": false,
+                  "size": "sm",
+                  "weight": "bold",
+                  "flex": 1,
+                  "color": "#111827"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "width": "40px",
+                  "flex": 0,
+                  "cornerRadius": "4px",
+                  "backgroundColor": "#0B1F33",
+                  "paddingTop": "3px",
+                  "paddingBottom": "3px",
+                  "contents": [
+                    {
+                      "type": "text",
+                      "text": "23",
+                      "wrap": false,
+                      "size": "md",
+                      "weight": "bold",
+                      "align": "center",
+                      "color": "#FFFFFF"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "spacing": "md",
+              "margin": "sm",
+              "backgroundColor": "#FFFFFF",
+              "borderWidth": "1px",
+              "borderColor": "#E5E7EB",
+              "cornerRadius": "8px",
+              "paddingAll": "4px",
+              "paddingEnd": "6px",
+              "contents": [
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "width": "26px",
+                  "height": "30px",
+                  "flex": 0,
+                  "cornerRadius": "6px",
+                  "backgroundColor": "#DC2626",
+                  "justifyContent": "center",
+                  "contents": [
+                    {
+                      "type": "text",
+                      "text": "8",
+                      "wrap": false,
+                      "size": "md",
+                      "weight": "bold",
+                      "style": "italic",
+                      "align": "center",
+                      "color": "#FFFFFF"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "Hotel Rovers",
+                  "wrap": false,
+                  "size": "sm",
+                  "weight": "bold",
+                  "flex": 1,
+                  "color": "#111827"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "width": "40px",
+                  "flex": 0,
+                  "cornerRadius": "4px",
+                  "backgroundColor": "#0B1F33",
+                  "paddingTop": "3px",
+                  "paddingBottom": "3px",
+                  "contents": [
+                    {
+                      "type": "text",
+                      "text": "9",
+                      "wrap": false,
+                      "size": "md",
+                      "weight": "bold",
+                      "align": "center",
+                      "color": "#FFFFFF"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "🧾 ยอดกาแฟค้างจ่ายสะสม: Hotel Rovers 3 แก้ว",
+              "wrap": true,
+              "size": "xxs",
+              "color": "#6B7280",
+              "margin": "lg"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
