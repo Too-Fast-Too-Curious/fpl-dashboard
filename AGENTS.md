@@ -29,3 +29,6 @@ cd web && npm ci && npm test && npm run typecheck && npm run build
   League images are hotlinked only.
 - Keep the data byte format: JSON written with `ensure_ascii=False`, `indent=2`, no trailing newline.
 - Rank parity: `tests/rank_cases.py` is shared by the Python and web tests.
+- Versioning: Semantic Versioning; `VERSION` is the source of truth (the web footer reads it at
+  build). Change `VERSION`, `web/package.json` and `CHANGELOG.md` together, and tag or publish a
+  release only when asked (steps in `CONTRIBUTING.md`).

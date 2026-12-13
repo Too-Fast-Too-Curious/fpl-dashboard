@@ -23,6 +23,27 @@ Both must pass before you open a pull request. Behaviour changes come with tests
 - Use synthetic names in tests and fixtures; never real people or a real league.
 - Never commit secrets, tokens, `.env` files or the league id.
 
+## Versioning and releases
+
+The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html): `MAJOR.MINOR.PATCH`.
+`VERSION` is the single source of truth; the dashboard footer reads it at build time and links
+to the GitHub release.
+
+- PATCH: fixes and small tweaks that change no data format, variable or LINE behaviour.
+- MINOR: new features that stay compatible with existing `data/` files and repository settings.
+- MAJOR: breaking changes (commits marked `!`): a `data/` schema change, a new required variable
+  or secret, or a removed feature.
+
+To release `x.y.z`:
+
+1. In `CHANGELOG.md`, move the `[Unreleased]` notes under `## [x.y.z] - YYYY-MM-DD`.
+2. Set `VERSION` to `x.y.z`, and run `npm version x.y.z --no-git-tag-version` in `web/`.
+3. Commit `chore(release): vx.y.z` and push it to `main`.
+4. Tag and publish: `git tag -a vx.y.z -m vx.y.z && git push origin vx.y.z`, then
+   `gh release create vx.y.z --title vx.y.z --notes-file <the changelog section>`.
+
+Bot data commits (`chore(data): ...`) are not releases.
+
 ## Data rules
 
 - Squads are keyed by manager id only.
