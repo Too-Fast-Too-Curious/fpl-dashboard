@@ -87,4 +87,12 @@ describe('LineupPitch', () => {
     expect(document.querySelectorAll('.lp-benchrow .lp-card')).toHaveLength(4);
     expect(document.querySelectorAll('.lp-pitch .lp-card')).toHaveLength(11);
   });
+
+  it('names formation rows through the locale and marks them with data-pos', async () => {
+    renderSheet(1002);
+    await screen.findByRole('tablist');
+    const lines = [...document.querySelectorAll('.lp-pitch .lp-line')];
+    expect(lines.map((l) => l.getAttribute('data-pos'))).toEqual(['1', '2', '3', '4']);
+    expect(lines.map((l) => l.getAttribute('aria-label'))).toEqual(['ผู้รักษาประตู', 'กองหลัง', 'กองกลาง', 'กองหน้า']);
+  });
 });

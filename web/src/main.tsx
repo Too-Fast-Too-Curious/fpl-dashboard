@@ -8,6 +8,7 @@ import { I18nProvider } from './i18n/I18nProvider';
 import { initLocale } from './i18n/locale';
 import App from './App';
 import { CartoonDefs } from './components/PlayerAvatar';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 // Apply a saved light/dark choice before the first render.
 applyThemePref(readThemePref());
@@ -19,7 +20,9 @@ createRoot(document.getElementById('root')!).render(
     {/* Shared shading gradients for every cartoon player, mounted once. */}
     <CartoonDefs />
     <I18nProvider>
-      <App />
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
     </I18nProvider>
   </StrictMode>,
 );

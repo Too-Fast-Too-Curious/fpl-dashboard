@@ -80,7 +80,7 @@
   gap: 2px;
 }
 
-.lp-line[aria-label='MID']::before {
+.lp-line[data-pos='3']::before {
   /* halfway line sits in the gap above the midfield row, never behind a card */
   content: '';
   position: absolute;

@@ -1,4 +1,4 @@
-import { useT, type TFn } from '../i18n/I18nProvider';
+import { useT, type StringKey, type TFn } from '../i18n/I18nProvider';
 import type { SquadRow, SquadView } from '../lib/squad';
 import { armband, autosubMark, pointsText, shownPoints } from '../lib/squadSheet';
 import { lookFor, type Supporters } from '../lib/supporters';
@@ -55,6 +55,8 @@ function Card({ r, bench, supporters, t }: { r: SquadRow; bench: boolean; suppor
   );
 }
 
+const POS_KEYS: StringKey[] = ['pos.gk', 'pos.def', 'pos.mid', 'pos.fwd'];
+
 /** Pitch layout: XI rows GK/DEF/MID/FWD, bench row under it. Bench Boost: all 15 on the pitch, no bench row. */
 export function LineupPitch({ view, supporters }: { view: SquadView; supporters: Supporters }) {
   const t = useT();
@@ -66,7 +68,7 @@ export function LineupPitch({ view, supporters }: { view: SquadView; supporters:
         {view.xi.map(
           (g) =>
             g.rows.length > 0 && (
-              <ul key={g.pos} className="lp-line" aria-label={g.label}>
+              <ul key={g.pos} className="lp-line" data-pos={g.pos} aria-label={t(POS_KEYS[g.pos - 1]!)}>
                 {g.rows.map((r) => (
                   <Card key={r.el} r={r} bench={false} supporters={supporters} t={t} />
                 ))}

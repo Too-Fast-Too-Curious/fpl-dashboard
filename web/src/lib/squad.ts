@@ -73,8 +73,9 @@ export function squadView(file: GwFile, managerId: number): SquadView | null {
   const squad = file.squads[String(managerId)];
   if (!squad) return null;
   const byEl = new Map<number, GwPlayer>(file.players.map((p) => [p.el, p]));
-  const subOut = new Set(squad.autosubs.map((a) => a.out));
-  const subIn = new Set(squad.autosubs.map((a) => a.in));
+  const autosubs = squad.autosubs ?? [];
+  const subOut = new Set(autosubs.map((a) => a.out));
+  const subIn = new Set(autosubs.map((a) => a.in));
   const bboost = squad.chip === 'bboost';
 
   const row = (pick: (typeof squad.picks)[number]): SquadRow => {
@@ -127,8 +128,8 @@ export function squadView(file: GwFile, managerId: number): SquadView | null {
     bench,
     captain: rows.find((r) => r.captain) ?? null,
     vice: rows.find((r) => r.vice) ?? null,
-    transfersIn: squad.transfers.in.map(tRow),
-    transfersOut: squad.transfers.out.map(tRow),
+    transfersIn: (squad.transfers?.in ?? []).map(tRow),
+    transfersOut: (squad.transfers?.out ?? []).map(tRow),
     hit: squad.hit,
     hitLabel: squad.hit > 0 ? `−${squad.hit}` : null,
     raw: standing?.raw ?? computedRaw,

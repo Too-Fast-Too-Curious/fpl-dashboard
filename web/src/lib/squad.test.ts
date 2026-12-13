@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
+import { parseGwFile } from './gwFile';
 import { squadView } from './squad';
 import { gwSample } from './testdata/gwSample';
 
 describe('squadView', () => {
   it('returns null for an unknown manager', () => {
     expect(squadView(gwSample, 424242)).toBeNull();
+  });
+
+  it('treats a squad without transfers or autosubs as having none', () => {
+    const { transfers: _t, autosubs: _a, ...bare } = gwSample.squads['1002']!;
+    const file = { ...gwSample, squads: { ...gwSample.squads, '1002': bare } } as unknown as typeof gwSample;
+    const v = squadView(parseGwFile(file)!, 1002)!;
+    expect(v.transfersIn).toEqual([]);
+    expect(v.transfersOut).toEqual([]);
+    expect(v.bench.every((r) => r.autosub === null)).toBe(true);
   });
 
   it('applies the Triple Captain multiplier x3 to the captain', () => {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CHART_VIEWS, type ChartView } from './charts';
 import { applyUrlUpdate, parseManagerParam, type Tab, type UrlUpdate } from './urlParams';
 
@@ -33,9 +33,14 @@ function read(): UrlState {
 /** `?gw=&tab=&view=&m=&day=` deep links. Each change pushes a history entry so the back button works. */
 export function useUrlState(): [UrlState, (next: UrlUpdate) => void, () => void, () => void, () => void] {
   const [state, setState] = useState<UrlState>(read);
+  // history.back() is async: until popstate lands, a second close must not step back again.
+  const closing = useRef(false);
 
   useEffect(() => {
-    const onPop = () => setState(read());
+    const onPop = () => {
+      closing.current = false;
+      setState(read());
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -66,7 +71,8 @@ export function useUrlState(): [UrlState, (next: UrlUpdate) => void, () => void,
   /** Close the sheet: step back if this page opened it, otherwise just drop `m` in place. */
   const closeSheet = useCallback(() => {
     if ((window.history.state as { sheet?: boolean } | null)?.sheet) {
-      window.history.back();
+      if (!closing.current) window.history.back();
+      closing.current = true;
       return;
     }
     const url = `${window.location.pathname}?${applyUrlUpdate(window.location.search, { m: null })}${window.location.hash}`;

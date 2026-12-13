@@ -184,6 +184,10 @@
     "sq.pts_aria": "{pts} แต้ม",
     "sq.autosub_in": "ลงแทน",
     "sq.autosub_out": "ถูกเปลี่ยนออก",
+    "pos.gk": "ผู้รักษาประตู",
+    "pos.def": "กองหลัง",
+    "pos.mid": "กองกลาง",
+    "pos.fwd": "กองหน้า",
 
     "chip.bboost": "Bench Boost",
     "chip.3xc": "Triple Captain",

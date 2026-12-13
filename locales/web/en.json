@@ -184,6 +184,10 @@
     "sq.pts_aria": "{pts} pts",
     "sq.autosub_in": "Subbed in",
     "sq.autosub_out": "Subbed out",
+    "pos.gk": "Goalkeeper",
+    "pos.def": "Defenders",
+    "pos.mid": "Midfielders",
+    "pos.fwd": "Forwards",
 
     "chip.bboost": "Bench Boost",
     "chip.3xc": "Triple Captain",
