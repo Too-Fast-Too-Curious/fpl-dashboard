@@ -2,7 +2,7 @@
  * Pure data for the chart tab (coffee calendar, table position, gap to leader, takeaways).
  * No DOM, no React. Built on the ranking rules in league.ts.
  */
-import { completedGw, getRecord, isLiveGw, rankGameweek, type LeagueData, type Manager, type Zone } from './league';
+import { compareGw, completedGw, getRecord, isLiveGw, rankGameweek, type LeagueData, type Manager, type Zone } from './league';
 
 export type ChartView = 'calendar' | 'position' | 'gap';
 export const CHART_VIEWS: readonly ChartView[] = ['calendar', 'position', 'gap'];
@@ -30,8 +30,7 @@ function totalsByGw(m: Manager, maxGw: number): number[] {
 
 /**
  * League position (1 = top) by season total after each GW, GW 1..max_gw (the live GW included).
- * Order: total desc, then that GW's net desc, then that GW's raw desc (the weekly rule in
- * rankGameweek), then league.json order (stable sort). Result is in data.managers order.
+ * Order: total desc, then that GW's order (compareGw, the weekly rule in rankGameweek). Result is in data.managers order.
  */
 export function tablePositions(data: LeagueData): TeamSeries[] {
   const totals = data.managers.map((m) => totalsByGw(m, data.max_gw));
@@ -40,9 +39,9 @@ export function tablePositions(data: LeagueData): TeamSeries[] {
     const order = data.managers
       .map((m, idx) => {
         const r = getRecord(m, g + 1);
-        return { idx, total: totals[idx]![g]!, net: r.net, raw: r.raw };
+        return { idx, id: m.id, total: totals[idx]![g]!, net: r.net, raw: r.raw, tb: r.tb };
       })
-      .sort((a, b) => b.total - a.total || b.net - a.net || b.raw - a.raw);
+      .sort((a, b) => b.total - a.total || compareGw(a, b));
     order.forEach((row, pos) => out[row.idx]!.values.push(pos + 1));
   }
   return out;

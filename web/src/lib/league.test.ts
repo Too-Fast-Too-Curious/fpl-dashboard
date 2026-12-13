@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   chartSeries,
   clampGw,
+  compareGw,
   completedGw,
   FORM_LETTER,
   formGuide,
@@ -48,9 +49,10 @@ describe('rankGameweek', () => {
     expect(ranked.map((r) => r.id)).toEqual([2, 1]);
     expect(ranked[0]).toMatchObject({ net: 60, raw: 64, hit: 4, rank: 1 });
   });
-  it('keeps input order on a full tie (stable sort, same as index.html)', () => {
+  it('keeps input order on a full tie (manager id asc, like the bot, fpl/stats.py)', () => {
     const ms = [mgr(1, { '1': rec(60) }), mgr(2, { '1': rec(60) })];
     expect(rankGameweek(ms, 1).map((r) => r.id)).toEqual([1, 2]);
+    expect(rankGameweek([...ms].reverse(), 1).map((r) => r.id)).toEqual([1, 2]);
   });
   it('assigns rank and zone', () => {
     const ms = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => mgr(i, { '1': rec(100 - i) }));
@@ -204,5 +206,38 @@ describe('topOfWeek', () => {
   });
   it('handles an empty league', () => {
     expect(topOfWeek([])).toEqual([]);
+  });
+});
+
+// Parity with the bot: these cases mirror tests/rank_cases.py (same inputs, same expected order).
+// Row = [id, raw, hit, tb]; tb = [captain, vice, goals] or null (old history without tb).
+type Tb = [number, number, number] | null;
+const RANK_CASES: [string, [number, number, number, Tb][], number[]][] = [
+  ['net decides first', [[1, 50, 0, [0, 0, 0]], [2, 49, 0, [20, 9, 9]]], [1, 2]],
+  ['captain', [[1, 50, 0, [2, 9, 9]], [2, 50, 0, [12, 0, 0]]], [2, 1]],
+  ['vice', [[1, 50, 0, [6, 2, 9]], [2, 50, 0, [6, 8, 0]]], [2, 1]],
+  ['goals', [[1, 50, 0, [6, 2, 1]], [2, 50, 0, [6, 2, 3]]], [2, 1]],
+  ['raw then id', [[3, 50, 0, [6, 2, 1]], [2, 54, 4, [6, 2, 1]], [1, 50, 0, [6, 2, 1]]], [2, 1, 3]],
+  ['missing tb is zeros', [[1, 50, 0, null], [2, 50, 0, [0, 0, 0]], [3, 50, 0, [1, 0, 0]]], [3, 1, 2]],
+];
+
+describe('tie-break parity with the bot (tests/rank_cases.py)', () => {
+  for (const [name, rows, order] of RANK_CASES) {
+    it(name, () => {
+      const ms = rows.map(([id, raw, hit, tb]) => mgr(id, { '1': tb ? { ...rec(raw, hit), tb } : rec(raw, hit) }));
+      expect(rankGameweek(ms, 1).map((r) => r.id)).toEqual(order);
+      expect(rankGameweek([...ms].reverse(), 1).map((r) => r.id)).toEqual(order);
+    });
+  }
+});
+
+describe('compareGw', () => {
+  const r = (net: number, raw: number, tb?: [number, number, number]) => ({ id: 0, net, raw, ...(tb ? { tb } : {}) });
+  it('is negative when a ranks ahead of b', () => {
+    expect(compareGw({ ...r(60, 60, [5, 0, 0]), id: 1 }, { ...r(60, 60, [4, 9, 9]), id: 2 })).toBeLessThan(0);
+    expect(compareGw({ ...r(60, 60), id: 2 }, { ...r(60, 60), id: 1 })).toBeGreaterThan(0);
+  });
+  it('is zero only for the same id and values', () => {
+    expect(compareGw(r(60, 60), r(60, 60))).toBe(0);
   });
 });

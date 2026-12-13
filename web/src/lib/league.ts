@@ -1,6 +1,6 @@
 /**
  * Pure, framework-agnostic league logic. Mirrors the business rules in the
- * repo's index.html exactly (ranking, zones, season summary). No DOM, no React.
+ * bot's rules (fpl/stats.py: ranking, zones, season summary). No DOM, no React.
  */
 
 export interface GwRecord {
@@ -8,6 +8,8 @@ export interface GwRecord {
   hit: number;
   net: number;
   total: number;
+  /** Tie-break triple [captain pts, vice-captain pts, goals]; absent in old history (counts as zeros). */
+  tb?: readonly [number, number, number];
 }
 
 export interface Manager {
@@ -52,7 +54,7 @@ export const EMPTY_RECORD: Readonly<GwRecord> = Object.freeze({ raw: 0, hit: 0, 
 /** Number of places at the top (free coffee) and bottom (pays). */
 export const ZONE_SIZE = 3;
 
-/** Record for a GW, or zeros when the manager has no record (same as index.html). */
+/** Record for a GW, or zeros when the manager has no record (zeros, like the bot). */
 export function getRecord(manager: Manager, gw: number): GwRecord {
   return manager.history[String(gw)] ?? EMPTY_RECORD;
 }
@@ -64,23 +66,37 @@ export function zoneForRank(rank: number, totalPlayers: number): Zone {
   return 'even';
 }
 
-/** Weekly ranking: net desc, then raw desc. Stable sort keeps input order on full ties. */
+type GwSortKey = Pick<GwRecord, 'net' | 'raw' | 'tb'> & { id: number };
+
+/**
+ * Single source of the GW order, same as the bot (fpl/stats.py, tests/rank_cases.py):
+ * net desc, captain pts desc, vice pts desc, goals desc, raw desc (smaller hit), manager id asc.
+ * Missing `tb` counts as [0, 0, 0]. Negative when `a` ranks ahead of `b`.
+ */
+export function compareGw(a: GwSortKey, b: GwSortKey): number {
+  const [ac, av, ag] = a.tb ?? [0, 0, 0];
+  const [bc, bv, bg] = b.tb ?? [0, 0, 0];
+  return b.net - a.net || bc - ac || bv - av || bg - ag || b.raw - a.raw || a.id - b.id;
+}
+
+/** Weekly ranking in compareGw order. */
 export function rankGameweek(managers: readonly Manager[], gw: number): RankedRow[] {
   const total = managers.length;
   return managers
     .map((m) => ({ id: m.id, team_name: m.team_name, player_name: m.player_name, ...getRecord(m, gw) }))
-    .sort((a, b) => b.net - a.net || b.raw - a.raw)
+    .sort(compareGw)
     .map((row, idx) => ({ ...row, rank: idx + 1, zone: zoneForRank(idx + 1, total) }));
 }
 
 /**
- * Top of the week: the rank-1 row plus any row still fully tied with it (same net and raw, the
- * same keys rankGameweek sorts by). Empty input gives an empty list.
+ * Top of the week: the rank-1 row plus any row still fully tied with it (same net, tb and raw, the
+ * value keys compareGw sorts by; only the manager id differs). Empty input gives an empty list.
  */
 export function topOfWeek(rows: readonly RankedRow[]): RankedRow[] {
   const first = rows[0];
   if (!first) return [];
-  return rows.filter((r) => r.net === first.net && r.raw === first.raw);
+  const key = (r: RankedRow) => [r.net, ...(r.tb ?? [0, 0, 0]), r.raw].join(',');
+  return rows.filter((r) => key(r) === key(first));
 }
 
 /** Last GW counted in the season summary. */
@@ -140,7 +156,7 @@ export function formGuide(data: LeagueData, count = 5): Map<number, FormEntry[]>
   return out;
 }
 
-/** Chart series: value per GW 1..max_gw, null where the manager has no record (as index.html). */
+/** Chart series: value per GW 1..max_gw, null where the manager has no record . */
 export function chartSeries(manager: Manager, maxGw: number, mode: 'net' | 'total'): (number | null)[] {
   return Array.from({ length: maxGw }, (_, i) => manager.history[String(i + 1)]?.[mode] ?? null);
 }
