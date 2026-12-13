@@ -48,6 +48,15 @@
   --font-cond: 'Barlow Condensed', 'Kanit', 'Arial Narrow', sans-serif;
 }
 
+/*
+ * Japanese: Kanit and Barlow Condensed have no kana or kanji, so those characters fall through to a
+ * system Japanese font (no webfont download). Latin and digits still use the self-hosted fonts.
+ */
+:lang(ja) {
+  --font: 'Kanit', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', Meiryo, system-ui, sans-serif;
+  --font-cond: 'Barlow Condensed', 'Kanit', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', Meiryo, 'Arial Narrow', sans-serif;
+}
+
 /* Night pitch. The two blocks below must stay identical. */
 :root[data-theme='dark'] {
   --bg: #07141f;
@@ -258,38 +267,47 @@ button {
   cursor: not-allowed;
 }
 
-.lang-toggle {
+/* Language picker: a native <select> styled for the header; the chevron sits on top and ignores taps. */
+.lang-select {
+  position: relative;
   display: inline-flex;
   align-items: center;
 }
 
-.lang-btn {
-  min-width: var(--tap);
+.lang-select select {
+  appearance: none;
+  -webkit-appearance: none;
   min-height: var(--tap);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  margin: 0;
+  padding: 0 22px 0 8px;
   border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
-  font-family: var(--font-cond);
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.06em;
-  opacity: 0.65;
+  font-family: var(--font);
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1;
   cursor: pointer;
-  transition: opacity var(--dur) ease;
+  transition: background-color var(--dur) ease;
 }
 
-.lang-btn[aria-pressed='true'] {
-  opacity: 1;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+.lang-select select:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
-.lang-btn:hover {
-  opacity: 1;
+/* The open list is drawn by the OS; keep its rows readable in both themes. */
+.lang-select option {
+  font-family: var(--font);
+  color: var(--fg);
+  background: var(--card);
+}
+
+.lang-select svg {
+  position: absolute;
+  right: 6px;
+  pointer-events: none;
+  opacity: 0.8;
 }
 
 .updated {
@@ -893,6 +911,100 @@ button {
 }
 .b-even {
   color: var(--even-text);
+}
+
+/* Season fun facts */
+.fun-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+
+.fun-title .card-sub {
+  margin-left: 0;
+}
+
+.fun-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 0;
+}
+
+.fact + .fact {
+  border-top: 1px solid var(--border);
+}
+
+.fact-ic {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--zt);
+  background: color-mix(in srgb, var(--zc) 16%, var(--card));
+}
+
+.fact-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.fact-label {
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+}
+
+.fact-team {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.fact-label,
+.fact-team,
+.fact-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fact-meta {
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+}
+
+.fact-val {
+  flex-shrink: 0;
+  text-align: right;
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 1.375rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.fact-val small {
+  margin-left: 2px;
+  font-family: var(--font);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--fg-muted);
 }
 
 /* Chart tab: sub-tabs, my-team picker, takeaway, line charts, coffee calendar, cell sheet */

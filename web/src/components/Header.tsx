@@ -1,5 +1,5 @@
 import { RefreshCw } from 'lucide-react';
-import { LangToggle } from '../i18n/LangToggle';
+import { LangSelect } from '../i18n/LangSelect';
 import { useLocale, useT } from '../i18n/I18nProvider';
 import { formatUpdated } from '../i18n/format';
 import type { ThemePref } from '../lib/theme';
@@ -28,7 +28,7 @@ export function Header({ title, updatedAt, onReload, themePref, onTheme }: Props
             </time>
           )}
         </button>
-        <LangToggle />
+        <LangSelect />
         <ThemeToggle pref={themePref} onChange={onTheme} />
       </div>
     </div>

@@ -155,6 +155,37 @@ def _fixture_entry(fx):
     }
 
 
+def _explain(entry, provisional):
+    """Compact per-fixture points breakdown for one player.
+
+    ``entry`` is the player's ``event/{gw}/live`` element (its ``explain`` list); ``provisional``
+    is ``{fixture_id: bonus}`` of provisional bonus that ``pts`` also includes. Each item is
+    ``{"fx": fixture id, "s": [[identifier, value, points], ...]}``: ``minutes`` is always kept,
+    other stats only when they scored points; provisional bonus is a ``provisional_bonus`` line.
+    Empty for a blank gameweek or before kickoff.
+    """
+    out, by_fx = [], {}
+    for block in (entry or {}).get("explain") or []:
+        fx = block.get("fixture")
+        if fx is None:
+            continue
+        lines = [[st["identifier"], st.get("value", 0), st.get("points", 0)]
+                 for st in block.get("stats") or []
+                 if st.get("identifier") and
+                 (st["identifier"] == "minutes" or st.get("points", 0))]
+        if fx in by_fx:
+            by_fx[fx]["s"].extend(lines)
+        else:
+            by_fx[fx] = {"fx": fx, "s": lines}
+            out.append(by_fx[fx])
+    for fx, v in provisional.items():
+        if fx not in by_fx:
+            by_fx[fx] = {"fx": fx, "s": []}
+            out.append(by_fx[fx])
+        by_fx[fx]["s"].append(["provisional_bonus", v, v])
+    return out
+
+
 def gw_file(gw, fixtures, live_rows, picks_by_manager, transfers_by_manager,
             elements, teams, live, *, updated_at=None, final=None):
     elements, teams = _by_id(elements), _by_id(teams)
@@ -163,10 +194,11 @@ def gw_file(gw, fixtures, live_rows, picks_by_manager, transfers_by_manager,
         final = bool(gw_fixtures) and all(fx.get("finished") for fx in gw_fixtures)
 
     fixture_entries = [_fixture_entry(fx) for fx in gw_fixtures]
-    provisional_by_el = {}
+    provisional_by_el, provisional_fx = {}, {}
     for fx in gw_fixtures:
         for el, v in provisional_bonus(fx).items():
             provisional_by_el[el] = provisional_by_el.get(el, 0) + v
+            provisional_fx.setdefault(el, {})[fx["id"]] = v
 
     squads, owners, captains, bench = {}, {}, {}, {}
     rows = {r.id: r for r in live_rows}
@@ -202,7 +234,8 @@ def gw_file(gw, fixtures, live_rows, picks_by_manager, transfers_by_manager,
     players = []
     for el in sorted(needed):
         e = elements[el]
-        stats = live.get(el, {}).get("stats", {})
+        entry = live.get(el, {})
+        stats = entry.get("stats", {})
         bonus_in = stats.get("bonus", 0) > 0
         pts = stats.get("total_points", 0) + (0 if bonus_in else provisional_by_el.get(el, 0))
         players.append({
@@ -210,6 +243,7 @@ def gw_file(gw, fixtures, live_rows, picks_by_manager, transfers_by_manager,
             "code": e["code"], "pts": pts, "min": stats.get("minutes", 0),
             "owners": owners.get(el, []), "captains": captains.get(el, []),
             "bench": bench.get(el, []),
+            "exp": _explain(entry, {} if bonus_in else provisional_fx.get(el, {})),
         })
 
     team_ids = {fx["team_h"] for fx in gw_fixtures} | {fx["team_a"] for fx in gw_fixtures}

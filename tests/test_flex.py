@@ -93,7 +93,8 @@ class CardTests(unittest.TestCase):
                                      zip(NAMES[3:5], NETS[3:5])))
                 slots = {"gw": 15, "finished": 4, "total": 10, "left": 6, "n": 3,
                          "team": "Hotel Rovers", "url": p.link, "rank": 1, "net": 9,
-                         "hit": 4, "pts": 2, "top": "x", "bottom": "x", "other": "x", "gap": 1}
+                         "hit": 4, "pts": 2, "top": "x", "bottom": "x", "other": "x", "gap": 1,
+                         "date": "x", "wd": "x", "day": "x", "mon": "x", "time": "x"}
                 for tmpl in cat.strings.values():
                     allowed.add(tmpl.format_map(ChainMap(slots, cat.strings)))
                 for text in text_nodes(flex.render_card(p, cat)):

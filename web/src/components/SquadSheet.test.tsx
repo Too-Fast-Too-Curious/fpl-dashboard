@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import type { GwFile } from '../lib/gwFile';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RankedRow } from '../lib/league';
 import { NO_SUPPORTERS } from '../lib/supporters';
@@ -9,16 +10,20 @@ import { SquadSheet } from './SquadSheet';
 const rowFor = (id: number): RankedRow =>
   ({ id, team_name: 'Team Alpha', player_name: 'Manager A', raw: 58, hit: 4, net: 54, rank: 1, zone: 'free' }) as unknown as RankedRow;
 
-function renderSheet(id: number) {
-  return render(<SquadSheet gw={15} row={rowFor(id)} supporters={NO_SUPPORTERS} onClose={() => {}} />);
+function renderSheet(id: number, onClose: () => void = () => {}) {
+  return render(<SquadSheet gw={15} row={rowFor(id)} supporters={NO_SUPPORTERS} onClose={onClose} />);
+}
+
+function serve(file: GwFile) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify(file), { status: 200, headers: { 'content-type': 'application/json' } })),
+  );
 }
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/fpl-dashboard/?gw=15');
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => new Response(JSON.stringify(gwSample), { status: 200, headers: { 'content-type': 'application/json' } })),
-  );
+  serve(gwSample);
 });
 afterEach(() => {
   cleanup();
@@ -112,10 +117,91 @@ describe('points of players who have not played yet', () => {
   it('lineup cards show "-" and say not played yet in their name', async () => {
     renderSheet(1002);
     fireEvent.click(await screen.findByRole('tab', { name: 'ไลน์อัพ' }));
-    const card = (name: string) => [...document.querySelectorAll<HTMLElement>('.lp-card')].find((li) => li.getAttribute('aria-label')?.startsWith(name))!;
+    const card = (name: string) => [...document.querySelectorAll<HTMLElement>('.lp-btn')].find((b) => b.getAttribute('aria-label')?.startsWith(name))!;
     expect(card('Defender D').querySelector('.lp-pts')!.textContent).toBe('-');
     expect(card('Defender D').getAttribute('aria-label')).toContain('ยังไม่ได้ลงเล่น');
     expect(card('Keeper Two').querySelector('.lp-pts')!.textContent).toBe('0');
     expect(card('Keeper Two').getAttribute('aria-label')).toContain('0 แต้ม');
+  });
+});
+
+describe('player detail', () => {
+  /** gwSample plus the bot breakdown for Forward A (BBB, away at AAA in 501; home to CCC in 505, not started). */
+  function withExp(): GwFile {
+    const file: GwFile = structuredClone(gwSample);
+    const p = file.players.find((x) => x.el === 9031)!;
+    p.exp = [{ fx: 501, s: [['minutes', 90, 2], ['goals_scored', 2, 8], ['bonus', 3, 3]] }];
+    return file;
+  }
+  const dialog = () => screen.getByRole('dialog', { name: 'Forward A' });
+
+  it('opens from a lineup card with fixtures, minutes, breakdown and the captain multiplier', async () => {
+    serve(withExp());
+    renderSheet(1001);
+    await screen.findByRole('tablist');
+    const opener = screen.getByLabelText(/^Forward A/);
+    opener.focus();
+    fireEvent.click(opener);
+    const d = within(dialog());
+    expect(dialog().querySelector('.pd-sub')!.textContent).toBe('BBB · FWD');
+    expect(d.getByText(/พบ AAA/)).toBeTruthy();
+    expect(d.getByText('AAA 1–2 BBB')).toBeTruthy();
+    expect(d.getByText('90 นาที')).toBeTruthy();
+    expect(d.getByRole('rowheader', { name: 'ประตู' }).parentElement!.textContent).toContain('28');
+    expect(d.getByRole('rowheader', { name: 'โบนัส' })).toBeTruthy();
+    expect(d.getByText(/พบ CCC/)).toBeTruthy();
+    expect(d.getByText(/ยังไม่เตะ/)).toBeTruthy();
+    expect(d.getByText(/ปลอกแขน ×3/).parentElement!.textContent).toContain('39');
+    expect(d.queryByText(/ไม่มีรายละเอียดแต้มแบบเต็ม/)).toBeNull();
+    expect(document.querySelector<HTMLElement>('.sq-root')!.inert).toBe(true);
+  });
+
+  it('Escape closes only the detail and focus returns to the card', async () => {
+    const onClose = vi.fn();
+    serve(withExp());
+    renderSheet(1001, onClose);
+    await screen.findByRole('tablist');
+    const opener = screen.getByLabelText(/^Forward A/);
+    opener.focus();
+    fireEvent.click(opener);
+    expect(document.activeElement).toBe(within(dialog()).getByRole('button', { name: 'ปิด' }));
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Forward A' })).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(opener);
+    expect(document.querySelector<HTMLElement>('.sq-root')!.inert).toBe(false);
+  });
+
+  it('opens from the list view; the close button and the backdrop close it', async () => {
+    renderSheet(1002);
+    fireEvent.click(await screen.findByRole('tab', { name: 'รายชื่อ' }));
+    const row = [...document.querySelectorAll<HTMLElement>('button.sq-p')].find((b) => b.textContent?.includes('Forward A'))!;
+    fireEvent.click(row);
+    fireEvent.click(within(dialog()).getByRole('button', { name: 'ปิด' }));
+    expect(screen.queryByRole('dialog', { name: 'Forward A' })).toBeNull();
+    fireEvent.click(row);
+    fireEvent.click(screen.getByTestId('pd-backdrop'));
+    expect(screen.queryByRole('dialog', { name: 'Forward A' })).toBeNull();
+  });
+
+  it('falls back to fixture stats with a note for an older GW file without exp', async () => {
+    renderSheet(1002);
+    fireEvent.click(await screen.findByRole('tab', { name: 'ไลน์อัพ' }));
+    fireEvent.click(screen.getByLabelText(/^Forward A/));
+    const d = within(dialog());
+    expect(d.getByText(/ไม่มีรายละเอียดแต้มแบบเต็ม/)).toBeTruthy();
+    expect(d.getByRole('rowheader', { name: 'ประตู' }).parentElement!.textContent).toBe('ประตู2');
+    expect(d.getByText('90 นาที')).toBeTruthy();
+  });
+
+  it('says not counted for a bench player and - for a blank-GW player', async () => {
+    renderSheet(1002);
+    fireEvent.click(await screen.findByRole('tab', { name: 'ไลน์อัพ' }));
+    fireEvent.click(screen.getByLabelText(/^Midfielder E/));
+    expect(within(screen.getByRole('dialog', { name: 'Midfielder E' })).getByText(/ม้านั่งสำรอง/)).toBeTruthy();
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    fireEvent.click(screen.getByLabelText(/^Defender D/));
+    const d = within(screen.getByRole('dialog', { name: 'Defender D' }));
+    expect(d.getByText('ไม่มีแข่งใน GW นี้')).toBeTruthy();
   });
 });

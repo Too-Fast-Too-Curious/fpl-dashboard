@@ -26,6 +26,7 @@ All times are Asia/Bangkok. Source: [docs/schedule.html](docs/schedule.html).
    | Window | When |
    | --- | --- |
    | Match window | 30 min before the day's first kickoff to 2 h 30 after the last |
+   | Deadline reminder | 4 h to 1 h before a gameweek's transfer deadline, outside quiet hours; 20:00–22:30 the evening before when that leaves fewer than 2 cron slots; closed once sent |
    | Morning after | 08:00–09:00, if a match kicked off in the last 24 h |
    | Final pending | 15:00–23:00, once a gameweek's last match is over and its final is not sent |
    | Daily refresh | 06:00–08:00, calendar and postponements |
@@ -37,13 +38,26 @@ All times are Asia/Bangkok. Source: [docs/schedule.html](docs/schedule.html).
 3. **Bot** refreshes `data/` and the dashboard on every run, but sends to LINE only when:
    - it is not quiet hours (23:00–08:00);
    - a final is due (finished and confirmed by FPL; at most 2 per run, sent first), or
+   - a transfer-deadline reminder is due (one per gameweek, inside the deadline reminder window,
+     never after the deadline; sent after finals and before a live), or
    - a live update is due (at most one a day, more matches finished than last time, none in play);
    - the month is under 80% of `MONTHLY_PUSH_BUDGET`.
 
    State is saved only after LINE accepts a message, so nothing is sent twice.
 
-A normal week: one live update on the morning after each match day (08:07) and one final per
-gameweek, usually 15:07–16:07 the day after the last match.
+A normal week: one live update on the morning after each match day (08:07), one final per
+gameweek, usually 15:07–16:07 the day after the last match, and one deadline reminder before the
+next gameweek. The final ends with the next gameweek's deadline when it is known and still ahead.
+For the usual 01:30 deadline the reminder goes out at 21:37 the evening before ("คืนนี้ 01:30 น.");
+a deadline between about 02:08 and 09:37 falls back to 20:07 the evening before, and a daytime
+deadline is reminded 4 h before (for example 14:37 for 18:30).
+
+The reminder window is the 3 hours from 4 h to 1 h before the deadline, minus quiet hours. If what
+is left holds fewer than two cron slots (:07/:37), so one missed run could lose it, the window is
+20:00–22:30 on the evening before the deadline's date instead. `bot.last_deadline_gw` in
+`data/meta.json` records the last reminded gameweek; only a deadline still ahead can be reminded,
+so a fresh or older state never sends reminders for past gameweeks. Manual dispatch with
+`send=deadline` sends the reminder for the next deadline now (still never after it).
 
 ## Layout
 
@@ -94,6 +108,8 @@ format (2-space indent).
   - `match-window`: from 30 minutes before the first kickoff of a day to 2 h 30 after the last.
   - `morning-after`: 08:00-09:00 Bangkok, when a fixture kicked off in the previous 24 hours.
   - `final-pending`: 15:00-23:00 Bangkok, when a finished gameweek is not yet notified.
+  - `deadline-reminder`: inside the reminder window of a gameweek after `bot.last_deadline_gw`,
+    from the `deadlines` map in `data/season/fixtures.json`.
   - `daily-refresh`: 06:00-08:00 Bangkok (calendar and postponements).
   - Otherwise `idle`: nothing else runs.
   - If the gate itself errors it fails open (due).

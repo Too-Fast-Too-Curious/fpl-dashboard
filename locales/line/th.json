@@ -19,6 +19,14 @@
     "live_skipped_quota": "🤫 โควตาข้อความเดือนนี้ใกล้เต็ม เลยข้ามอัปเดตระหว่างสัปดาห์ไว้ก่อนนะ",
     "link_final": "📊 ตารางและสถิติสะสมทั้งฤดูกาล:\n{url}",
     "link_live": "📊 ดูตารางเต็ม: {url}",
+    "link_deadline": "📊 เช็กทีมก่อนปิด: {url}",
+    "deadline_day_tonight": "คืนนี้",
+    "deadline_day_today": "วันนี้",
+    "deadline_day_tomorrow": "พรุ่งนี้",
+    "deadline_day_date": "วันที่ {date}",
+    "next_deadline": "⏰ GW{gw} ปิดเปลี่ยนตัว {wd} {day} {mon} {time} น. อย่าลืมจัดทีมนะ",
+    "deadline_weekdays": "จ. อ. พ. พฤ. ศ. ส. อา.",
+    "deadline_months": "ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.",
     "flex_title": "COFFEE CUP",
     "flex_gw": "GW ",
     "flex_sub_final": "   สรุปผล",
@@ -72,6 +80,14 @@
       {"id": "opener_live_14", "text": "💬 ใครยังไม่ได้เช็กทีม เช็กด่วน! GW{gw} เตะจบ {finished}/{total} คู่"},
       {"id": "opener_live_15", "text": "🌡️ วัดอุณหภูมิวงกาแฟ GW{gw} ({finished}/{total} คู่) ร้อนกว่าเอสเพรสโซ่แก้วแรก"},
       {"id": "opener_live_16", "text": "หอบังคับการแจ้ง ✈️ GW{gw} ลงจอดแล้ว {finished}/{total} คู่ ที่เหลือยังวนอยู่บนฟ้า"}
+    ],
+    "opener_deadline": [
+      {"id": "opener_deadline_1", "text": "⏰ GW{gw} ปิดเปลี่ยนตัว{day} {time} น. (อีก ~{hours} ชม.)"},
+      {"id": "opener_deadline_2", "text": "⏰ GW{gw} ปิดเปลี่ยนตัว{day} {time} น. (อีก ~{hours} ชม.) เช็กกัปตันกับตัวเจ็บก่อนนะ"},
+      {"id": "opener_deadline_3", "text": "⏰ GW{gw} ปิดเปลี่ยนตัว{day} {time} น. (อีก ~{hours} ชม.) ลืมจัดทีม ระวังได้เป็นเจ้ามือกาแฟ ☕"},
+      {"id": "opener_deadline_4", "text": "⏰ อีก ~{hours} ชม. ปิดเปลี่ยนตัว GW{gw} ({day} {time} น.) ใครยังไม่โอน ไม่เลือกกัปตัน รีบเลย"},
+      {"id": "opener_deadline_5", "text": "⏰ GW{gw} ปิดเปลี่ยนตัว{day} {time} น. (อีก ~{hours} ชม.) ตัวเจ็บยังนั่งอยู่ในทีมไหม เช็กก่อนสาย"},
+      {"id": "opener_deadline_6", "text": "⏰ GW{gw} ปิดเปลี่ยนตัว{day} {time} น. (อีก ~{hours} ชม.) กาแฟแก้วหน้าใครจ่าย ตัดสินกันที่ทีมนี้แหละ"}
     ],
     "captain_fail": [
       {"id": "captain_fail_1", "text": "🤦 กัปตันของ {team} ทำได้แค่ {pts} แต้ม ปิ่นโตแตกแต่เช้า"},

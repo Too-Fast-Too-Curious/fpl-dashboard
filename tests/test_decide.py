@@ -184,6 +184,16 @@ class PlanSendsTest(unittest.TestCase):
         self.assertEqual((live.pushes_this_month, live.pushes_this_gw), (2, 1))
         self.assertEqual(live.recent_template_ids, ["a", "b"])
 
+    def test_record_push_deadline_keeps_the_current_gw_counter(self):
+        s = State(month="2026-12", pushes_this_month=5, pushes_gw=15, pushes_this_gw=2)
+        after = decide.record_push(s, {"kind": "deadline", "gw": 16}, MORNING, ["d"])
+        self.assertEqual(after.last_deadline_gw, 16)
+        self.assertEqual(after.pushes_this_month, 6)
+        self.assertEqual((after.pushes_gw, after.pushes_this_gw), (15, 2))
+        live = decide.record_push(after, {"kind": "live", "gw": 15, "block_key": "15:6"},
+                                  MORNING, ["e"])
+        self.assertEqual((live.pushes_gw, live.pushes_this_gw), (15, 3))
+
 
 class Q:
     """Stand-in for fpl.line with the real can_push."""

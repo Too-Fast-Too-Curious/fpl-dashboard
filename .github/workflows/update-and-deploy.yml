@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       send:
-        description: "LINE message: auto follows the schedule; live or final sends one now"
+        description: "LINE message: auto follows the schedule; live, final or deadline sends one now"
         type: choice
-        options: [auto, live, final]
+        options: [auto, live, final, deadline]
         default: auto
 
 jobs:

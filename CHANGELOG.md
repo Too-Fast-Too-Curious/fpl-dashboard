@@ -7,9 +7,34 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- A LINE reminder before each gameweek's transfer deadline, e.g. "⏰ GW16 ปิดเปลี่ยนตัววันนี้
+  18:00 น. (อีก ~4 ชม.)" with the dashboard link: once per gameweek, 4 h to 1 h before the
+  deadline outside quiet hours, or 20:00–22:30 the evening before for early-morning deadlines;
+  never after the deadline, sent after finals and before a live, within the push budget. The
+  schedule gate opens runs in that window, and manual dispatch accepts `send=deadline`.
+- The gameweek final ends with the next gameweek's transfer deadline (Bangkok time) when it is
+  known and still ahead, in the text, the card and its alt text.
+- `data/season/fixtures.json` gains `deadlines` (per-GW FPL deadline) and `data/meta.json` gains
+  `bot.last_deadline_gw`.
+- Japanese dashboard (`?lang=ja`), with dates in `ja-JP` (Bangkok time) and a system Japanese
+  font fallback, so no extra font is downloaded.
+- Season fun facts card on the season tab: highest and lowest GW score, most hit points, longest
+  free-coffee and paying runs (3 GWs or more, as in the bot), best captain haul, most consistent
+  manager and the closest call at the free-coffee line. Computed in the browser from completed
+  GWs only.
+- Tap a player in the squad sheet (lineup or list) to see their gameweek: each match with the
+  opponent, home or away, score, kickoff status and minutes, the points breakdown per stat, the
+  total, and how the pick counted for that team (armband multiplier, bench, auto-sub).
+- The bot writes an optional `exp` points breakdown per player in `data/gw/{n}.json`
+  (provisional bonus included, so it sums to `pts`). Gameweeks frozen before this show minutes,
+  goals, assists and bonus only, with a note.
+
 ### Changed
 
 - A crashed schedule gate now shows a warning on the run instead of passing silently.
+- The TH/EN buttons in the header are now a language dropdown (ไทย, English, 日本語).
 
 ## [1.0.1] - 2026-12-13
 

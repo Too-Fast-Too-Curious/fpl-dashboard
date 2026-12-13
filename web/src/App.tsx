@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type ReactNode, type TouchEvent } from 'react';
 import { clampGw, completedGw, formGuide, isLiveGw, rankGameweek, seasonSummary, type LeagueData } from './lib/league';
+import { funFacts } from './lib/funFacts';
 import { useT } from './i18n/I18nProvider';
 import type { Supporters } from './lib/supporters';
 import { useSupporters } from './lib/useSupporters';
@@ -15,6 +16,7 @@ import { Header } from './components/Header';
 import { APP_VERSION, RELEASE_URL } from './lib/version';
 import { SquadSheet } from './components/SquadSheet';
 import { SeasonPanel } from './components/SeasonPanel';
+import { FunFacts } from './components/FunFacts';
 import { ErrorState, Skeleton } from './components/States';
 import { ChartPanel } from './components/ChartPanel';
 import { Tabs } from './components/Tabs';
@@ -104,6 +106,7 @@ function Dashboard({ data, updatedAt, reloadFailed, onReload, supporters, themeP
   const weekRows = useMemo(() => rankGameweek(data.managers, dataGw), [data, dataGw]);
   const season = useMemo(() => seasonSummary(data), [data]);
   const form = useMemo(() => formGuide(data), [data]);
+  const facts = useMemo(() => funFacts(data), [data]);
   const liveForSeason = data.max_gw > doneGw ? doneGw + 1 : null;
   const finishedCount =
     live && data.last_live_gw === gw && typeof data.last_live_finished_count === 'number'
@@ -138,7 +141,10 @@ function Dashboard({ data, updatedAt, reloadFailed, onReload, supporters, themeP
     />
   );
   const seasonPanel = (
-    <SeasonPanel rows={season} completedGw={doneGw} liveGw={liveForSeason} form={form} supporters={supporters} />
+    <>
+      <SeasonPanel rows={season} completedGw={doneGw} liveGw={liveForSeason} form={form} supporters={supporters} />
+      <FunFacts facts={facts} completedGw={doneGw} />
+    </>
   );
   const chart = (
     <ChartPanel data={data} supporters={supporters} view={url.view} onView={(view) => setUrl({ view })} />

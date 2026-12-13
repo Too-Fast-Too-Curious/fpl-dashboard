@@ -15,7 +15,7 @@ export function resolveLocale(search: string, stored: string | null): Locale {
   return parseLang(search) ?? (isLocale(stored) ? stored : DEFAULT_LOCALE);
 }
 
-/** Query string (without "?") with `lang=en` for English and no `lang` for the default Thai. */
+/** Query string (without "?") with `lang=<code>` for a non-default locale (en, ja) and no `lang` for the default Thai. */
 export function applyLang(search: string, locale: Locale): string {
   const p = new URLSearchParams(search);
   if (locale === DEFAULT_LOCALE) p.delete('lang');
@@ -25,7 +25,8 @@ export function applyLang(search: string, locale: Locale): string {
 
 /**
  * Resolve the locale and make the page agree with it before the first render: `<html lang>` is set and the
- * URL is normalized in place (`?lang=en` when English, no `lang` otherwise, so an unknown value is dropped).
+ * URL is normalized in place (`?lang=en` or `?lang=ja` for a non-default locale, no `lang` for Thai, so an
+ * unknown value is dropped).
  */
 export function initLocale(): Locale {
   const locale = resolveLocale(window.location.search, readStoredLocale());

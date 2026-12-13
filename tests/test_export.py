@@ -304,7 +304,9 @@ class GwFileTest(unittest.TestCase):
         self.assertEqual(players[9001], {
             "el": 9001, "name": "Striker", "team": 2, "pos": 4, "code": 123456,
             "pts": 16, "min": 90, "owners": [1001, 1002], "captains": [1001],
-            "bench": []})  # 13 live + 3 provisional bonus
+            "bench": [],
+            "exp": [{"fx": 145, "s": [["provisional_bonus", 3, 3]]}]})
+        # 13 live + 3 provisional bonus (LIVE has no explain here; see ExplainTest)
         self.assertIn(9010, players)  # transferred out, not in any squad
         self.assertEqual(players[9010]["owners"], [])
         self.assertEqual(players[9012]["bench"], [1001])
@@ -312,7 +314,7 @@ class GwFileTest(unittest.TestCase):
         self.assertEqual(list(players), sorted(players))
         for p in players.values():
             self.assertEqual(set(p), {"el", "name", "team", "pos", "code", "pts",
-                                      "min", "owners", "captains", "bench"})
+                                      "min", "owners", "captains", "bench", "exp"})
 
         s = g["squads"]["1001"]
         self.assertEqual(s, {
@@ -349,6 +351,82 @@ class GwFileTest(unittest.TestCase):
     def test_default_updated_at_is_bangkok(self):
         g = build_gw(updated_at=None)
         self.assertTrue(g["updated_at"].endswith("+07:00"))
+
+
+def explain(fixture, *stats):
+    return {"fixture": fixture,
+            "stats": [{"identifier": i, "points": p, "value": v, "points_modification": 0}
+                      for i, v, p in stats]}
+
+
+def with_explain(base, *blocks, bonus=0):
+    e = dict(base, stats=dict(base["stats"], bonus=bonus))
+    e["explain"] = list(blocks)
+    e["stats"]["total_points"] = sum(st["points"] for b in blocks for st in b["stats"])
+    return e
+
+
+def exp_sum(player):
+    return sum(line[2] for item in player["exp"] for line in item["s"])
+
+
+class ExplainTest(unittest.TestCase):
+    def players(self, live, **kw):
+        return {p["el"]: p for p in build_gw(live=live, **kw)["players"]}
+
+    def test_breakdown_keeps_minutes_and_scoring_stats_and_adds_provisional_bonus(self):
+        live = dict(LIVE)
+        live[9001] = with_explain(LIVE[9001], explain(
+            145, ("minutes", 90, 2), ("goals_scored", 2, 8), ("bps", 40, 0),
+            ("saves", 1, 0), ("yellow_cards", 1, -1)))
+        p = self.players(live)[9001]
+        self.assertEqual(p["exp"], [{"fx": 145, "s": [
+            ["minutes", 90, 2], ["goals_scored", 2, 8], ["yellow_cards", 1, -1],
+            ["provisional_bonus", 3, 3]]}])
+        self.assertEqual(p["pts"], 12)  # 9 live + 3 provisional bonus
+        self.assertEqual(exp_sum(p), p["pts"])
+
+    def test_confirmed_bonus_is_not_added_twice(self):
+        live = dict(LIVE)
+        live[9001] = with_explain(LIVE[9001], explain(
+            145, ("minutes", 90, 2), ("goals_scored", 2, 8), ("bonus", 3, 3)), bonus=3)
+        p = self.players(live)[9001]
+        self.assertEqual(p["exp"], [{"fx": 145, "s": [
+            ["minutes", 90, 2], ["goals_scored", 2, 8], ["bonus", 3, 3]]}])
+        self.assertEqual((p["pts"], exp_sum(p)), (13, 13))
+
+    def test_double_gameweek_has_one_item_per_fixture(self):
+        fixtures = make_fixtures()
+        second = f.fixture(146, 15, 4, 2, started=True, finished_provisional=True,
+                           finished=True)
+        second.update(minutes=90, kickoff_time="2026-12-14T15:00:00Z",
+                      team_h_score=1, team_a_score=1)
+        fixtures.append(second)
+        live = dict(LIVE)
+        live[9001] = with_explain(
+            LIVE[9001],
+            explain(145, ("minutes", 90, 2), ("goals_scored", 2, 8)),
+            explain(146, ("minutes", 30, 1), ("goals_conceded", 1, 0)))
+        p = self.players(live, fixtures=fixtures)[9001]
+        self.assertEqual(p["exp"], [
+            {"fx": 145, "s": [["minutes", 90, 2], ["goals_scored", 2, 8],
+                              ["provisional_bonus", 3, 3]]},
+            {"fx": 146, "s": [["minutes", 30, 1]]}])
+        self.assertEqual((p["pts"], exp_sum(p)), (14, 14))
+
+    def test_blank_or_not_started_player_has_empty_breakdown(self):
+        players = self.players(dict(LIVE))
+        self.assertEqual(players[9005]["exp"], [])  # LAK: fixture not started
+        self.assertEqual(players[9010]["exp"], [])
+
+    def test_breakdown_bytes_stay_in_data_format(self):
+        live = dict(LIVE)
+        live[9001] = with_explain(LIVE[9001], explain(145, ("minutes", 90, 2)))
+        text = export._dumps(build_gw(live=live))
+        self.assertFalse(text.endswith("\n"))
+        self.assertIn('"exp": [', text)
+        self.assertNotIn("explain", text)
+        self.assertNotIn("points_modification", text)
 
 
 class BackfillTest(unittest.TestCase):

@@ -4,6 +4,7 @@ import { createT, interpolate } from './translate';
 const dicts = {
   th: { hello: 'สวัสดี {name}', only_th: 'เฉพาะไทย', count: '{n} แก้ว' },
   en: { hello: 'Hello {name}', count: '{n} cups' },
+  ja: { hello: 'こんにちは {name}' },
 };
 
 describe('interpolate', () => {
@@ -20,6 +21,13 @@ describe('createT', () => {
   it('translates in the active locale', () => {
     expect(createT('th', dicts)('hello', { name: 'A' })).toBe('สวัสดี A');
     expect(createT('en', dicts)('hello', { name: 'A' })).toBe('Hello A');
+    expect(createT('ja', dicts)('hello', { name: 'A' })).toBe('こんにちは A');
+  });
+
+  it('falls back to th (not en) for a key missing in ja', () => {
+    const warn = vi.fn();
+    expect(createT('ja', dicts, warn)('count', { n: 2 })).toBe('2 แก้ว');
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it('falls back to th for a key missing in en and warns once per key', () => {

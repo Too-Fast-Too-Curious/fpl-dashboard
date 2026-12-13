@@ -622,6 +622,150 @@ class MainTest(unittest.TestCase):
                 self.assertNotIn(TARGET, p.read_text())
 
 
+# GW16 deadline Sun 2026-12-20 01:30 Bangkok; its reminder window is 21:30-23:00 Sat.
+GW16_DEADLINE = "2026-12-19T18:30:00Z"
+IN_WINDOW = datetime(2026, 12, 19, 15, 7, tzinfo=timezone.utc)    # 22:07 Bangkok
+
+
+class DeadlineApi(FakeApi):
+    """FakeApi plus an upcoming GW16 with a real deadline (synthetic)."""
+
+    def __init__(self, gw16_deadline=GW16_DEADLINE, **kw):
+        super().__init__(**kw)
+        self.gw16_deadline = gw16_deadline
+
+    def bootstrap(self):
+        data = super().bootstrap()
+        nxt = {"id": 16, "is_current": False, "finished": False, "data_checked": False}
+        if self.gw16_deadline:
+            nxt["deadline_time"] = self.gw16_deadline
+        data["events"].append(nxt)
+        return data
+
+
+class DeadlineReminderTest(unittest.TestCase):
+    setUp = MainTest.setUp
+    seed_state = MainTest.seed_state
+    run_main = MainTest.run_main
+    meta = MainTest.meta
+
+    def settled(self, **kw):
+        # GW15 done and notified: only the reminder can be due.
+        self.seed_state(last_notified=15)
+        return DeadlineApi(finished_events={15}, fixtures_state="all_done", **kw)
+
+    def test_sends_once_per_gw_and_records_state(self):
+        api = self.settled()
+        line = FakeLine()
+        out = self.run_main(api, line, now=IN_WINDOW)
+        self.assertEqual(len(line.pushed), 1)
+        self.assertIn("GW16", line.pushed[0])
+        self.assertIn("01:30", line.pushed[0])
+        self.assertEqual(len(line.requests[0]), 1)  # plain text, no card
+        self.assertIn("Sent deadline for GW16", out)
+        self.assertEqual(self.meta()["bot"]["last_deadline_gw"], 16)
+        self.assertEqual(self.meta()["last_notified_gw"], 15)
+        later = datetime(2026, 12, 19, 15, 37, tzinfo=timezone.utc)
+        self.run_main(api, line, now=later)
+        self.assertEqual(len(line.pushed), 1)
+        season = json.loads((self.root / "data" / "season" / "fixtures.json").read_text())
+        self.assertEqual(season["deadlines"]["16"], GW16_DEADLINE)
+
+    def test_quiet_hours_and_after_deadline_send_nothing(self):
+        for now in (datetime(2026, 12, 19, 16, 7, tzinfo=timezone.utc),   # 23:07
+                    datetime(2026, 12, 19, 18, 37, tzinfo=timezone.utc),  # after
+                    datetime(2026, 12, 20, 1, 7, tzinfo=timezone.utc)):   # 08:07 next
+            api = self.settled()
+            line = FakeLine()
+            self.run_main(api, line, now=now)
+            self.assertEqual(line.pushed, [], now)
+
+    def test_deadline_passing_during_run_blocks_forced_send(self):
+        api = self.settled()
+        line = FakeLine()
+        after = datetime(2026, 12, 19, 18, 31, tzinfo=timezone.utc)
+        out = self.run_main(api, line, env=dict(self.env, BOT_SEND="deadline"),
+                            now=IN_WINDOW, clock=lambda: after)
+        self.assertEqual(line.pushed, [])
+        self.assertIn("has passed", out)
+
+    def test_forced_deadline_sends_outside_window(self):
+        api = self.settled()
+        line = FakeLine()
+        self.run_main(api, line, env=dict(self.env, BOT_SEND="deadline"), now=MORNING)
+        self.assertEqual(len(line.pushed), 1)
+        self.assertIn("GW16", line.pushed[0])
+
+    def test_budget_guard_skips_reminder(self):
+        api = self.settled()
+        line = FakeLine(quota=Quota(limit=200, used=150, members=10))
+        out = self.run_main(api, line, now=IN_WINDOW)
+        self.assertEqual(line.pushed, [])
+        self.assertIn("Quota tight; skipping deadline", out)
+        self.assertEqual(self.meta()["bot"]["last_deadline_gw"], 0)
+
+    def test_fresh_state_reminds_only_the_upcoming_gw(self):
+        api = DeadlineApi(finished_events={15}, fixtures_state="all_done")
+        line = FakeLine()
+        self.run_main(api, line, now=IN_WINDOW)  # no data/ at all
+        self.assertEqual(len(line.pushed), 1)
+        self.assertIn("GW16", line.pushed[0])
+        fresh_quiet = FakeLine()
+        for p in (self.root / "data").rglob("*"):
+            if p.is_file():
+                p.unlink()
+        self.run_main(api, fresh_quiet, now=MORNING)  # fresh, outside any window
+        self.assertEqual(fresh_quiet.pushed, [])
+        self.assertEqual(self.meta()["bot"]["last_deadline_gw"], 15)
+
+    def test_pending_final_goes_first_and_shows_next_deadline(self):
+        self.seed_state(last_notified=14)
+        api = DeadlineApi(finished_events={15}, fixtures_state="all_done")
+        line = FakeLine()
+        self.run_main(api, line, now=IN_WINDOW)
+        self.assertEqual(len(line.pushed), 2)
+        self.assertIn("COFFEE CUP", line.pushed[0])        # final card first
+        self.assertIn("GW16 ปิดเปลี่ยนตัว อา. 20 ธ.ค. 01:30 น.", line.pushed[0])
+        self.assertIn("(อีก ~3 ชม.)", line.pushed[1])        # then the reminder
+        meta = self.meta()
+        self.assertEqual((meta["last_notified_gw"], meta["bot"]["last_deadline_gw"]),
+                         (15, 16))
+
+    def test_tight_budget_keeps_final_skips_reminder(self):
+        self.seed_state(last_notified=14)
+        api = DeadlineApi(finished_events={15}, fixtures_state="all_done")
+        line = FakeLine(quota=Quota(limit=200, used=140, members=10))
+        self.run_main(api, line, now=IN_WINDOW)
+        self.assertEqual(len(line.pushed), 1)
+        self.assertEqual(self.meta()["last_notified_gw"], 15)
+        self.assertEqual(self.meta()["bot"]["last_deadline_gw"], 0)
+
+    def test_final_text_format_shows_next_deadline(self):
+        self.seed_state(last_notified=14)
+        line = FakeLine()
+        afternoon = datetime(2026, 12, 14, 9, 7, tzinfo=timezone.utc)  # 16:07 Mon
+        self.run_main(DeadlineApi(finished_events={15}, fixtures_state="all_done"), line,
+                      env=dict(self.env, BOT_LINE_FORMAT="text"), now=afternoon)
+        self.assertEqual(len(line.requests[0]), 1)
+        self.assertIn("GW16 ปิดเปลี่ยนตัว อา. 20 ธ.ค. 01:30 น.", line.pushed[0])
+
+    def test_final_omits_next_deadline_when_missing_or_passed(self):
+        afternoon = datetime(2026, 12, 14, 9, 7, tzinfo=timezone.utc)
+        cases = ((DeadlineApi(gw16_deadline=None, finished_events={15},
+                              fixtures_state="all_done"), afternoon),   # data missing
+                 (FakeApi(finished_events={15}, fixtures_state="all_done"),
+                  afternoon),                                          # last GW: no GW16
+                 (DeadlineApi(gw16_deadline="2026-12-14T08:00:00Z", finished_events={15},
+                              fixtures_state="all_done"), afternoon))   # already passed
+        for api, now in cases:
+            (self.root / "data" / "meta.json").unlink(missing_ok=True)
+            self.seed_state(last_notified=14)
+            line = FakeLine()
+            self.run_main(api, line, now=now)
+            self.assertEqual(len(line.pushed), 1)
+            self.assertNotIn("ปิดเปลี่ยนตัว", line.pushed[0])
+
+
 class ModuleEntryPointTests(unittest.TestCase):
     def test_python_m_fpl_without_league_id_exits_zero(self):
         repo = str(Path(__file__).resolve().parent.parent)

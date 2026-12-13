@@ -27,6 +27,8 @@ _HEADINGS = {
     "str:final_bottom_heading": "bottom", "str:live_bottom_heading": "bottom",
 }
 _ROWS = ("str:row", "str:row_live")
+# Small notes under the rows (card body) and after the summary (altText), in this order.
+NOTE_KEYS = ("cups_owed", "finals_remaining", "live_skipped_quota", "next_deadline")
 
 
 def _s(catalog, key, **slots):
@@ -52,7 +54,8 @@ def _split(plan):
             cur = _HEADINGS[tid]
         elif tid in _ROWS:
             groups[cur].append((slots["rank"], slots["team"], slots["net"]))
-        elif tid in ("str:cups_owed", "str:finals_remaining", "str:live_skipped_quota"):
+        elif tid in ("str:cups_owed", "str:finals_remaining", "str:live_skipped_quota",
+                     "str:next_deadline"):
             other[tid[4:]] = slots
     return groups["top"], groups["mid"], groups["bottom"], other
 
@@ -199,7 +202,7 @@ def _body(plan, catalog):
     if bottom:
         body.append(_zone_header(catalog, "pay"))
         body += [_row("pay", r) for r in bottom]
-    for key in ("cups_owed", "finals_remaining", "live_skipped_quota"):
+    for key in NOTE_KEYS:
         if key in other:
             body.append(_small(_s(catalog, key, **other[key])))
     return {"type": "box", "layout": "vertical", "backgroundColor": PAGE,
@@ -230,8 +233,7 @@ def render_alt(plan, catalog: Catalog) -> str:
     summary = _s(catalog, "flex_alt_" + plan.kind, **slots)
     link = _s(catalog, "link_" + plan.kind, url=plan.link)
     extras = [_s(catalog, k, **other[k])
-              for k in ("cups_owed", "finals_remaining", "live_skipped_quota")
-              if k in other]
+              for k in NOTE_KEYS if k in other]
     while extras and len("\n".join(extras + [link])) > ALT_MAX:
         extras.pop()  # least important note first
     tail = "\n".join(extras + [link])

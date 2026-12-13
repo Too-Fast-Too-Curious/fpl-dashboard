@@ -30,6 +30,15 @@ export interface GwFixture {
   bonus: [number, number][];
 }
 
+/** One stat line of the points breakdown: [FPL identifier, value, points]. */
+export type GwExpLine = [string, number, number];
+
+/** Points breakdown of one fixture (FPL live `explain`). `provisional_bonus` lines are included in `pts`. */
+export interface GwExp {
+  fx: number;
+  s: GwExpLine[];
+}
+
 export interface GwPlayer {
   el: number;
   /** FPL web_name. */
@@ -46,6 +55,8 @@ export interface GwPlayer {
   captains: number[];
   /** Managers with this player on the bench; empty for Bench Boost squads. */
   bench: number[];
+  /** Points breakdown per fixture; absent in files written before it was added. */
+  exp?: GwExp[];
 }
 
 export interface GwPick {

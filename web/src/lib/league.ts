@@ -10,6 +10,8 @@ export interface GwRecord {
   total: number;
   /** Tie-break triple [captain pts, vice-captain pts, goals]; absent in old history (counts as zeros). */
   tb?: readonly [number, number, number];
+  /** Captain element id and base GW points (no multiplier); written only when known. */
+  captain?: { el: number; points: number };
 }
 
 export interface Manager {

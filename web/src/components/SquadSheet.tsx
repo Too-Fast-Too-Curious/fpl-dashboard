@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useT, type StringKey, type TFn } from '../i18n/I18nProvider';
-import { useGwFile } from '../lib/gwFile';
+import { useGwFile, type GwFile } from '../lib/gwFile';
 import type { RankedRow } from '../lib/league';
 import { squadView, type SquadRow, type SquadView, type TransferRow } from '../lib/squad';
 import { armband, autosubMark, hasBench, headerScore, pointsText, shownPoints } from '../lib/squadSheet';
@@ -11,7 +11,8 @@ import { ClubShirt } from './ClubShirt';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PlImage } from './PlImage';
 import { PlayerPoints } from './PlayerPoints';
-import { LineupPitch } from './LineupPitch';
+import { LineupPitch, type OnPick } from './LineupPitch';
+import { PlayerDetailDialog } from './PlayerDetail';
 import './squadSheet.css';
 import { applySheetView, nextTabIndex, parseSheetView, type SheetView } from '../lib/sheetView';
 
@@ -172,7 +173,7 @@ export function SquadSheet({ gw, row, supporters, onClose }: Props) {
               </button>
             </div>
           )}
-          {view && <SquadList view={view} supporters={supporters} />}
+          {view && file.file && <SquadList view={view} file={file.file} supporters={supporters} />}
         </div>
       </div>
     </div>,
@@ -230,9 +231,11 @@ const TABS: { id: SheetView; label: StringKey }[] = [
   { id: 'list', label: 'sq.tab_list' },
 ];
 
-function SquadList({ view, supporters }: { view: SquadView; supporters: Supporters }) {
+function SquadList({ view, file, supporters }: { view: SquadView; file: GwFile; supporters: Supporters }) {
   const t = useT();
   const baseId = useId();
+  const [detail, setDetail] = useState<{ row: SquadRow; bench: boolean } | null>(null);
+  const onPick: OnPick = (row, bench) => setDetail({ row, bench });
   const [sv, setSv] = useState<SheetView>(() =>
     window.location.search.includes('sv=') ? parseSheetView(window.location.search) : (sessionView ?? 'lineup'),
   );
@@ -291,7 +294,11 @@ function SquadList({ view, supporters }: { view: SquadView; supporters: Supporte
         ))}
       </div>
       <div role="tabpanel" tabIndex={0} id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${sv}`} className="sv-panel">
-        {sv === 'lineup' ? <LineupPitch view={view} supporters={supporters} /> : <ListView view={view} supporters={supporters} />}
+        {sv === 'lineup' ? (
+          <LineupPitch view={view} supporters={supporters} onPick={onPick} />
+        ) : (
+          <ListView view={view} supporters={supporters} onPick={onPick} />
+        )}
       </div>
       {hasTransfers && (
         <section className="sq-sec" aria-label={t('sq.transfers')}>
@@ -313,11 +320,20 @@ function SquadList({ view, supporters }: { view: SquadView; supporters: Supporte
           </ul>
         </section>
       )}
+      {detail && (
+        <PlayerDetailDialog
+          file={file}
+          el={detail.row.el}
+          pick={detail}
+          supporters={supporters}
+          onClose={() => setDetail(null)}
+        />
+      )}
     </>
   );
 }
 
-function ListView({ view, supporters }: { view: SquadView; supporters: Supporters }) {
+function ListView({ view, supporters, onPick }: { view: SquadView; supporters: Supporters; onPick: OnPick }) {
   const t = useT();
   return (
     <>
@@ -334,7 +350,7 @@ function ListView({ view, supporters }: { view: SquadView; supporters: Supporter
                 </h4>
                 <ul className="sq-list">
                   {g.rows.map((r) => (
-                    <PlayerItem key={r.el} r={r} bench={false} supporters={supporters} />
+                    <PlayerItem key={r.el} r={r} bench={false} supporters={supporters} onPick={onPick} />
                   ))}
                 </ul>
               </div>
@@ -348,7 +364,7 @@ function ListView({ view, supporters }: { view: SquadView; supporters: Supporter
           </h3>
           <ul className="sq-list">
             {view.bench.map((r) => (
-              <PlayerItem key={r.el} r={r} bench supporters={supporters} />
+              <PlayerItem key={r.el} r={r} bench supporters={supporters} onPick={onPick} />
             ))}
           </ul>
         </section>
@@ -382,7 +398,17 @@ function TransferItem({ tr, dir, supporters }: { tr: TransferRow; dir: 'in' | 'o
   );
 }
 
-function PlayerItem({ r, bench, supporters }: { r: SquadRow; bench: boolean; supporters: Supporters }) {
+function PlayerItem({
+  r,
+  bench,
+  supporters,
+  onPick,
+}: {
+  r: SquadRow;
+  bench: boolean;
+  supporters: Supporters;
+  onPick: OnPick;
+}) {
   const t = useT();
   const band = armband(r);
   const mark = autosubMark(r.autosub, t);
@@ -390,31 +416,33 @@ function PlayerItem({ r, bench, supporters }: { r: SquadRow; bench: boolean; sup
   if (r.autosub === 'out') cls.push('sq-out');
   if (bench && r.autosub !== 'in') cls.push('sq-dim');
   return (
-    <li className={cls.join(' ')}>
-      <Photo code={r.code} fallbackKey={r.el} supporters={supporters} />
-      <span className="sq-name">
-        <span className="sq-nm">{r.name}</span>
-        <span className="sq-meta">
-          <span lang="en">{r.teamShort ?? ''}</span>
-          {mark && (
-            <span className={`sq-sub-mark sq-sub-${r.autosub}`}>
-              <span aria-hidden="true">{mark.glyph}</span>
-              <span className="sr-only">{mark.label}</span>
-            </span>
-          )}
-        </span>
-      </span>
-      {band.badge && (
-        <span className="sq-arm">
-          <span className={`sq-badge sq-badge-${band.badge}`} aria-label={band.badge === 'C' ? t('sq.captain') : t('sq.vice')}>
-            {band.badge}
+    <li className="sq-li">
+      <button type="button" className={cls.join(' ')} data-pd-el={r.el} onClick={() => onPick(r, bench)}>
+        <Photo code={r.code} fallbackKey={r.el} supporters={supporters} />
+        <span className="sq-name">
+          <span className="sq-nm">{r.name}</span>
+          <span className="sq-meta">
+            <span lang="en">{r.teamShort ?? ''}</span>
+            {mark && (
+              <span className={`sq-sub-mark sq-sub-${r.autosub}`}>
+                <span aria-hidden="true">{mark.glyph}</span>
+                <span className="sr-only">{mark.label}</span>
+              </span>
+            )}
           </span>
-          {band.mult && <span className="sq-mult num">{band.mult}</span>}
         </span>
-      )}
-      <span className="sq-pts num">
-        <PlayerPoints text={pointsText(shownPoints(r, bench))} played={r.played} />
-      </span>
+        {band.badge && (
+          <span className="sq-arm">
+            <span className={`sq-badge sq-badge-${band.badge}`} aria-label={band.badge === 'C' ? t('sq.captain') : t('sq.vice')}>
+              {band.badge}
+            </span>
+            {band.mult && <span className="sq-mult num">{band.mult}</span>}
+          </span>
+        )}
+        <span className="sq-pts num">
+          <PlayerPoints text={pointsText(shownPoints(r, bench))} played={r.played} />
+        </span>
+      </button>
     </li>
   );
 }

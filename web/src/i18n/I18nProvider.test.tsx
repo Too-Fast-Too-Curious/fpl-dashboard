@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { I18nProvider, useT } from './I18nProvider';
-import { LangToggle } from './LangToggle';
+import { LangSelect } from './LangSelect';
 import { initLocale, LANG_STORAGE_KEY } from './locale';
 
 function Probe() {
@@ -10,11 +10,13 @@ function Probe() {
   return <p data-testid="probe">{t('zone.win')}</p>;
 }
 
+const picker = () => screen.getByRole<HTMLSelectElement>('combobox');
+
 function setup(url = '/fpl-dashboard/?gw=3') {
   window.history.replaceState(null, '', url);
   return render(
     <I18nProvider>
-      <LangToggle />
+      <LangSelect />
       <Probe />
     </I18nProvider>,
   );
@@ -36,18 +38,47 @@ describe('I18nProvider', () => {
 
   it('switches to English: text, html lang, ?lang=en and localStorage', () => {
     setup();
-    fireEvent.click(screen.getByRole('button', { name: 'English' }));
+    fireEvent.change(picker(), { target: { value: 'en' } });
     expect(screen.getByTestId('probe').textContent).toBe('Free coffee');
     expect(document.documentElement.lang).toBe('en');
     expect(window.location.search).toBe('?gw=3&lang=en');
     expect(window.localStorage.getItem(LANG_STORAGE_KEY)).toBe('en');
-    expect(screen.getByRole('button', { name: 'English' }).getAttribute('aria-pressed')).toBe('true');
+    expect(picker().value).toBe('en');
+    expect(screen.getByRole('combobox', { name: 'Language' })).toBe(picker());
+  });
+
+  it('switches to Japanese: text, html lang, ?lang=ja and localStorage', () => {
+    setup();
+    fireEvent.change(picker(), { target: { value: 'ja' } });
+    expect(screen.getByTestId('probe').textContent).toBe('タダ飲み');
+    expect(document.documentElement.lang).toBe('ja');
+    expect(window.location.search).toBe('?gw=3&lang=ja');
+    expect(window.localStorage.getItem(LANG_STORAGE_KEY)).toBe('ja');
+    expect(screen.getByRole('combobox', { name: '言語' })).toBe(picker());
+  });
+
+  it('opens on ?lang=ja', () => {
+    setup('/fpl-dashboard/?lang=ja&gw=3');
+    expect(screen.getByTestId('probe').textContent).toBe('タダ飲み');
+    expect(document.documentElement.lang).toBe('ja');
+    expect(picker().value).toBe('ja');
+  });
+
+  it('lists every language in its own name with a lang attribute', () => {
+    setup();
+    const opts = [...picker().options].map((o) => [o.value, o.lang, o.textContent]);
+    expect(opts).toEqual([
+      ['th', 'th', 'ไทย'],
+      ['en', 'en', 'English'],
+      ['ja', 'ja', '日本語'],
+    ]);
+    expect(picker().getAttribute('aria-label')).toBe('ภาษา');
   });
 
   it('switching back to Thai drops ?lang from the URL', () => {
     setup('/fpl-dashboard/?lang=en&gw=3');
     expect(screen.getByTestId('probe').textContent).toBe('Free coffee');
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'ภาษาไทย' })));
+    act(() => fireEvent.change(picker(), { target: { value: 'th' } }));
     expect(window.location.search).toBe('?gw=3');
     expect(window.localStorage.getItem(LANG_STORAGE_KEY)).toBe('th');
   });
@@ -77,5 +108,12 @@ describe('I18nProvider', () => {
     window.localStorage.setItem(LANG_STORAGE_KEY, 'en');
     setup('/fpl-dashboard/');
     expect(screen.getByTestId('probe').textContent).toBe('Free coffee');
+  });
+
+  it('remembers Japanese and puts ?lang=ja into the URL', () => {
+    window.localStorage.setItem(LANG_STORAGE_KEY, 'ja');
+    setup('/fpl-dashboard/?gw=3');
+    expect(screen.getByTestId('probe').textContent).toBe('タダ飲み');
+    expect(window.location.search).toBe('?gw=3&lang=ja');
   });
 });

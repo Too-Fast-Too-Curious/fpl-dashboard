@@ -12,7 +12,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 
 // Apply a saved light/dark choice before the first render.
 applyThemePref(readThemePref());
-// Set <html lang> and put ?lang=en in the URL (when English) before the first render.
+// Set <html lang> and put ?lang=en|ja in the URL (when not Thai) before the first render.
 initLocale();
 
 createRoot(document.getElementById('root')!).render(

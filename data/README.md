@@ -14,7 +14,7 @@ data/
 ```
 
 - `league.json`: league name, `max_gw`, `last_*` markers and each manager's per-GW `raw`/`hit`/`net`/`total` (plus optional fields, written only when known: `captain` = `{"el": <element id>, "points": <base GW points>}` and `tb` = `[captain pts, vice-captain pts, goals]`, the GW tie-break triple, base points without multiplier and goals by players who counted). Ranking order for a GW: net, then `tb` in that order (higher first; missing `tb` counts as `[0,0,0]`), then raw (smaller hit), then manager id. Written by `fpl/export.py` (`write_league`); read by the web app. Formerly the root `data.json`.
-- `meta.json`: `schema_version`, `updated_at`, bot state (push quota, last notified/live GW) and per-file change stamps. Written and read by the bot (`fpl/decide.py` `load_state`); the web app may read `updated_at`.
+- `meta.json`: `schema_version`, `updated_at`, bot state (push quota, last notified/live GW, `bot.last_deadline_gw` = last GW whose transfer-deadline reminder was sent; missing reads as 0) and per-file change stamps. Written and read by the bot (`fpl/decide.py` `load_state`); the web app may read `updated_at`.
 - `supporters.json`: manager id to club, plus optional looks for the cartoon player. Maintained by hand; read by the web app
   only (`web/src/lib/supporters.ts`; the bot's `fpl/stats.py` `club_table` takes an already-built mapping and never reads
   this file). Each manager is either `"<id>": "LIV"` or an object
@@ -23,8 +23,16 @@ data/
   `curly` or `short` (absent or invalid: `short`). Unknown fields are ignored. Kit colours, including optional shirt
   `stripes`, live in `web/src/components/kits.ts`, not in this file.
 - `season/teams.json`: Premier League team ids, short names and codes. Written by the bot; read by the web app.
-- `season/fixtures.json`: season fixture list with kickoff times and difficulty. Written by the bot (refreshed on the morning run); read by the web app.
+- `season/fixtures.json`: season fixture list with kickoff times and difficulty, plus `deadlines`: FPL transfer deadline per GW as `{"<gw>": "<ISO UTC time>"}` (only GWs FPL gives a deadline for). Written by the bot (refreshed on the morning run); read by the web app (fixtures) and the schedule gate (kickoffs and deadlines).
 - `gw/{n}.json`: one gameweek: fixtures, live rows, squads, transfers. Written by the bot; frozen once `final: true`; read by the web app.
+  Each `players[]` row may carry `exp`, the points breakdown per fixture from the FPL live `explain`:
+  `[{"fx": <fixture id>, "s": [[identifier, value, points], ...]}]`, e.g.
+  `{"fx": 145, "s": [["minutes", 90, 2], ["goals_scored", 1, 5], ["provisional_bonus", 2, 2]]}`.
+  `minutes` is always kept; other stats only when they scored points. While bonus is not
+  confirmed, the provisional bonus that `pts` already includes appears as a `provisional_bonus`
+  line, so the lines sum to `pts`. `exp` is `[]` for a blank gameweek or before kickoff. The field
+  is optional and additive (`schema_version` stays 1): files frozen before it was added have no
+  `exp`, and readers must fall back to `fixtures` (goals, assists, bonus) and `min`.
 
 Rules:
 

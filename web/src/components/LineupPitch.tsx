@@ -7,7 +7,21 @@ import { PlImage } from './PlImage';
 import { NOT_PLAYED } from './PlayerPoints';
 import './squadSheet.css';
 
-function Card({ r, bench, supporters, t }: { r: SquadRow; bench: boolean; supporters: Supporters; t: TFn }) {
+export type OnPick = (r: SquadRow, bench: boolean) => void;
+
+function Card({
+  r,
+  bench,
+  supporters,
+  t,
+  onPick,
+}: {
+  r: SquadRow;
+  bench: boolean;
+  supporters: Supporters;
+  t: TFn;
+  onPick?: OnPick;
+}) {
   const band = armband(r);
   const mark = autosubMark(r.autosub, t);
   const pts = r.played ? pointsText(shownPoints(r, bench)) : NOT_PLAYED;
@@ -24,34 +38,36 @@ function Card({ r, bench, supporters, t }: { r: SquadRow; bench: boolean; suppor
   if (r.autosub === 'out') cls.push('lp-out');
   if (bench && r.autosub !== 'in') cls.push('lp-dim');
   return (
-    <li className={cls.join(' ')} aria-label={label}>
-      <span className="lp-ph">
-        <PlImage
-          kind="photo"
-          code={r.code}
-          width={36}
-          height={36}
-          className="lp-photo"
-          fallback={<PlayerAvatar code={null} look={lookFor(supporters, r.el)} size={36} />}
-        />
-        {band.badge && (
-          <span className={`lp-badge lp-badge-${band.badge}`} aria-hidden="true">
-            {band.badge}
-          </span>
-        )}
-        {mark && (
-          <span className={`lp-mark lp-mark-${r.autosub}`} aria-hidden="true">
-            {mark.glyph}
-          </span>
-        )}
-      </span>
-      <span className="lp-name" title={r.name} aria-hidden="true">
-        {r.name}
-      </span>
-      <span className="lp-pts num" aria-hidden="true">
-        {pts}
-        {band.mult && <small>{band.mult}</small>}
-      </span>
+    <li className={cls.join(' ')}>
+      <button type="button" className="lp-btn" aria-label={label} data-pd-el={r.el} onClick={() => onPick?.(r, bench)}>
+        <span className="lp-ph">
+          <PlImage
+            kind="photo"
+            code={r.code}
+            width={36}
+            height={36}
+            className="lp-photo"
+            fallback={<PlayerAvatar code={null} look={lookFor(supporters, r.el)} size={36} />}
+          />
+          {band.badge && (
+            <span className={`lp-badge lp-badge-${band.badge}`} aria-hidden="true">
+              {band.badge}
+            </span>
+          )}
+          {mark && (
+            <span className={`lp-mark lp-mark-${r.autosub}`} aria-hidden="true">
+              {mark.glyph}
+            </span>
+          )}
+        </span>
+        <span className="lp-name" title={r.name} aria-hidden="true">
+          {r.name}
+        </span>
+        <span className="lp-pts num" aria-hidden="true">
+          {pts}
+          {band.mult && <small>{band.mult}</small>}
+        </span>
+      </button>
     </li>
   );
 }
@@ -59,7 +75,15 @@ function Card({ r, bench, supporters, t }: { r: SquadRow; bench: boolean; suppor
 const POS_KEYS: StringKey[] = ['pos.gk', 'pos.def', 'pos.mid', 'pos.fwd'];
 
 /** Pitch layout: XI rows GK/DEF/MID/FWD, bench row under it. Bench Boost: all 15 on the pitch, no bench row. */
-export function LineupPitch({ view, supporters }: { view: SquadView; supporters: Supporters }) {
+export function LineupPitch({
+  view,
+  supporters,
+  onPick,
+}: {
+  view: SquadView;
+  supporters: Supporters;
+  onPick?: OnPick;
+}) {
   const t = useT();
   const bb = view.bench.length === 0;
   return (
@@ -71,7 +95,7 @@ export function LineupPitch({ view, supporters }: { view: SquadView; supporters:
             g.rows.length > 0 && (
               <ul key={g.pos} className="lp-line" data-pos={g.pos} aria-label={t(POS_KEYS[g.pos - 1]!)}>
                 {g.rows.map((r) => (
-                  <Card key={r.el} r={r} bench={false} supporters={supporters} t={t} />
+                  <Card key={r.el} r={r} bench={false} supporters={supporters} t={t} onPick={onPick} />
                 ))}
               </ul>
             ),
@@ -82,7 +106,7 @@ export function LineupPitch({ view, supporters }: { view: SquadView; supporters:
           <h3 className="lp-benchh">{t('sq.bench')}</h3>
           <ul className="lp-line lp-benchrow" aria-label={t('sq.bench')}>
             {view.bench.map((r) => (
-              <Card key={r.el} r={r} bench supporters={supporters} t={t} />
+              <Card key={r.el} r={r} bench supporters={supporters} t={t} onPick={onPick} />
             ))}
           </ul>
         </div>

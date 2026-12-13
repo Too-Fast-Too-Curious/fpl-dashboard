@@ -1,5 +1,5 @@
-export type Locale = 'th' | 'en';
-export const LOCALES: readonly Locale[] = ['th', 'en'];
+export type Locale = 'th' | 'en' | 'ja';
+export const LOCALES: readonly Locale[] = ['th', 'en', 'ja'];
 export const DEFAULT_LOCALE: Locale = 'th';
 
 export type Vars = Readonly<Record<string, string | number>>;

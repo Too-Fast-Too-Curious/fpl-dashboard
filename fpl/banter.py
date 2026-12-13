@@ -10,8 +10,9 @@ absent/None when the event does not apply:
   captain_fail {team, pts}   worst_hit {team, hit}   bench_hero {team, pts}
   close_call {team, other, gap}  (only when gap <= CLOSE_CALL_MAX)
   streak_pay {team, n}           (only when n >= STREAK_MIN)
-Optional non-pool keys (final only): finals_remaining {n} and live_skipped_quota
-(any truthy value) add one note line each (priority 3, after cups owed). progress {finished, total} (live opener and
+Optional non-pool keys (final only): finals_remaining {n}, live_skipped_quota
+(any truthy value) and next_deadline {gw, weekday, day, month, time} (from
+fpl.deadline.next_gw_deadline) add one note line each (priority 3, after cups owed). progress {finished, total} (live opener and
 matches-left line), cups_owed {team, n} (final only).
 
 Event priority (1 = most important, then in this order):
@@ -41,6 +42,7 @@ EVENT_PRIORITY = ["streak_pay", "close_call", "captain_fail", "worst_hit", "benc
 POOL_SLOTS = {
     "opener_final": {"gw"},
     "opener_live": {"gw", "finished", "total"},
+    "opener_deadline": {"gw", "day", "time", "hours"},
     "captain_fail": {"team", "pts"},
     "worst_hit": {"team", "hit"},
     "bench_hero": {"team", "pts"},
@@ -53,7 +55,7 @@ _P_ROW, _P_NOTE, _P_CUPS, _P_FUN, _P_MIDDLE = 1, 3, 6, 10, 20
 
 @dataclass
 class MessagePlan:
-    kind: Literal["final", "live"]
+    kind: Literal["final", "live", "deadline"]
     gw: int
     lines: list = field(default_factory=list)  # (priority, template_id, slots)
     link: str = ""
@@ -203,6 +205,9 @@ def build_plan(kind, gw, ranked, events, recent_ids, seed, base_url, catalog) ->
             lines.append((_P_NOTE, "str:finals_remaining", {"n": rem["n"]}))
         if events.get("live_skipped_quota"):
             lines.append((_P_NOTE, "str:live_skipped_quota", {}))
+        nd = _next_deadline_slots(events.get("next_deadline"), catalog)
+        if nd:
+            lines.append((_P_NOTE, "str:next_deadline", nd))
     elif total:
         lines.append((_P_CUPS, "str:matches_left", {"left": max(total - finished, 0)}))
     lines.append((0, "_blank", {}))
@@ -210,6 +215,42 @@ def build_plan(kind, gw, ranked, events, recent_ids, seed, base_url, catalog) ->
 
     plan = MessagePlan(kind=kind, gw=gw, lines=lines, link=url,
                        progress=(finished, total))
+    _enforce_cap(plan, catalog)
+    return plan
+
+
+def _next_deadline_slots(nd, catalog):
+    """Slots for str:next_deadline from fpl.deadline.next_gw_deadline, or None."""
+    if not isinstance(nd, dict) or not {"gw", "weekday", "day", "month", "time"} <= set(nd):
+        return None
+    weekdays = catalog.strings.get("deadline_weekdays", "").split()
+    months = catalog.strings.get("deadline_months", "").split()
+    if not (0 <= nd["weekday"] < len(weekdays) and 1 <= nd["month"] <= len(months)):
+        return None
+    return {"gw": nd["gw"], "wd": weekdays[nd["weekday"]], "day": nd["day"],
+            "mon": months[nd["month"] - 1], "time": nd["time"]}
+
+
+DEADLINE_DAYS = ("tonight", "today", "tomorrow", "date")
+
+
+def build_deadline_plan(gw, info, recent_ids, seed, base_url, catalog) -> MessagePlan:
+    """Transfer-deadline reminder: one opener line, a blank and the dashboard link.
+
+    ``info`` comes from fpl.deadline.describe: time (HH:MM), hours, day (one of
+    DEADLINE_DAYS) and date (DD/MM, used when day is ``date``). No ranking rows, so
+    fpl.flex sends it as plain text in either BOT_LINE_FORMAT."""
+    day_key = info["day"] if info.get("day") in DEADLINE_DAYS else "date"
+    day = catalog.strings["deadline_day_" + day_key].format(date=info.get("date", ""))
+    slots = {"gw": gw, "day": day, "time": info["time"], "hours": info["hours"]}
+    url = base_url.rstrip("/") + "/"
+    lines = []
+    e = _pick(catalog.pools.get("opener_deadline", []), list(recent_ids or []),
+              random.Random(seed), slots)
+    if e is not None:
+        lines += [(0, e["id"], slots), (0, "_blank", {})]
+    lines.append((0, "str:link_deadline", {"url": url}))
+    plan = MessagePlan(kind="deadline", gw=gw, lines=lines, link=url)
     _enforce_cap(plan, catalog)
     return plan
 

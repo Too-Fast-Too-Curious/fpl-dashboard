@@ -9,6 +9,10 @@ Due when (first match wins):
   (first run builds them);
 - inside a match window, first kickoff of a day - 30 min to last kickoff + 2 h 30:
   ``match-window``;
+- inside the transfer-deadline reminder window (fpl/deadline.py) of a GW after
+  ``bot.last_deadline_gw`` (missing reads as 0), using the per-GW ``deadlines`` map of
+  ``data/season/fixtures.json`` (missing or invalid entries are ignored):
+  ``deadline-reminder``;
 - 08:00 <= t < 09:00 Bangkok and a fixture kicked off in the previous 24 h:
   ``morning-after``;
 - 15:00 <= t < 23:00 Bangkok (quiet hours start) and a GW after ``last_notified_gw``
@@ -26,6 +30,8 @@ import os
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from fpl import deadline as fpl_deadline
 
 EXIT_DUE = 0
 EXIT_NOT_DUE = 78
@@ -63,9 +69,11 @@ def _bad(root, rel, doc):
 
 
 def _load(root):
-    """Return (kickoffs, gw_kickoffs, last_notified) or a reason string when unusable.
+    """Return (kickoffs, gw_kickoffs, last_notified, deadlines, last_deadline) or a
+    reason string when unusable.
 
-    gw_kickoffs maps gw -> list of datetime or None (None = unscheduled)."""
+    gw_kickoffs maps gw -> list of datetime or None (None = unscheduled); deadlines
+    maps gw -> datetime (only usable entries)."""
     fixtures = _read(Path(root) / FIXTURES_REL)
     meta = _read(Path(root) / META_REL)
     if not isinstance(fixtures, dict) or not isinstance(fixtures.get("fixtures"), list):
@@ -82,7 +90,17 @@ def _load(root):
             continue
         by_gw.setdefault(gw, []).append(_parse_ko(fx.get("ko")))
     kickoffs = sorted(k for ks in by_gw.values() for k in ks if k is not None)
-    return kickoffs, by_gw, last
+    raw = fixtures.get("deadlines")
+    deadlines = {}
+    for key, value in (raw.items() if isinstance(raw, dict) else ()):
+        dt = _parse_ko(value)
+        if isinstance(key, str) and key.isdigit() and dt is not None:
+            deadlines[int(key)] = dt
+    bot = meta.get("bot") if isinstance(meta.get("bot"), dict) else {}
+    last_deadline = bot.get("last_deadline_gw")
+    if not isinstance(last_deadline, int) or isinstance(last_deadline, bool):
+        last_deadline = 0
+    return kickoffs, by_gw, last, deadlines, last_deadline
 
 
 def _windows(kickoffs):
@@ -100,7 +118,7 @@ def evaluate(root, now):
     loaded = _load(root)
     if isinstance(loaded, str):
         return True, loaded
-    kickoffs, by_gw, last_notified = loaded
+    kickoffs, by_gw, last_notified, deadlines, last_deadline = loaded
     if now.tzinfo is None:
         now = now.replace(tzinfo=timezone.utc)
     local = now.astimezone(BANGKOK)
@@ -108,6 +126,8 @@ def evaluate(root, now):
 
     if any(start <= now < end for start, end in _windows(kickoffs)):
         return True, "match-window"
+    if fpl_deadline.due_gw(deadlines, now, last_deadline) is not None:
+        return True, "deadline-reminder"
     if (8, 0) <= hm < (9, 0) and any(now - timedelta(hours=24) <= k < now
                                      for k in kickoffs):
         return True, "morning-after"

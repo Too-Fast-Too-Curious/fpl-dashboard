@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import en from '../../../locales/web/en.json';
+import ja from '../../../locales/web/ja.json';
 import th from '../../../locales/web/th.json';
 import { applyLang, initLocale, storeLocale } from './locale';
 import { createT, DEFAULT_LOCALE, type Dicts, type Locale, type Vars } from './translate';
@@ -7,7 +8,7 @@ import { createT, DEFAULT_LOCALE, type Dicts, type Locale, type Vars } from './t
 export type StringKey = keyof typeof th.strings;
 export type TFn = (key: StringKey, vars?: Vars) => string;
 
-const DICTS: Dicts = { th: th.strings, en: en.strings };
+const DICTS: Dicts = { th: th.strings, en: en.strings, ja: ja.strings };
 
 const translators = new Map<Locale, TFn>();
 /** Translator for a locale (cached, so the missing-key warning fires once per key). */

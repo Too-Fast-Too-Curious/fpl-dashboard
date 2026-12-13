@@ -15,6 +15,7 @@ from pathlib import Path
 
 from fpl import api as fpl_api
 from fpl import banter, decide, export, flex, i18n, stats
+from fpl import deadline as fpl_deadline
 from fpl import line as fpl_line
 from fpl import live as fpl_live
 from fpl.api import FplError
@@ -56,6 +57,13 @@ def _stabilize(new, old):
         if strip(new) == strip(old):
             new["updated_at"] = old["updated_at"]
     return new
+
+
+def _deadlines(events):
+    """{"<gw>": "<deadline_time as FPL gives it>"} for events with a usable deadline."""
+    return {str(e["id"]): e["deadline_time"] for e in events
+            if isinstance(e.get("id"), int)
+            and fpl_deadline.parse_time(e.get("deadline_time")) is not None}
 
 
 def _season(events):
@@ -209,6 +217,13 @@ def _final_message(plan, league, fixtures, catalog, state, base_url, notes=None)
     return bp, banter.used_template_ids(bp)
 
 
+def _deadline_message(plan, catalog, state, base_url, now):
+    info = fpl_deadline.describe(plan["deadline"], now)
+    bp = banter.build_deadline_plan(plan["gw"], info, state.recent_template_ids,
+                                    plan["gw"] * 100, base_url, catalog)
+    return bp, banter.used_template_ids(bp)
+
+
 def _live_message(plan, rows, league, fixtures, catalog, state, base_url,
                   captain_ok=None):
     gw = plan["gw"]
@@ -348,12 +363,13 @@ def _run(env, api, line, root, now, clock, sent):
     latest_final = max((e["id"] for e in events
                         if e.get("finished") and e.get("data_checked")), default=0)
     if state.fresh:  # no state at all: start from now, no backlog (design 7.3)
-        state = replace(state, last_notified_gw=latest_final)
+        state = replace(state, last_notified_gw=latest_final,
+                        last_deadline_gw=decide.passed_deadline_gw(events, now))
     fixtures = api.fixtures(gw)
     force = (env.get("BOT_SEND") or "").strip().lower()
-    force_send = force in ("live", "final")
+    force_send = force in ("live", "final", "deadline")
     if force_send:
-        plans = decide.forced_plans(force, current, fixtures, latest_final)
+        plans = decide.forced_plans(force, current, fixtures, latest_final, events, now)
     else:
         plans = decide.plan_sends(state, events, current, fixtures, now)
     log("gw=%d finished=%d/%d last_notified=%d plans=%s" % (
@@ -368,7 +384,9 @@ def _run(env, api, line, root, now, clock, sent):
                             "home": f["team_h"], "away": f["team_a"],
                             "fdr_home": f.get("team_h_difficulty"),
                             "fdr_away": f.get("team_a_difficulty")}
-                           for f in api.all_fixtures() if f.get("event") is not None]}
+                           for f in api.all_fixtures() if f.get("event") is not None],
+                       # FPL transfer deadlines by GW, for the gate's reminder window.
+                       "deadlines": _deadlines(events)}
     sf_path = root / "data" / "season" / "fixtures.json"
     calendar_changed = _read_dict(sf_path) != season_fixtures
     if (not dry and not plans and not calendar_changed
@@ -405,6 +423,8 @@ def _run(env, api, line, root, now, clock, sent):
 
     last_final = max((i for i, p in enumerate(plans) if p["kind"] == "final"), default=-1)
     live_planned = any(p["kind"] == "live" for p in plans)
+    # A reminder is planned between the last final and the live and takes a push too.
+    after_final = 2 + any(p["kind"] == "deadline" for p in plans)
     remaining = max(0, len(decide.pending_finals(state, events)) - decide.MAX_FINALS_PER_RUN)
     captain_ok = _live_captain_ids(cur_file, elements, fixtures)
     pushed_members = 0
@@ -425,13 +445,18 @@ def _run(env, api, line, root, now, clock, sent):
                     notes["finals_remaining"] = {"n": remaining}
                 if quota and live_planned and not decide.allow_push(
                         line, quota, local_used, budget,
-                        used_extra=pushed_members + 2 * quota.members,
-                        local_extra=2 * quota.members):
+                        used_extra=pushed_members + after_final * quota.members,
+                        local_extra=after_final * quota.members):
                     notes["live_skipped_quota"] = True
+            nd = fpl_deadline.next_gw_deadline(events, plan["gw"] + 1, clock())
+            if nd:
+                notes["next_deadline"] = nd
             if plan["gw"] not in fixtures_cache:
                 fixtures_cache[plan["gw"]] = api.fixtures(plan["gw"])
             bp, ids = _final_message(plan, league, fixtures_cache[plan["gw"]],
                                      catalog, state, base_url, notes)
+        elif plan["kind"] == "deadline":
+            bp, ids = _deadline_message(plan, catalog, state, base_url, clock())
         else:
             bp, ids = _live_message(plan, live_rows, league, fixtures, catalog,
                                       state, base_url, captain_ok)
@@ -448,12 +473,16 @@ def _run(env, api, line, root, now, clock, sent):
                 shown = text
             log("[%s] would send %s for GW%d:\n%s" % (why, plan["kind"], plan["gw"], shown))
             continue
-        reserve = quota.members if plan["kind"] == "live" else 0  # room for its final
+        # A live or a reminder leaves room for one final (finals always win).
+        reserve = quota.members if plan["kind"] != "final" else 0
         if not decide.allow_push(line, quota, local_used, budget,
                                  used_extra=pushed_members + reserve, local_extra=reserve):
             log("Quota tight; skipping %s for GW%d" % (plan["kind"], plan["gw"]))
             if plan["kind"] == "final":
                 break  # keep finals in order; retry on the next run
+            continue
+        if plan["kind"] == "deadline" and clock() >= plan["deadline"]:
+            log("Deadline for GW%d has passed; not sending the reminder" % plan["gw"])
             continue
         if not force_send and decide.is_quiet(clock()):
             log("Quiet hours began during the run; not sending %s for GW%d"

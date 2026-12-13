@@ -236,3 +236,279 @@
 .lp-benchrow .lp-badge-V {
   background: var(--card);
 }
+
+/* Tappable players: lineup cards and list rows open the player detail. */
+.lp-btn,
+button.sq-p {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lp-btn {
+  width: 100%;
+  min-height: var(--tap);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+}
+
+.lp-btn:focus-visible {
+  outline-offset: 2px;
+}
+
+.sq-li {
+  list-style: none;
+}
+
+button.sq-p {
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+button.sq-p:hover,
+.lp-btn:hover .lp-name {
+  text-decoration: underline;
+}
+
+/* Player detail: stacked over the squad sheet. Bottom sheet on mobile, right panel at >= 1024px. */
+.pd-root {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.pd-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 20, 31, 0.45);
+}
+
+.pd-box {
+  --focus: var(--live);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 85dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  color: var(--fg);
+  border-radius: 16px 16px 0 0;
+  border: 1px solid var(--border);
+  overflow: clip;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.pd-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 6px 10px 14px;
+  background: var(--board);
+  color: var(--board-fg);
+}
+
+.pd-photo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  background: var(--muted);
+}
+
+.pd-who {
+  flex: 1;
+  min-width: 0;
+}
+
+.pd-title {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pd-sub {
+  margin: 0;
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.pd-total {
+  flex: none;
+  text-align: right;
+  font-family: var(--font-cond);
+  line-height: 1.1;
+}
+
+.pd-total b {
+  display: block;
+  font-size: 1.75rem;
+}
+
+.pd-total span {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.pd-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 14px calc(16px + env(safe-area-inset-bottom));
+}
+
+.pd-fx {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.pd-fx-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.pd-ha {
+  text-decoration: none;
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+.pd-min {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+
+.pd-fx-st {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 2px 0 6px;
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+}
+
+.pd-score {
+  font-family: var(--font-cond);
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.pd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.pd-table th,
+.pd-table td {
+  padding: 3px 0;
+  text-align: left;
+  font-weight: 400;
+}
+
+.pd-table td {
+  width: 3.5em;
+  text-align: right;
+  font-family: var(--font-cond);
+}
+
+.pd-table td:last-child {
+  font-weight: 700;
+}
+
+.pd-table tfoot th,
+.pd-table tfoot td {
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.pd-prov,
+.pd-empty {
+  color: var(--fg-muted);
+}
+
+.pd-empty {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.pd-row,
+.pd-pick {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 0 0;
+  font-size: 0.875rem;
+}
+
+.pd-row .num,
+.pd-pick .num {
+  font-family: var(--font-cond);
+  font-weight: 700;
+}
+
+.pd-sum {
+  font-weight: 600;
+}
+
+.pd-sum .num {
+  font-size: 1.125rem;
+}
+
+.pd-pick {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+
+.pd-note {
+  margin: 10px 0 0;
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+}
+
+@media (min-width: 1024px) {
+  .pd-box {
+    left: auto;
+    top: 0;
+    width: 440px;
+    max-height: none;
+    border-radius: 0;
+    border-width: 0 0 0 1px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pd-box {
+    animation: sq-up 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @media (min-width: 1024px) {
+    .pd-box {
+      animation-name: sq-in;
+    }
+  }
+}
