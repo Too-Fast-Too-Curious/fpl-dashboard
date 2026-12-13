@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "locale": "th",
+  "strings": {
+    "zone_free": "กินฟรี",
+    "zone_even": "เสมอตัว",
+    "zone_pay": "จ่าย",
+    "provisional": "ชั่วคราว",
+    "final_top_heading": "🏆 TOP 3 ({zone_free} ☕):",
+    "final_middle_heading": "😐 MIDDLE ({zone_even}):",
+    "final_bottom_heading": "💸 BOTTOM 3 (เจ้ามือ{zone_pay}ค่ากาแฟ 💸):",
+    "live_top_heading": "🟢 Top 3 ตอนนี้ ({provisional}):",
+    "live_bottom_heading": "🔴 Bottom 3 ตอนนี้ ({provisional}):",
+    "row": "{rank}. {team}: {net} pts",
+    "row_live": "{rank}. {team}: {net} pts",
+    "matches_left": "⏳ เหลืออีก {left} คู่ก่อนสรุปยอดจริง",
+    "cups_owed": "🧾 ยอดกาแฟค้างจ่ายสะสม: {team} {n} แก้ว",
+    "link_final": "📊 ตารางและสถิติสะสมทั้งฤดูกาล:\n{url}",
+    "link_live": "📊 ดูตารางเต็ม: {url}"
+  },
+  "pools": {
+    "opener_final": [
+      {"id": "opener_final_1", "text": "☕ สรุปผลทางการ GW{gw} มาแล้ว ใครได้กินฟรี ใครต้องควักกระเป๋า"},
+      {"id": "opener_final_2", "text": "🏁 จบ GW{gw} แล้ว! ได้เวลาเช็กบิลโต๊ะกาแฟ"},
+      {"id": "opener_final_3", "text": "📣 ประกาศผลวงกาแฟ GW{gw} อย่างเป็นทางการ"},
+      {"id": "opener_final_4", "text": "🔥 GW{gw} ปิดฉากแล้ว มาดูกันว่าใครยิ้ม ใครร้องไห้"}
+    ],
+    "opener_live": [
+      {"id": "opener_live_1", "text": "☕ อัปเดตวงกาแฟ GW{gw} (จบไป {finished}/{total} คู่)"},
+      {"id": "opener_live_2", "text": "🌅 เช็กชื่อคอกาแฟเช้านี้! GW{gw} (เตะจบ {finished}/{total} คู่)"},
+      {"id": "opener_live_3", "text": "🔥 รายงานสถานการณ์โต๊ะกาแฟ GW{gw} ({finished}/{total} คู่)"},
+      {"id": "opener_live_4", "text": "⚽ GW{gw} ยังเตะไม่จบ ({finished}/{total} คู่) ตารางขยับตลอด"}
+    ],
+    "captain_fail": [
+      {"id": "captain_fail_1", "text": "🤦 กัปตันของ {team} ทำได้แค่ {pts} แต้ม ปิ่นโตแตกแต่เช้า"},
+      {"id": "captain_fail_2", "text": "🎯 {team} เลือกกัปตันมาได้ {pts} แต้ม ปีหน้าลองโยนหัวก้อยดูไหม"},
+      {"id": "captain_fail_3", "text": "😅 ปลอกแขนกัปตันของ {team} ให้ผลแค่ {pts} แต้ม เจ็บแต่จบ"},
+      {"id": "captain_fail_4", "text": "📉 {team} ฝากความหวังไว้กับกัปตัน แต่ได้มาแค่ {pts} แต้ม"}
+    ],
+    "worst_hit": [
+      {"id": "worst_hit_1", "text": "💸 {team} โดนหัก {hit} แต้มจากการทำทรานสเฟอร์ แพงกว่ากาแฟอีก"},
+      {"id": "worst_hit_2", "text": "🔄 {team} ซื้อขายนักเตะจนโดนหัก {hit} แต้ม ใจร้อนไปหน่อยนะ"},
+      {"id": "worst_hit_3", "text": "🧾 ค่าโอนของ {team} รอบนี้ -{hit} แต้ม คุ้มหรือเปล่าไม่รู้"},
+      {"id": "worst_hit_4", "text": "😬 {team} กดโอนรัวๆ โดนหักไป {hit} แต้ม"}
+    ],
+    "bench_hero": [
+      {"id": "bench_hero_1", "text": "🪑 ตัวสำรองของ {team} ทำไป {pts} แต้ม นั่งเฉยๆ ก็เสียดาย"},
+      {"id": "bench_hero_2", "text": "😭 {team} ปล่อยแต้มค้างม้านั่งสำรอง {pts} แต้ม"},
+      {"id": "bench_hero_3", "text": "📋 เลือกตัวผิดหรือเปล่า {team}? ม้านั่งสำรองทำได้ {pts} แต้ม"},
+      {"id": "bench_hero_4", "text": "🥲 {team} มีฮีโร่อยู่บนม้านั่ง {pts} แต้ม แต่ไม่ได้ลงสนาม"}
+    ],
+    "close_call": [
+      {"id": "close_call_1", "text": "😱 หวุดหวิดมาก! {team} กับ {other} ห่างกันแค่ {gap} แต้ม ตัดสินว่าใครจ่าย"},
+      {"id": "close_call_2", "text": "🤏 แค่ {gap} แต้ม ที่ทำให้ {team} กับ {other} ต่างโซนกัน"},
+      {"id": "close_call_3", "text": "⚖️ เส้นแบ่งบางมาก {team} ต่าง {other} เพียง {gap} แต้ม"},
+      {"id": "close_call_4", "text": "🎲 {team} กับ {other} สูสีจนเหลือ {gap} แต้ม คนจ่ายกาแฟตัดสินกันที่เส้นขน"}
+    ],
+    "streak_pay": [
+      {"id": "streak_pay_1", "text": "🏧 {team} เป็นเจ้ามือติดกัน {n} สัปดาห์แล้ว ใจดีเลี้ยงกาแฟต่อเนื่อง"},
+      {"id": "streak_pay_2", "text": "🔴 {team} จ่ายค่ากาแฟมา {n} GW ติด ถึงเวลาหาทางออกหรือยัง"},
+      {"id": "streak_pay_3", "text": "💳 บัตรของ {team} รูดมา {n} สัปดาห์รวด ร้านกาแฟคงขอบคุณ"},
+      {"id": "streak_pay_4", "text": "😵 {team} จมโซนจ่ายมา {n} GW ติดกัน ใครช่วยที"}
+    ]
+  }
+}
