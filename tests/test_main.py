@@ -99,6 +99,8 @@ class FakeApi:
 
     def picks(self, entry_id, gw):
         self._maybe_fail("picks")
+        if (gw, entry_id) in getattr(self, "picks_down", ()):
+            raise FplError("synthetic picks outage")
         cap = 13 + entry_id % 3
         ps = [pick(i, i, 2 if i == cap else 1, is_captain=i == cap,
                    is_vice_captain=i == 12) for i in range(1, 16)]
@@ -204,6 +206,56 @@ class MainTest(unittest.TestCase):
                       FakeLine(), now=NIGHT)
         files = sorted(p.name for p in (self.root / "data" / "gw").glob("*.json"))
         self.assertEqual(len(files), 6)  # GW15 + 5 older
+
+    def test_backfill_retries_when_picks_fail(self):
+        self.seed_state(last_notified=15)
+        api = FakeApi(finished_events={15}, fixtures_state="all_done")
+        api.picks_down = {(2, 3)}  # one manager's picks for GW2 unavailable
+        self.run_main(api, FakeLine(), now=NIGHT)
+        gwdir = self.root / "data" / "gw"
+        self.assertTrue((gwdir / "1.json").exists())
+        self.assertFalse((gwdir / "2.json").exists())  # not written degraded
+        league = json.loads((self.root / "data" / "league.json").read_text())
+        self.assertIn("tb", league["managers"][0]["history"]["1"])  # GW1 still applied
+        api.picks_down = set()
+        self.run_main(api, FakeLine(), now=NIGHT)
+        two = json.loads((gwdir / "2.json").read_text())
+        self.assertEqual(len(two["squads"]), len(MANAGERS))
+
+    def test_apply_tb_copies_standings_into_history(self):
+        league = {"managers": [{"id": 1, "history": {"3": {"raw": 1}}},
+                               {"id": 2, "history": {}},
+                               {"id": 3, "history": {"3": {"raw": 2}}}]}
+        gw_file = {"gw": 3, "live": {"standings": [
+            {"id": 1, "tb": [6, 2, 1]}, {"id": 2, "tb": [1, 1, 1]}, {"id": 3}]}}
+        fetch_fpl._apply_tb(league, gw_file)
+        self.assertEqual(league["managers"][0]["history"]["3"]["tb"], [6, 2, 1])
+        self.assertEqual(league["managers"][1]["history"], {})
+        self.assertNotIn("tb", league["managers"][2]["history"]["3"])
+
+    def test_has_squads_and_nothing_new_need_tb(self):
+        data = self.root / "data"
+        (data / "gw").mkdir(parents=True)
+        (data / "season").mkdir()
+        for rel in ("meta.json", "league.json", "season/teams.json", "season/fixtures.json"):
+            (data / rel).write_text("{}")
+        fx = [fixture(1, 2, 1, 2, started=True, finished_provisional=True, finished=True)]
+
+        def write(n, tb):
+            row = {"id": 1, "net": 3}
+            if tb:
+                row["tb"] = [1, 0, 0]
+            (data / "gw" / ("%d.json" % n)).write_text(json.dumps(
+                {"gw": n, "final": True, "squads": {"1": {}},
+                 "live": {"finished_fixtures": 1, "standings": [row]}}))
+
+        write(1, tb=False)
+        write(2, tb=True)
+        self.assertIsNone(fetch_fpl._has_squads(self.root, 1))
+        self.assertFalse(fetch_fpl._nothing_new(self.root, 2, fx))
+        write(1, tb=True)
+        self.assertIsNotNone(fetch_fpl._has_squads(self.root, 1))
+        self.assertTrue(fetch_fpl._nothing_new(self.root, 2, fx))
 
     def test_push_failure_does_not_advance_state(self):
         self.seed_state(last_notified=14)

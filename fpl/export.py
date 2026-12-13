@@ -281,17 +281,25 @@ def gw_file_complete(data):
 
 def backfill_gw_files(root, gws, build_gw, *, limit=5):
     gw_dir = Path(root) / "data" / "gw"
-    done = []
+    done, attempts = [], 0
     for n in sorted(gws):
-        if len(done) >= limit:
+        if attempts >= limit:
             break
         path = gw_dir / f"{n}.json"
+        old_squads = 0
         if path.exists():
             try:
-                if gw_file_complete(json.loads(path.read_text(encoding="utf-8"))):
+                existing = json.loads(path.read_text(encoding="utf-8"))
+                if gw_file_complete(existing):
                     continue
+                if isinstance(existing, dict):
+                    old_squads = len(existing.get("squads") or {})
             except ValueError:
                 pass
-        write_if_changed(path, build_gw(n))
+        attempts += 1
+        new = build_gw(n)
+        if len(new.get("squads") or {}) < old_squads:
+            continue  # degraded result: keep what is on disk
+        write_if_changed(path, new)
         done.append(n)
     return done

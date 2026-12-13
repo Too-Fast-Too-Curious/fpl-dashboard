@@ -380,6 +380,19 @@ class BackfillTest(unittest.TestCase):
             done = export.backfill_gw_files(root, [1], lambda n: {"gw": n, "squads": {}})
             self.assertEqual(done, [1])
 
+    def test_backfill_refuses_degraded_rewrite(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            gwdir = root / "data" / "gw"
+            gwdir.mkdir(parents=True)
+            old = {"gw": 1, "squads": {"1": {}, "2": {}},
+                   "live": {"standings": [{"id": 1, "net": 3}]}}  # no tb: incomplete
+            (gwdir / "1.json").write_text(json.dumps(old))
+            done = export.backfill_gw_files(
+                root, [1], lambda n: {"gw": n, "squads": {"1": {}}})
+            self.assertEqual(done, [])
+            self.assertEqual(json.loads((gwdir / "1.json").read_text()), old)
+
     def test_backfill_refills_file_without_squads(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

@@ -204,11 +204,18 @@ class TieBreakFieldsTest(unittest.TestCase):
 
     def test_goals_follow_autosub(self):
         elements, fixtures, live = world(minutes={2: 0})
-        live[2]["stats"]["goals_scored"] = 0
+        live[2]["stats"]["goals_scored"] = 3  # subbed out: must not count
         live[13]["stats"]["goals_scored"] = 1  # bench DEF replaces 2
         row = score_manager(1, squad(), elements, fixtures, live)
         self.assertEqual(row.autosubs, [{"out": 2, "in": 13}])
         self.assertEqual(row.goals, 1)
+
+    def test_captain_without_live_stats_counts_zero(self):
+        elements, fixtures, live = world()
+        del live[9]  # captain has no live entry
+        row = score_manager(1, squad(captain=9, vice=10), elements, fixtures, live)
+        self.assertEqual((row.cap_pts, row.goals), (0, 0))
+        self.assertEqual(row.vc_pts, 2)
 
     def test_goals_count_bench_under_bench_boost(self):
         elements, fixtures, live = world()

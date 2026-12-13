@@ -87,7 +87,7 @@ def _build_league(api, entries, league_name, old_league):
                    "transfers": h.get("event_transfers", 0), "chip": chips.get(h["event"])}
             for key in ("captain", "tb"):
                 kept = (old_hist.get(gw) or {}).get(key)
-                if kept:
+                if kept is not None:
                     rec[key] = kept
             history[gw] = rec
         managers.append({"id": mid, "team_name": entry["entry_name"],
@@ -415,17 +415,26 @@ def _run(env, api, line, root, now):
     files_gw = dict(files.get("gw") or {})
     stamp = _iso(now)
 
+    built = []
+
     def build_old(n):
         fx = api.fixtures(n)
-        return _build_gw(api, n, fx, league["managers"], elements, teams,
-                         transfers_of, now, skip_missing=True)[0]
+        out = _build_gw(api, n, fx, league["managers"], elements, teams,
+                        transfers_of, now, skip_missing=True)[0]
+        # Managers who joined later have no history for GW n and no picks to fetch.
+        expected = sum(1 for m in league["managers"] if str(n) in m["history"])
+        if len(out["squads"]) < expected:
+            raise FplError("GW%d: picks missing for %d manager(s); retry next run"
+                           % (n, expected - len(out["squads"])))
+        built.append(n)
+        return out
 
     try:
-        filled = export.backfill_gw_files(root, range(1, gw), build_old,
-                                          limit=BACKFILL_LIMIT)
+        export.backfill_gw_files(root, range(1, gw), build_old, limit=BACKFILL_LIMIT)
     except FplError as exc:
         log("Backfill stopped early (%s); will retry next run" % exc)
-        filled = []
+    # GWs written before a stop still count; a refused (degraded) rewrite does not.
+    filled = [n for n in built if _has_squads(root, n)]
     for n in filled:
         files_gw[str(n)] = stamp
         filled_file = _read_dict(root / "data" / "gw" / ("%d.json" % n))
