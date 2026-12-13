@@ -140,6 +140,14 @@ class ScoreManagerTest(unittest.TestCase):
         self.assertEqual(row.raw, 36)
         self.assertTrue(row.provisional)
 
+    def test_provisional_bonus_not_added_when_live_bonus_already_set(self):
+        bps = {9: {"h": [{"element": 9, "value": 40}], "a": []}}
+        elements, fixtures, live = world(bps=bps, provisional_only=(9,))
+        live[9] = live_element(9, 90, 8, bonus=3)  # total_points includes bonus
+        row = score_manager(1, squad(), elements, fixtures, live)
+        self.assertEqual(row.raw, 36)  # 8 x 2 + ten others x 2, no extra 3
+        self.assertEqual(row.captain_points, 16)
+
     def test_finished_fixture_uses_confirmed_bonus_no_double_count(self):
         bps = {9: {"h": [{"element": 9, "value": 40}], "a": []}}
         elements, fixtures, live = world(points={9: 8}, bps=bps)

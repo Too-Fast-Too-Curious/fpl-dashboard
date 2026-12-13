@@ -17,6 +17,9 @@ Choices made where the rules need interpretation:
   played (minutes > 0).
 - Player points = live ``total_points`` + provisional bonus, where the latter only
   applies while a fixture is ``finished_provisional`` and not ``finished``.
+  It is skipped when the player's live ``bonus`` is already > 0 (already in
+  ``total_points``). In a double GW this can undercount a provisional bonus from
+  the second fixture until the next run, which is acceptable.
 """
 from dataclasses import dataclass, field
 
@@ -94,7 +97,10 @@ def score_manager(entry_id, picks_resp, elements, gw_fixtures, live):
         return live.get(pid, {}).get("stats", {}).get("minutes", 0)
 
     def points(pid):
-        base = live.get(pid, {}).get("stats", {}).get("total_points", 0)
+        stats = live.get(pid, {}).get("stats", {})
+        base = stats.get("total_points", 0)
+        if stats.get("bonus", 0) > 0:
+            return base  # confirmed bonus is already in total_points
         bonus = sum(provisional_bonus(f).get(pid, 0)
                     for f in _team_fixtures(team(pid), gw_fixtures))
         return base + bonus
