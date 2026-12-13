@@ -5,8 +5,9 @@
 A stat whose data is missing returns ``None`` (or an empty container).
 
 Choices where the design leaves details open (all deterministic):
-- Ranking key is (-net, -raw); full ties keep league order (stable sort), like
-  index.html. A missing GW record counts as zeros.
+- Ranking key is (-net, -captain, -vice, -goals, -raw, id): ``tb`` = [captain pts,
+  vice pts, goals] on the history record (missing counts as zeros), then the smaller
+  hit (higher raw), then the lower manager id. A missing GW record counts as zeros.
 - ``completed_gw``: ``min(last_notified_gw, max_gw)`` if ``last_notified_gw > 0``,
   else ``max_gw`` (same as index.html).
 - Zones are "free" (rank <= 3), "pay" (rank > n - 3, after free), else "even".
@@ -55,13 +56,20 @@ def _record(manager, gw):
     return base
 
 
+def _rank_key(r):
+    """Net, then tb = [captain, vice, goals] (higher first; missing = zeros), then raw
+    (smaller hit wins), then manager id. Must match fpl.live.rank_key and the dashboard."""
+    cap, vc, goals = (list(r.get("tb") or []) + [0, 0, 0])[:3]
+    return (-r["net"], -cap, -vc, -goals, -r["raw"], r["id"])
+
+
 def rank_gw(league, gw):
     rows = []
     for m in league["managers"]:
         row = _record(m, gw)
         row["id"] = m["id"]
         rows.append(row)
-    rows.sort(key=lambda r: (-r["net"], -r["raw"]))
+    rows.sort(key=_rank_key)
     for i, row in enumerate(rows):
         row["rank"] = i + 1
     return rows

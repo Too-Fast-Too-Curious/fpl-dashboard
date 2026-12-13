@@ -62,6 +62,49 @@ class RankTests(unittest.TestCase):
         league = lg([mgr(1, {1: rec(60, 0)}), mgr(2, {1: rec(64, 4)})])
         self.assertEqual([r["id"] for r in stats.rank_gw(league, 1)], [2, 1])
 
+    def test_tie_broken_by_captain_points(self):
+        league = lg([mgr(1, {1: rec(50, tb=[2, 9, 9])}), mgr(2, {1: rec(50, tb=[12, 0, 0])})])
+        self.assertEqual([r["id"] for r in stats.rank_gw(league, 1)], [2, 1])
+
+    def test_tie_then_vice_points(self):
+        league = lg([mgr(1, {1: rec(50, tb=[6, 2, 9])}), mgr(2, {1: rec(50, tb=[6, 8, 0])})])
+        self.assertEqual([r["id"] for r in stats.rank_gw(league, 1)], [2, 1])
+
+    def test_tie_then_goals(self):
+        league = lg([mgr(1, {1: rec(50, tb=[6, 2, 1])}), mgr(2, {1: rec(50, tb=[6, 2, 3])})])
+        self.assertEqual([r["id"] for r in stats.rank_gw(league, 1)], [2, 1])
+
+    def test_net_beats_tie_break(self):
+        league = lg([mgr(1, {1: rec(50, tb=[0, 0, 0])}), mgr(2, {1: rec(49, tb=[20, 9, 9])})])
+        self.assertEqual([r["id"] for r in stats.rank_gw(league, 1)], [1, 2])
+
+    def test_full_tie_falls_back_to_raw_then_id(self):
+        same = [6, 2, 1]
+        league = lg([mgr(3, {1: rec(50, tb=same)}),
+                     mgr(2, {1: rec(54, hit=4, tb=same)}),  # net 50, raw 54: smaller hit
+                     mgr(1, {1: rec(50, tb=same)})])
+        self.assertEqual([r["id"] for r in stats.rank_gw(league, 1)], [2, 1, 3])
+
+    def test_missing_tb_sorts_like_zero(self):
+        league = lg([mgr(1, {1: rec(50)}), mgr(2, {1: rec(50, tb=[0, 0, 0])}),
+                     mgr(3, {1: rec(50, tb=[1, 0, 0])})])
+        self.assertEqual([r["id"] for r in stats.rank_gw(league, 1)], [3, 1, 2])
+
+    def test_captain_tie_break_flips_zone_boundary(self):
+        scores = [90, 80, 70, 70, 60, 50, 40, 30]  # ids 3 and 4 tie on rank 3 / 4
+        def build(tb4):
+            managers = [mgr(i, {1: rec(s)}) for i, s in enumerate(scores, 1)]
+            if tb4:
+                managers[3]["history"]["1"]["tb"] = tb4
+            return lg(managers)
+        def zones(league):
+            n = len(league["managers"])
+            return {r["id"]: stats.zone(r["rank"], n) for r in stats.rank_gw(league, 1)}
+        before = zones(build(None))
+        after = zones(build([10, 0, 0]))  # manager 4 captain out-scores manager 3
+        self.assertEqual((before[3], before[4]), ("free", "even"))
+        self.assertEqual((after[3], after[4]), ("even", "free"))
+
     def test_completed_gw(self):
         self.assertEqual(stats.completed_gw({"last_notified_gw": 14, "max_gw": 15}), 14)
         self.assertEqual(stats.completed_gw({"last_notified_gw": 20, "max_gw": 15}), 15)

@@ -13,13 +13,13 @@ Public API
   teams, live, *, updated_at=None, final=None) -> dict`` (contract:
   ideas/ux-ui-enhance/phase2-design.md, "Data contract")
 - ``league_json(meta, league) -> dict`` and ``write_league(root, meta, league)``
-  (``data/league.json``; history keeps raw/hit/net/total plus ``captain`` when known)
+  (``data/league.json``; history keeps raw/hit/net/total plus ``captain`` and ``tb`` when known)
 - ``export_all(root, *, meta, league, teams, season_fixtures, gw_files,
   finalized_gws) -> list[Path]`` (changed paths; also refreshes ``data/league.json``)
 - ``backfill_gw_files(root, gws, build_gw, *, limit=5) -> list[int]``: for Task 7.
   ``build_gw(n) -> dict`` fetches picks and transfers for GW ``n`` and returns
   ``gw_file(...)``. GWs in ``gws`` (ascending) whose ``data/gw/{n}.json`` is missing
-  or has no ``squads`` are built and written, at most ``limit`` (5) per run. Returns
+  or has no ``squads`` (or standings without ``tb``) are built and written, at most ``limit`` (5) per run. Returns
   the GWs filled.
 
 ``export_all`` freezes ``data/gw/{n}.json`` (n in ``finalized_gws``) only when the
@@ -44,7 +44,7 @@ from fpl.live import provisional_bonus, rank_live
 SCHEMA_VERSION = 1
 BANGKOK = timezone(timedelta(hours=7))
 _LEAGUE_HISTORY_KEYS = ("raw", "hit", "net", "total")
-_LEAGUE_HISTORY_OPTIONAL = ("captain",)
+_LEAGUE_HISTORY_OPTIONAL = ("captain", "tb")
 
 
 def _dumps(obj):
@@ -233,7 +233,8 @@ def gw_file(gw, fixtures, live_rows, picks_by_manager, transfers_by_manager,
             "total_fixtures": len(gw_fixtures),
             "provisional": not final,
             "standings": [{"id": r.id, "raw": r.raw, "hit": r.hit, "net": r.net,
-                           "captain_points": r.captain_points} for r in ranked],
+                           "captain_points": r.captain_points,
+                           "tb": [r.cap_pts, r.vc_pts, r.goals]} for r in ranked],
         },
     }
 
@@ -270,6 +271,14 @@ def export_all(root, *, meta, league, teams, season_fixtures, gw_files, finalize
     return changed
 
 
+def gw_file_complete(data):
+    """A gw file is complete when it has squads and every standings row carries ``tb``."""
+    if not isinstance(data, dict) or "squads" not in data:
+        return False
+    standings = (data.get("live") or {}).get("standings") or []
+    return all("tb" in row for row in standings)
+
+
 def backfill_gw_files(root, gws, build_gw, *, limit=5):
     gw_dir = Path(root) / "data" / "gw"
     done = []
@@ -279,7 +288,7 @@ def backfill_gw_files(root, gws, build_gw, *, limit=5):
         path = gw_dir / f"{n}.json"
         if path.exists():
             try:
-                if "squads" in json.loads(path.read_text(encoding="utf-8")):
+                if gw_file_complete(json.loads(path.read_text(encoding="utf-8"))):
                     continue
             except ValueError:
                 pass

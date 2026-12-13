@@ -37,6 +37,9 @@ class LiveRow:
     autosubs: list = field(default_factory=list)
     captain_points: int = 0
     provisional: bool = False
+    cap_pts: int = 0  # tie-break: base points of the is_captain pick (no multiplier)
+    vc_pts: int = 0   # tie-break: base points of the is_vice_captain pick
+    goals: int = 0    # tie-break: goals by players who counted (XI after autosubs, or all 15)
 
 
 def _gw_of(gw_fixtures):
@@ -175,9 +178,17 @@ def score_manager(entry_id, picks_resp, elements, gw_fixtures, live):
             provisional = True
             break
 
+    goals = sum(live.get(pid, {}).get("stats", {}).get("goals_scored", 0) for pid in lineup)
     return LiveRow(id=entry_id, raw=raw, hit=hit, net=raw - hit, autosubs=autosubs,
-                   captain_points=captain_points, provisional=provisional)
+                   captain_points=captain_points, provisional=provisional,
+                   cap_pts=points(captain) if captain is not None else 0,
+                   vc_pts=points(vice) if vice is not None else 0, goals=goals)
+
+
+def rank_key(r):
+    """Net, captain pts, vice pts, goals (all higher first), then raw (smaller hit), id."""
+    return (-r.net, -r.cap_pts, -r.vc_pts, -r.goals, -r.raw, r.id)
 
 
 def rank_live(rows):
-    return sorted(rows, key=lambda r: (-r.net, -r.raw))
+    return sorted(rows, key=rank_key)

@@ -189,6 +189,35 @@ class ScoreManagerTest(unittest.TestCase):
         self.assertEqual((row.raw, row.hit, row.net), (24, 4, 20))
 
 
+class TieBreakFieldsTest(unittest.TestCase):
+    def test_cap_vice_points_are_base_without_multiplier(self):
+        elements, fixtures, live = world(points={9: 7, 10: 4})
+        row = score_manager(1, squad(captain=9, vice=10), elements, fixtures, live)
+        self.assertEqual((row.cap_pts, row.vc_pts), (7, 4))
+
+    def test_goals_count_starters_only(self):
+        elements, fixtures, live = world()
+        live[3]["stats"]["goals_scored"] = 2   # starter
+        live[13]["stats"]["goals_scored"] = 5  # bench, not subbed in
+        row = score_manager(1, squad(), elements, fixtures, live)
+        self.assertEqual(row.goals, 2)
+
+    def test_goals_follow_autosub(self):
+        elements, fixtures, live = world(minutes={2: 0})
+        live[2]["stats"]["goals_scored"] = 0
+        live[13]["stats"]["goals_scored"] = 1  # bench DEF replaces 2
+        row = score_manager(1, squad(), elements, fixtures, live)
+        self.assertEqual(row.autosubs, [{"out": 2, "in": 13}])
+        self.assertEqual(row.goals, 1)
+
+    def test_goals_count_bench_under_bench_boost(self):
+        elements, fixtures, live = world()
+        live[3]["stats"]["goals_scored"] = 2
+        live[13]["stats"]["goals_scored"] = 5
+        row = score_manager(1, squad(chip="bboost"), elements, fixtures, live)
+        self.assertEqual(row.goals, 7)
+
+
 class ProvisionalBonusTest(unittest.TestCase):
     def _fx(self, h, a):
         return fixture(1, GW, 1, 2, started=True, finished_provisional=True,
@@ -225,6 +254,14 @@ class RankLiveTest(unittest.TestCase):
                            captain_points=0, provisional=False)
         rows = [row(1, 64, 4), row(2, 60, 0), row(3, 74, 4)]
         self.assertEqual([r.id for r in rank_live(rows)], [3, 1, 2])
+
+    def test_rank_live_tie_break_order(self):
+        def row(i, raw=50, hit=0, cap=0, vc=0, goals=0):
+            return LiveRow(id=i, raw=raw, hit=hit, net=raw - hit, cap_pts=cap,
+                           vc_pts=vc, goals=goals)
+        rows = [row(1), row(2, goals=1), row(3, vc=1), row(4, cap=1),
+                row(6, raw=54, hit=4), row(5)]
+        self.assertEqual([r.id for r in rank_live(rows)], [4, 3, 2, 6, 1, 5])
 
 
 if __name__ == "__main__":

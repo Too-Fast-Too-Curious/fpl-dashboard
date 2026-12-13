@@ -85,9 +85,10 @@ def _build_league(api, entries, league_name, old_league):
                    "net": h["points"] - h["event_transfers_cost"],
                    "total": h["total_points"], "bench": h.get("points_on_bench", 0),
                    "transfers": h.get("event_transfers", 0), "chip": chips.get(h["event"])}
-            cap = (old_hist.get(gw) or {}).get("captain")
-            if cap:
-                rec["captain"] = cap
+            for key in ("captain", "tb"):
+                kept = (old_hist.get(gw) or {}).get(key)
+                if kept:
+                    rec[key] = kept
             history[gw] = rec
         managers.append({"id": mid, "team_name": entry["entry_name"],
                          "player_name": entry["player_name"], "history": history})
@@ -106,6 +107,17 @@ def _apply_captains(league, gw_file):
         cap = next((p["el"] for p in squad["picks"] if p.get("c")), None)
         if cap is not None and cap in players:
             rec["captain"] = {"el": cap, "points": players[cap]["pts"]}
+
+
+def _apply_tb(league, gw_file):
+    """Copy the tie-break triple from the gw file's standings into league history."""
+    gw = str(gw_file["gw"])
+    tbs = {r["id"]: r["tb"] for r in (gw_file.get("live") or {}).get("standings", [])
+           if "tb" in r}
+    for m in league["managers"]:
+        rec = m["history"].get(gw)
+        if rec is not None and m["id"] in tbs:
+            rec["tb"] = tbs[m["id"]]
 
 
 def _build_gw(api, n, fixtures_n, managers, elements, teams, transfers_of, now,
@@ -241,7 +253,7 @@ def _save_state(root, state, max_gw, now):
 
 def _has_squads(root, n):
     d = _read_dict(Path(root) / "data" / "gw" / ("%d.json" % n))
-    return d if d is not None and "squads" in d else None
+    return d if export.gw_file_complete(d) else None
 
 
 def _nothing_new(root, gw, fixtures):
@@ -331,6 +343,7 @@ def _run(env, api, line, root, now):
                                     teams, transfers_of, now)
     _stabilize(cur_file, _read_dict(gw_path))
     _apply_captains(league, cur_file)
+    _apply_tb(league, cur_file)
 
     base_url = env.get("DASHBOARD_URL") or DASHBOARD_URL
     fixtures_cache = {gw: fixtures}
@@ -415,7 +428,9 @@ def _run(env, api, line, root, now):
         filled = []
     for n in filled:
         files_gw[str(n)] = stamp
-        _apply_captains(league, _read_dict(root / "data" / "gw" / ("%d.json" % n)))
+        filled_file = _read_dict(root / "data" / "gw" / ("%d.json" % n))
+        _apply_captains(league, filled_file)
+        _apply_tb(league, filled_file)
     if filled:
         log("Backfilled GWs: %s" % filled)
 

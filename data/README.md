@@ -13,7 +13,7 @@ data/
   gw/{n}.json        # one file per gameweek
 ```
 
-- `league.json`: league name, `max_gw`, `last_*` markers and each manager's per-GW `raw`/`hit`/`net`/`total` (plus `captain` when known). Written by `fpl/export.py` (`write_league`); read by the web app and the legacy root `index.html`. Formerly the root `data.json`.
+- `league.json`: league name, `max_gw`, `last_*` markers and each manager's per-GW `raw`/`hit`/`net`/`total` (plus optional fields, written only when known: `captain` = `{"el": <element id>, "points": <base GW points>}` and `tb` = `[captain pts, vice-captain pts, goals]`, the GW tie-break triple, base points without multiplier and goals by players who counted). Ranking order for a GW: net, then `tb` in that order (higher first; missing `tb` counts as `[0,0,0]`), then raw (smaller hit), then manager id. Written by `fpl/export.py` (`write_league`); read by the web app and the legacy root `index.html`. Formerly the root `data.json`.
 - `meta.json`: `schema_version`, `updated_at`, bot state (push quota, last notified/live GW) and per-file change stamps. Written and read by the bot (`fpl/decide.py` `load_state`); the web app may read `updated_at`.
 - `supporters.json`: manager id to club. Maintained by hand; read by the web app.
 - `season/teams.json`: Premier League team ids, short names and codes. Written by the bot; read by the web app.

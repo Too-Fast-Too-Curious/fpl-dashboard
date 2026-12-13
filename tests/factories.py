@@ -23,9 +23,9 @@ def fixture(id, event, team_h, team_a, *, started, finished_provisional, finishe
     }
 
 
-def live_element(id, minutes, total_points, bonus=0):
+def live_element(id, minutes, total_points, bonus=0, goals=0):
     return {"id": id, "stats": {"minutes": minutes, "total_points": total_points,
-                                "bonus": bonus}}
+                                "bonus": bonus, "goals_scored": goals}}
 
 
 def pick(element, position, multiplier=1, is_captain=False, is_vice_captain=False):

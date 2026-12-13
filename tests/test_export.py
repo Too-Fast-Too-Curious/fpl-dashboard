@@ -90,8 +90,9 @@ def make_inputs():
                {"element_in": 9002, "element_out": 9003, "event": 14}],
         1002: [], 1003: [],
     }
-    rows = [LiveRow(1002, 20, 0, 20), LiveRow(1001, 45, 4, 41,
-            autosubs=[{"out": 9005, "in": 9012}], captain_points=39),
+    rows = [LiveRow(1002, 20, 0, 20, cap_pts=4, vc_pts=0, goals=1),
+            LiveRow(1001, 45, 4, 41, autosubs=[{"out": 9005, "in": 9012}],
+                    captain_points=39, cap_pts=13, vc_pts=5, goals=3),
             LiveRow(1003, 10, 0, 10, provisional=True)]
     return picks, transfers, rows
 
@@ -167,11 +168,25 @@ class LegacyTest(unittest.TestCase):
         league = {"league_name": "L", "managers": [
             {"id": 1, "team_name": "T", "player_name": "P",
              "history": {"1": {"raw": 1, "hit": 0, "net": 1, "total": 1,
-                               "captain": "Synthetic Player"},
+                               "captain": {"el": 9001, "points": 8}},
                          "2": {"raw": 2, "hit": 0, "net": 2, "total": 3}}}]}
         hist = export.league_json(meta, league)["managers"][0]["history"]
-        self.assertEqual(hist["1"]["captain"], "Synthetic Player")
+        self.assertEqual(hist["1"]["captain"], {"el": 9001, "points": 8})
         self.assertNotIn("captain", hist["2"])
+
+    def test_tb_written_to_history_and_gw_file(self):
+        meta = {"max_gw": 1, "last_notified_gw": 0, "last_live_gw": 0,
+                "last_live_finished_count": 0}
+        league = {"league_name": "L", "managers": [
+            {"id": 1, "team_name": "T", "player_name": "P",
+             "history": {"1": {"raw": 1, "hit": 0, "net": 1, "total": 1, "tb": [6, 2, 1]},
+                         "2": {"raw": 2, "hit": 0, "net": 2, "total": 3}}}]}
+        hist = export.league_json(meta, league)["managers"][0]["history"]
+        self.assertEqual(hist["1"]["tb"], [6, 2, 1])
+        self.assertNotIn("tb", hist["2"])
+        standings = build_gw()["live"]["standings"]
+        self.assertEqual({s["id"]: s["tb"] for s in standings},
+                         {1001: [13, 5, 3], 1002: [4, 0, 1], 1003: [0, 0, 0]})
 
     def test_league_json_written_under_data_not_root(self):
         meta = {"max_gw": 1, "last_notified_gw": 0, "last_live_gw": 0,
@@ -315,9 +330,12 @@ class GwFileTest(unittest.TestCase):
         self.assertEqual(g["live"], {
             "finished_fixtures": 1, "total_fixtures": 2, "provisional": True,
             "standings": [
-                {"id": 1001, "raw": 45, "hit": 4, "net": 41, "captain_points": 39},
-                {"id": 1002, "raw": 20, "hit": 0, "net": 20, "captain_points": 0},
-                {"id": 1003, "raw": 10, "hit": 0, "net": 10, "captain_points": 0}]})
+                {"id": 1001, "raw": 45, "hit": 4, "net": 41, "captain_points": 39,
+                 "tb": [13, 5, 3]},
+                {"id": 1002, "raw": 20, "hit": 0, "net": 20, "captain_points": 0,
+                 "tb": [4, 0, 1]},
+                {"id": 1003, "raw": 10, "hit": 0, "net": 10, "captain_points": 0,
+                 "tb": [0, 0, 0]}]})
 
     def test_final_gw_flag(self):
         fixtures = make_fixtures()
@@ -351,6 +369,16 @@ class BackfillTest(unittest.TestCase):
             self.assertEqual(built, [2, 3, 4, 5, 6])
             self.assertTrue((gwdir / "6.json").exists())
             self.assertFalse((gwdir / "7.json").exists())
+
+    def test_backfill_refills_file_whose_standings_lack_tb(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            gwdir = root / "data" / "gw"
+            gwdir.mkdir(parents=True)
+            old = {"gw": 1, "squads": {}, "live": {"standings": [{"id": 1, "net": 3}]}}
+            (gwdir / "1.json").write_text(json.dumps(old))
+            done = export.backfill_gw_files(root, [1], lambda n: {"gw": n, "squads": {}})
+            self.assertEqual(done, [1])
 
     def test_backfill_refills_file_without_squads(self):
         with tempfile.TemporaryDirectory() as d:
