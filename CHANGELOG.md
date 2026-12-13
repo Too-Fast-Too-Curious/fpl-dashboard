@@ -7,6 +7,16 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Tap a player in the fixtures tab to open the same player detail as the squad sheet (points
+  breakdown and other stats), with the teams that own the player; tapping one opens that squad.
+
+### Changed
+
+- The week table shows how many of each team's players have kicked off, e.g. "(4/11)" (15 on
+  Bench Boost), and the chip used (FH, BB, TC, WC) instead of raw points.
+
 ### Fixed
 
 - Finished gameweeks get the points breakdown without waiting for a match: a run no longer

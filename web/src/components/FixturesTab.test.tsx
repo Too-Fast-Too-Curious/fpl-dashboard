@@ -6,6 +6,7 @@ import { gwSample } from '../lib/testdata/gwSample';
 import { FixturesTab } from './FixturesTab';
 
 const managers = [{ id: 1001, team_name: 'Team Alpha' }];
+const supporters = { byManager: new Map() };
 const calendar = parseSeasonCalendar(
   {
     schema_version: 1,
@@ -40,13 +41,15 @@ interface Over {
 function mount(o: Over = {}) {
   const onDay = vi.fn();
   const onDropDay = vi.fn();
+  const onOpen = vi.fn();
   const ui = (p: Over) => (
     <FixturesTab
       gw={p.gw ?? 15}
       future={p.future ?? false}
       season={season}
       managers={managers}
-      onOpen={() => {}}
+      onOpen={onOpen}
+      supporters={supporters}
       day={p.day ?? null}
       onDay={onDay}
       onDropDay={onDropDay}
@@ -54,7 +57,7 @@ function mount(o: Over = {}) {
     />
   );
   const r = render(ui(o));
-  return { onDay, onDropDay, rerender: (p: Over) => r.rerender(ui(p)) };
+  return { onDay, onDropDay, onOpen, rerender: (p: Over) => r.rerender(ui(p)) };
 }
 const select = () => screen.findByRole('combobox', { name: 'วันแข่ง' }) as Promise<HTMLSelectElement>;
 const heads = () => [...document.querySelectorAll('.fx-day-head')].map((h) => h.textContent);
@@ -166,11 +169,11 @@ describe('future gameweek', () => {
 
   it('shows a loading note and an error note while the calendar is not ready', async () => {
     const { rerender } = render(
-      <FixturesTab gw={16} future season={{ state: 'loading' }} managers={managers} onOpen={() => {}} day={null} onDay={() => {}} onDropDay={() => {}} />,
+      <FixturesTab gw={16} future season={{ state: 'loading' }} managers={managers} onOpen={() => {}} supporters={supporters} day={null} onDay={() => {}} onDropDay={() => {}} />,
     );
     expect(screen.getByText('กำลังโหลดปฏิทินฤดูกาล…')).toBeTruthy();
     rerender(
-      <FixturesTab gw={16} future season={{ state: 'error' }} managers={managers} onOpen={() => {}} day={null} onDay={() => {}} onDropDay={() => {}} />,
+      <FixturesTab gw={16} future season={{ state: 'error' }} managers={managers} onOpen={() => {}} supporters={supporters} day={null} onDay={() => {}} onDropDay={() => {}} />,
     );
     expect(screen.getByText(/โหลดปฏิทินฤดูกาลไม่สำเร็จ/)).toBeTruthy();
   });
@@ -241,5 +244,40 @@ describe('player points in an expanded fixture', () => {
     mount({ day: 'all', now: new Date('2026-12-13T13:00:00Z') });
     await select();
     expect(pts(open('AAA', 'BBB'), 'Keeper Two').textContent).toBe('0');
+  });
+});
+
+describe('player detail from a fixture', () => {
+  const openRow = (home: string, away: string) => {
+    const row = [...document.querySelectorAll<HTMLElement>('.fx-row')].find((r) => within(r).queryByText(home) && within(r).queryByText(away))!;
+    fireEvent.click(row.querySelector('button.fx-main')!);
+    return row;
+  };
+
+  it('opens the same detail dialog as the squad sheet, and its owner chips open that squad', async () => {
+    const m = mount({ day: 'all', now: new Date('2026-12-13T13:00:00Z') });
+    await select();
+    const row = openRow('AAA', 'BBB');
+    const btn = within(row).getByRole('button', { name: 'ดูแต้มของ Forward A' });
+    expect(btn.getAttribute('aria-haspopup')).toBe('dialog');
+    fireEvent.click(btn);
+    const dialog = screen.getByRole('dialog', { name: 'Forward A' });
+    expect(within(dialog).getByText('อยู่ในทีม')).toBeTruthy();
+    expect(document.getElementById('root')).toBeNull(); // jsdom has no app root: nothing else to make inert
+    const chip = within(dialog).getAllByRole('button').find((b) => b.classList.contains('fx-chip'))!;
+    fireEvent.click(chip);
+    expect(m.onOpen).toHaveBeenCalledTimes(1);
+    expect(typeof m.onOpen.mock.calls[0]![0]).toBe('number');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('closes with Escape and leaves the fixture list as it was', async () => {
+    mount({ day: 'all', now: new Date('2026-12-13T13:00:00Z') });
+    await select();
+    const row = openRow('AAA', 'BBB');
+    fireEvent.click(within(row).getByRole('button', { name: 'ดูแต้มของ Forward A' }));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(row.querySelector('.fx-players')).toBeTruthy();
   });
 });

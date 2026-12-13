@@ -57,6 +57,7 @@
     "week.live_note_finished": "คะแนนชั่วคราว GW นี้ยังแข่งไม่จบ (จบแล้ว {n} นัด) ผลอาจเปลี่ยนได้",
     "week.rank_aria": "อันดับ {rank}",
     "week.net_aria": "net {net} แต้ม",
+    "week.played_title": "ลงเตะแล้ว {played} จาก {total} คน",
 
     "potw.title": "TOP OF GW{gw}",
     "potw.tie": "เสมอกัน {n} ทีม",
@@ -166,6 +167,7 @@
     "fx.gw_total": "รวม GW",
     "fx.gw_total_title": "คะแนนรวมทั้ง GW (ไม่ใช่เฉพาะนัดนี้)",
     "fx.no_stats": "ไม่มีประตู/แอสซิสต์/โบนัสในนัดนี้",
+    "fx.player_open": "ดูแต้มของ {name}",
     "fx.not_kicked_off": "ยังไม่เตะ",
     "fx.stat_goals": "ประตู",
     "fx.stat_assists": "แอสซิสต์",
@@ -231,6 +233,7 @@
     "pd.pick_heading": "สำหรับทีมนี้",
     "pd.extra_heading": "สถิติอื่น (ไม่ได้แต้ม)",
     "pd.extra_dgw": "รวมทั้ง GW",
+    "pd.owners": "อยู่ในทีม",
     "stat.minutes": "เวลาลงเล่น",
     "stat.goals_scored": "ประตู",
     "stat.assists": "แอสซิสต์",

@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { formatDayLabel } from '../i18n/format';
@@ -30,6 +30,8 @@ interface Props {
   /** The manager's pick of this player, when opened from a squad. */
   pick?: { row: SquadRow; bench: boolean };
   supporters: Supporters;
+  /** Shown at the end of the body, e.g. the owners of the player when opened from the fixtures tab. */
+  footer?: ReactNode;
   onClose: () => void;
 }
 
@@ -38,7 +40,7 @@ interface Props {
  * handled here first (capture phase) so they never reach the sheet's own handlers. Focus returns to the opener.
  * Not in the URL: the browser back button closes the whole sheet, as before.
  */
-export function PlayerDetailDialog({ file, el, pick, supporters, onClose }: Props) {
+export function PlayerDetailDialog({ file, el, pick, supporters, footer, onClose }: Props) {
   const t = useT();
   const titleId = useId();
   const boxRef = useRef<HTMLDivElement>(null);
@@ -51,7 +53,8 @@ export function PlayerDetailDialog({ file, el, pick, supporters, onClose }: Prop
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    const sheet = document.querySelector<HTMLElement>('.sq-root');
+    // Opened from a squad sheet: only the sheet goes inert; from the page (fixtures tab): the app root.
+    const sheet = document.querySelector<HTMLElement>('.sq-root') ?? document.getElementById('root');
     if (sheet) sheet.inert = true;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
@@ -87,7 +90,8 @@ export function PlayerDetailDialog({ file, el, pick, supporters, onClose }: Prop
       const back =
         opener && opener !== document.body && opener.isConnected
           ? opener
-          : document.querySelector<HTMLElement>(`.sq-root [data-pd-el="${el}"]`);
+          : (document.querySelector<HTMLElement>(`.sq-root [data-pd-el="${el}"]`) ??
+            document.querySelector<HTMLElement>(`[data-pd-el="${el}"]`));
       back?.focus();
     };
   }, [el]);
@@ -156,6 +160,7 @@ export function PlayerDetailDialog({ file, el, pick, supporters, onClose }: Prop
               </p>
               {note && <PickLine note={note} pts={pick!.row.pts} played={d.played} t={t} />}
               {!d.full && <p className="pd-note pd-partial">{t('pd.partial_note')}</p>}
+              {footer}
             </>
           )}
         </div>

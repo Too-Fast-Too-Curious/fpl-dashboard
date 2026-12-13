@@ -2,6 +2,7 @@ import { Info } from 'lucide-react';
 import { useT } from '../i18n/I18nProvider';
 import { topOfWeek, type RankedRow } from '../lib/league';
 import { clubFor, lookFor, type Supporters } from '../lib/supporters';
+import { chipName, type WeekProgress } from '../lib/weekProgress';
 import { ClubTag } from './ClubShirt';
 import { PlayerAvatar } from './PlayerAvatar';
 import { TopOfWeek } from './TopOfWeek';
@@ -15,9 +16,11 @@ interface Props {
   supporters: Supporters;
   /** Open the squad sheet for a manager. */
   onOpen: (managerId: number) => void;
+  /** From the GW file: players who have kicked off and the chip, per manager id; null until it loads. */
+  progress?: ReadonlyMap<number, WeekProgress> | null;
 }
 
-export function WeekPanel({ gw, rows, live, finishedCount, supporters, onOpen }: Props) {
+export function WeekPanel({ gw, rows, live, finishedCount, supporters, onOpen, progress }: Props) {
   const t = useT();
   return (
     <section className="panel" aria-labelledby="week-heading">
@@ -47,6 +50,7 @@ export function WeekPanel({ gw, rows, live, finishedCount, supporters, onOpen }:
             <ol className="rows" start={zoneRows[0]!.rank}>
               {zoneRows.map((r) => {
                 const club = clubFor(supporters, r.id);
+                const pr = progress?.get(r.id);
                 return (
                   <li key={r.id} className="row">
                     <button
@@ -66,9 +70,30 @@ export function WeekPanel({ gw, rows, live, finishedCount, supporters, onOpen }:
                           <ClubTag club={club} />
                           <span className="meta-name">{r.player_name}</span>
                           <span className="meta-nums num">
-                            {' · '}{t('common.raw')} {r.raw}
+                            {pr ? (
+                              <>
+                                {' · '}
+                                <span
+                                  className="played"
+                                  title={t('week.played_title', { played: pr.played, total: pr.total })}
+                                  aria-label={t('week.played_title', { played: pr.played, total: pr.total })}
+                                >
+                                  ({pr.played}/{pr.total})
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                {' · '}
+                                {t('common.raw')} {r.raw}
+                              </>
+                            )}
                             {r.hit > 0 && <span className="hit"> · -{r.hit}</span>}
                           </span>
+                          {pr?.chipLabel && (
+                            <abbr className="sq-chip row-chip" title={chipName(pr.chip, t)} aria-label={chipName(pr.chip, t)}>
+                              {pr.chipLabel}
+                            </abbr>
+                          )}
                         </span>
                       </span>
                       <span className="pts num" aria-label={t('week.net_aria', { net: r.net })}>

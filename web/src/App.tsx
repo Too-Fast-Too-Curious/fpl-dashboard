@@ -21,6 +21,8 @@ import { ErrorState, Skeleton } from './components/States';
 import { ChartPanel } from './components/ChartPanel';
 import { Tabs } from './components/Tabs';
 import { WeekPanel } from './components/WeekPanel';
+import { useGwFile } from './lib/gwFile';
+import { weekProgress } from './lib/weekProgress';
 
 export default function App() {
   const t = useT();
@@ -108,6 +110,10 @@ function Dashboard({ data, updatedAt, reloadFailed, onReload, supporters, themeP
   const form = useMemo(() => formGuide(data), [data]);
   const facts = useMemo(() => funFacts(data), [data]);
   const liveForSeason = data.max_gw > doneGw ? doneGw + 1 : null;
+  // The week table shows how many players have kicked off and the chip from the GW file;
+  // refetched whenever the league data is reloaded.
+  const weekFile = useGwFile(dataGw, updatedAt ? updatedAt.getTime() : 0);
+  const progress = useMemo(() => (weekFile.state === 'ready' && weekFile.file ? weekProgress(weekFile.file) : null), [weekFile]);
   const finishedCount =
     live && data.last_live_gw === gw && typeof data.last_live_finished_count === 'number'
       ? data.last_live_finished_count
@@ -126,6 +132,7 @@ function Dashboard({ data, updatedAt, reloadFailed, onReload, supporters, themeP
       finishedCount={finishedCount}
       supporters={supporters}
       onOpen={(id) => setUrl({ m: id })}
+      progress={progress}
     />
   );
   const fixturesPanel = (
@@ -135,6 +142,7 @@ function Dashboard({ data, updatedAt, reloadFailed, onReload, supporters, themeP
       season={calendar}
       managers={data.managers}
       onOpen={(id) => setUrl({ m: id })}
+      supporters={supporters}
       day={url.day}
       onDay={(day) => setUrl({ day })}
       onDropDay={dropDay}

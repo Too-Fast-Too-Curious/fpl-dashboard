@@ -678,6 +678,12 @@ button {
   white-space: pre;
 }
 
+/* Chip used this GW (FH, BB, TC ...) after the played count; same tag as the squad sheet. */
+.row-chip {
+  flex-shrink: 0;
+  margin-left: 6px;
+}
+
 .hit {
   color: var(--lose-text);
 }

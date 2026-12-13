@@ -57,6 +57,7 @@
     "week.live_note_finished": "暫定スコア: このGWはまだ試合中（{n}試合終了）なので、結果が変わる可能性があります。",
     "week.rank_aria": "{rank}位",
     "week.net_aria": "net {net} pt",
+    "week.played_title": "{total}人中{played}人がキックオフ済み",
 
     "potw.title": "TOP OF GW{gw}",
     "potw.tie": "{n}チームが同点",
@@ -166,6 +167,7 @@
     "fx.gw_total": "GW合計",
     "fx.gw_total_title": "GW全体のポイント（この試合だけではありません）",
     "fx.no_stats": "この試合ではゴール・アシスト・ボーナスなし",
+    "fx.player_open": "{name}のポイント内訳を見る",
     "fx.not_kicked_off": "キックオフ前",
     "fx.stat_goals": "ゴール",
     "fx.stat_assists": "アシスト",
@@ -231,6 +233,7 @@
     "pd.pick_heading": "このチームでは",
     "pd.extra_heading": "その他の記録（ポイント対象外）",
     "pd.extra_dgw": "GW合計",
+    "pd.owners": "保有チーム",
     "stat.minutes": "出場時間",
     "stat.goals_scored": "ゴール",
     "stat.assists": "アシスト",

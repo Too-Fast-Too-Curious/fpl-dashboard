@@ -1,9 +1,9 @@
 import { teamsStarted } from './fixtures';
 import type { Chip, GwFile, GwPlayer } from './gwFile';
+import { CHIP_LABELS } from './weekProgress';
 
 export type PosLabel = 'GK' | 'DEF' | 'MID' | 'FWD';
 const POS_LABELS: PosLabel[] = ['GK', 'DEF', 'MID', 'FWD'];
-const CHIP_LABELS: Record<Chip, string> = { bboost: 'BB', '3xc': 'TC', freehit: 'FH', wildcard: 'WC', manager: 'AM' };
 
 export interface SquadRow {
   el: number;

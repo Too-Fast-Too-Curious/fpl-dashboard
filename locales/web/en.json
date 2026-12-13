@@ -57,6 +57,7 @@
     "week.live_note_finished": "Provisional scores: this GW is still being played ({n} matches finished), so results may change.",
     "week.rank_aria": "Rank {rank}",
     "week.net_aria": "net {net} pts",
+    "week.played_title": "{played} of {total} players have kicked off",
 
     "potw.title": "TOP OF GW{gw}",
     "potw.tie": "{n} teams tied",
@@ -166,6 +167,7 @@
     "fx.gw_total": "GW total",
     "fx.gw_total_title": "Points for the whole GW (not only this match)",
     "fx.no_stats": "No goals, assists or bonus in this match",
+    "fx.player_open": "See {name}'s points",
     "fx.not_kicked_off": "Not kicked off yet",
     "fx.stat_goals": "Goals",
     "fx.stat_assists": "Assists",
@@ -231,6 +233,7 @@
     "pd.pick_heading": "For this team",
     "pd.extra_heading": "Other stats (no points)",
     "pd.extra_dgw": "Whole GW",
+    "pd.owners": "In these teams",
     "stat.minutes": "Minutes played",
     "stat.goals_scored": "Goals",
     "stat.assists": "Assists",

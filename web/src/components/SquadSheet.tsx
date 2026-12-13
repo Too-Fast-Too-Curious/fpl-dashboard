@@ -1,12 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import { useT, type StringKey, type TFn } from '../i18n/I18nProvider';
+import { useT, type StringKey } from '../i18n/I18nProvider';
 import { useGwFile, type GwFile } from '../lib/gwFile';
 import type { RankedRow } from '../lib/league';
 import { squadView, type SquadRow, type SquadView, type TransferRow } from '../lib/squad';
 import { armband, autosubMark, hasBench, headerScore, pointsText, shownPoints } from '../lib/squadSheet';
 import { clubFor, lookFor, type Supporters } from '../lib/supporters';
+import { chipName } from '../lib/weekProgress';
 import { ClubShirt } from './ClubShirt';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PlImage } from './PlImage';
@@ -181,22 +182,6 @@ export function SquadSheet({ gw, row, supporters, onClose }: Props) {
   );
 }
 
-function chipName(chip: SquadView['chip'], t: TFn): string {
-  switch (chip) {
-    case 'bboost':
-      return t('chip.bboost');
-    case '3xc':
-      return t('chip.3xc');
-    case 'freehit':
-      return t('chip.freehit');
-    case 'wildcard':
-      return t('chip.wildcard');
-    case 'manager':
-      return t('chip.manager');
-    default:
-      return '';
-  }
-}
 
 function SheetSkeleton() {
   const t = useT();

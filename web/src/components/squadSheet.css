@@ -512,3 +512,6 @@ button.sq-p:hover,
     }
   }
 }
+
+.pd-owners { margin-top: 12px; }
+.pd-owners .fx-chips { padding: 6px 0 0; }

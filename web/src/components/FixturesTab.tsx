@@ -7,6 +7,8 @@ import { calendarDays, type SeasonCalendarState } from '../lib/fixturesSeason';
 import { hasOwners, ownerInitials, rowAriaLabel, statParts, statusView } from '../lib/fixtureUi';
 import { useGwFile, type GwFileState } from '../lib/gwFile';
 import type { Manager } from '../lib/league';
+import type { Supporters } from '../lib/supporters';
+import { PlayerDetailDialog } from './PlayerDetail';
 import { PlImage } from './PlImage';
 import { PlayerPoints } from './PlayerPoints';
 import './fixtures.css';
@@ -19,6 +21,8 @@ interface Props {
   managers: readonly Pick<Manager, 'id' | 'team_name'>[];
   /** Open the squad sheet of a manager for this GW. */
   onOpen: (managerId: number) => void;
+  /** For the player detail dialog (avatar fallback). */
+  supporters: Supporters;
   /** Raw `?day=` from the URL; null when no day was chosen. */
   day: string | null;
   /** The user picked a day in the dropdown. */
@@ -74,7 +78,9 @@ function Chips({ chips, names, onOpen }: { chips: OwnerChip[]; names: Names; onO
   );
 }
 
-function PlayerLine({ p, names, onOpen }: { p: FixturePlayerRow; names: Names; onOpen: (id: number) => void }) {
+type OnPlayer = (el: number) => void;
+
+function PlayerLine({ p, names, onOpen, onPlayer }: { p: FixturePlayerRow; names: Names; onOpen: (id: number) => void; onPlayer?: OnPlayer }) {
   const t = useT();
   const stats = statParts(p, t);
   return (
@@ -93,7 +99,21 @@ function PlayerLine({ p, names, onOpen }: { p: FixturePlayerRow; names: Names; o
       />
       <div className="fx-player-main">
         <div className="fx-player-top">
-          <span className="fx-player-name">{p.name}</span>
+          {onPlayer ? (
+            // The button's ::after covers the row, so the photo and stats open the detail too; the chips stay on top.
+            <button
+              type="button"
+              className="fx-player-name fx-player-open"
+              data-pd-el={p.el}
+              aria-haspopup="dialog"
+              aria-label={t('fx.player_open', { name: p.name })}
+              onClick={() => onPlayer(p.el)}
+            >
+              {p.name}
+            </button>
+          ) : (
+            <span className="fx-player-name">{p.name}</span>
+          )}
           <span className="fx-pts num" title={t('fx.gw_total_title')}>
             {t('fx.gw_total')}{' '}
             <strong>
@@ -120,7 +140,19 @@ function PlayerLine({ p, names, onOpen }: { p: FixturePlayerRow; names: Names; o
   );
 }
 
-function FixtureItem({ row, now, names, onOpen }: { row: FixtureRow; now: Date; names: Names; onOpen: (id: number) => void }) {
+function FixtureItem({
+  row,
+  now,
+  names,
+  onOpen,
+  onPlayer,
+}: {
+  row: FixtureRow;
+  now: Date;
+  names: Names;
+  onOpen: (id: number) => void;
+  onPlayer?: OnPlayer;
+}) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const view = statusView(row, now, t);
@@ -173,7 +205,7 @@ function FixtureItem({ row, now, names, onOpen }: { row: FixtureRow; now: Date; 
         <div id={panelId} className="fx-detail">
           <ul className="fx-players">
             {row.players.map((p) => (
-              <PlayerLine key={p.el} p={p} names={names} onOpen={onOpen} />
+              <PlayerLine key={p.el} p={p} names={names} onOpen={onOpen} onPlayer={onPlayer} />
             ))}
           </ul>
         </div>
@@ -195,9 +227,10 @@ interface ViewProps {
   onDay: Props['onDay'];
   onDropDay: Props['onDropDay'];
   now?: Date;
+  onPlayer?: OnPlayer;
 }
 
-function FixturesView({ gw, future, state, days, managers, onOpen, day, onDay, onDropDay, now }: ViewProps) {
+function FixturesView({ gw, future, state, days, managers, onOpen, day, onDay, onDropDay, now, onPlayer }: ViewProps) {
   const t = useT();
   const [tick, setTick] = useState(() => new Date());
   useEffect(() => {
@@ -246,7 +279,7 @@ function FixturesView({ gw, future, state, days, managers, onOpen, day, onDay, o
           <h3 className="fx-day-head">{d.label}</h3>
           <ul className="fx-list">
             {d.fixtures.map((f) => (
-              <FixtureItem key={f.id} row={f} now={clock} names={names} onOpen={onOpen} />
+              <FixtureItem key={f.id} row={f} now={clock} names={names} onOpen={onOpen} onPlayer={onPlayer} />
             ))}
           </ul>
         </div>
@@ -266,7 +299,44 @@ function PlayedFixtures(props: Props) {
     const owners = new Map(managers.map((m) => [m.id, { short: initials.get(m.id) ?? '?' }]));
     return fixtureDays(file.file, owners, t, locale);
   }, [file, managers, t, locale]);
-  return <FixturesView {...props} state={file.state} days={days} />;
+  const [detail, setDetail] = useState<number | null>(null);
+  const names = useMemo(() => new Map(managers.map((m) => [m.id, m.team_name])), [managers]);
+  // The owners of the open player, from any fixture row that lists them.
+  const owners = useMemo(() => {
+    if (detail === null || !days) return [];
+    for (const d of days) for (const f of d.fixtures) for (const p of f.players) if (p.el === detail) return p.owners;
+    return [];
+  }, [days, detail]);
+  return (
+    <>
+      <FixturesView {...props} state={file.state} days={days} onPlayer={setDetail} />
+      {detail !== null && file.file && (
+        <PlayerDetailDialog
+          file={file.file}
+          el={detail}
+          supporters={props.supporters}
+          onClose={() => setDetail(null)}
+          footer={
+            owners.length > 0 && (
+              <section className="pd-owners" aria-labelledby="pd-owners-h">
+                <h4 id="pd-owners-h" className="pd-fx-h">
+                  {t('pd.owners')}
+                </h4>
+                <Chips
+                  chips={owners}
+                  names={names}
+                  onOpen={(id) => {
+                    setDetail(null);
+                    props.onOpen(id);
+                  }}
+                />
+              </section>
+            )
+          }
+        />
+      )}
+    </>
+  );
 }
 
 function CalendarFixtures(props: Props) {
