@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 15,
-  "updated_at": "2026-12-14T04:03:40+07:00",
+  "updated_at": "2026-12-14T08:07:18+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -375,12 +375,12 @@
           3
         ],
         [
-          127,
+          138,
           2
         ],
         [
-          138,
-          2
+          127,
+          1
         ]
       ]
     },
@@ -543,10 +543,6 @@
           2
         ],
         [
-          198,
-          1
-        ],
-        [
           426,
           1
         ]
@@ -599,7 +595,7 @@
       "st": {
         "bps": 8,
         "saves": 2,
-        "expected_goals_conceded": 1.7
+        "expected_goals_conceded": 1.72
       }
     },
     {
@@ -642,10 +638,10 @@
         }
       ],
       "st": {
-        "bps": 15,
+        "bps": 16,
         "defensive_contribution": 5,
         "expected_assists": 0.04,
-        "expected_goals_conceded": 1.38
+        "expected_goals_conceded": 1.37
       }
     },
     {
@@ -686,9 +682,9 @@
       "st": {
         "bps": 61,
         "defensive_contribution": 6,
-        "expected_goals": 1.04,
+        "expected_goals": 1.06,
         "expected_assists": 0.28,
-        "expected_goals_conceded": 1.7
+        "expected_goals_conceded": 1.72
       }
     },
     {
@@ -800,9 +796,9 @@
       "st": {
         "bps": 13,
         "defensive_contribution": 14,
-        "expected_goals": 0.02,
+        "expected_goals": 0.04,
         "expected_assists": 0.01,
-        "expected_goals_conceded": 1.0
+        "expected_goals_conceded": 0.87
       }
     },
     {
@@ -856,9 +852,9 @@
       "st": {
         "bps": 39,
         "defensive_contribution": 12,
-        "expected_goals": 0.31,
-        "expected_assists": 0.65,
-        "expected_goals_conceded": 0.7
+        "expected_goals": 0.27,
+        "expected_assists": 0.64,
+        "expected_goals_conceded": 0.63
       }
     },
     {
@@ -904,11 +900,11 @@
         }
       ],
       "st": {
-        "bps": 17,
+        "bps": 15,
         "defensive_contribution": 14,
-        "expected_goals": 0.59,
+        "expected_goals": 0.58,
         "expected_assists": 0.01,
-        "expected_goals_conceded": 3.95
+        "expected_goals_conceded": 3.71
       }
     },
     {
@@ -950,9 +946,9 @@
       ],
       "st": {
         "bps": 13,
-        "defensive_contribution": 7,
-        "expected_assists": 0.12,
-        "expected_goals_conceded": 3.16
+        "defensive_contribution": 6,
+        "expected_assists": 0.04,
+        "expected_goals_conceded": 2.8
       }
     },
     {
@@ -991,9 +987,9 @@
       "st": {
         "bps": 10,
         "defensive_contribution": 3,
-        "expected_goals": 0.14,
+        "expected_goals": 0.12,
         "expected_assists": 0.01,
-        "expected_goals_conceded": 3.16
+        "expected_goals_conceded": 2.8
       }
     },
     {
@@ -1075,9 +1071,9 @@
         }
       ],
       "st": {
-        "bps": 5,
+        "bps": 6,
         "saves": 1,
-        "expected_goals_conceded": 0.76
+        "expected_goals_conceded": 0.73
       }
     },
     {
@@ -1143,9 +1139,9 @@
       "st": {
         "bps": 11,
         "defensive_contribution": 4,
-        "expected_goals": 0.15,
-        "expected_assists": 0.1,
-        "expected_goals_conceded": 0.76
+        "expected_goals": 0.23,
+        "expected_assists": 0.13,
+        "expected_goals_conceded": 0.73
       }
     },
     {
@@ -1190,9 +1186,9 @@
       "st": {
         "bps": 38,
         "defensive_contribution": 6,
-        "expected_goals": 0.72,
-        "expected_assists": 0.09,
-        "expected_goals_conceded": 0.76
+        "expected_goals": 0.81,
+        "expected_assists": 0.07,
+        "expected_goals_conceded": 0.73
       }
     },
     {
@@ -1328,9 +1324,9 @@
       "st": {
         "bps": 94,
         "defensive_contribution": 1,
-        "expected_goals": 2.26,
+        "expected_goals": 2.24,
         "expected_assists": 0.03,
-        "expected_goals_conceded": 1.0
+        "expected_goals_conceded": 0.87
       }
     },
     {
@@ -1400,8 +1396,8 @@
       "st": {
         "bps": 10,
         "defensive_contribution": 19,
-        "expected_assists": 0.04,
-        "expected_goals_conceded": 1.84
+        "expected_assists": 0.03,
+        "expected_goals_conceded": 2.05
       }
     },
     {
@@ -2026,11 +2022,11 @@
         }
       ],
       "st": {
-        "bps": 25,
+        "bps": 27,
         "defensive_contribution": 8,
         "expected_goals": 0.09,
         "expected_assists": 0.55,
-        "expected_goals_conceded": 1.83
+        "expected_goals_conceded": 1.86
       }
     },
     {
@@ -2073,7 +2069,7 @@
         "defensive_contribution": 5,
         "expected_goals": 1.12,
         "expected_assists": 0.07,
-        "expected_goals_conceded": 1.83
+        "expected_goals_conceded": 1.86
       }
     },
     {
@@ -2262,8 +2258,8 @@
       "st": {
         "bps": 24,
         "defensive_contribution": 20,
-        "expected_assists": 0.02,
-        "expected_goals_conceded": 0.76
+        "expected_assists": 0.01,
+        "expected_goals_conceded": 0.73
       }
     },
     {
@@ -2334,7 +2330,7 @@
       ],
       "st": {
         "bps": 20,
-        "expected_goals_conceded": 1.0
+        "expected_goals_conceded": 0.87
       }
     },
     {
