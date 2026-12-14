@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 15,
-  "updated_at": "2026-12-15T03:23:09+07:00",
+  "updated_at": "2026-12-15T03:28:25+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -553,18 +553,40 @@
       "ko": "2026-12-14T20:00:00Z",
       "home": 11,
       "away": 19,
-      "home_score": 1,
+      "home_score": 2,
       "away_score": 0,
       "status": "live",
-      "minutes": 19,
-      "goals": [],
+      "minutes": 24,
+      "goals": [
+        [
+          295,
+          1
+        ]
+      ],
       "assists": [
+        [
+          282,
+          1
+        ],
         [
           289,
           1
         ]
       ],
-      "bonus": []
+      "bonus": [
+        [
+          282,
+          3
+        ],
+        [
+          295,
+          2
+        ],
+        [
+          289,
+          1
+        ]
+      ]
     }
   ],
   "players": [
@@ -1412,7 +1434,7 @@
       "pos": 2,
       "code": 108416,
       "pts": 1,
-      "min": 19,
+      "min": 26,
       "owners": [
         165116,
         2575232
@@ -1428,16 +1450,16 @@
           "s": [
             [
               "minutes",
-              19,
+              26,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 3,
-        "defensive_contribution": 2,
-        "expected_goals_conceded": 0.14
+        "bps": 4,
+        "defensive_contribution": 3,
+        "expected_goals_conceded": 0.21
       }
     },
     {
@@ -1447,7 +1469,7 @@
       "pos": 2,
       "code": 146426,
       "pts": 1,
-      "min": 19,
+      "min": 26,
       "owners": [
         165116,
         5082652,
@@ -1464,7 +1486,7 @@
           "s": [
             [
               "minutes",
-              19,
+              26,
               1
             ]
           ]
@@ -1473,7 +1495,7 @@
       "st": {
         "bps": 2,
         "defensive_contribution": 1,
-        "expected_goals_conceded": 0.14
+        "expected_goals_conceded": 0.21
       }
     },
     {
@@ -1511,7 +1533,7 @@
       "pos": 3,
       "code": 243413,
       "pts": 1,
-      "min": 19,
+      "min": 26,
       "owners": [
         5082652
       ],
@@ -1523,17 +1545,17 @@
           "s": [
             [
               "minutes",
-              19,
+              26,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 5,
-        "defensive_contribution": 1,
-        "expected_goals": 0.12,
-        "expected_goals_conceded": 0.14
+        "bps": 3,
+        "defensive_contribution": 2,
+        "expected_goals": 0.15,
+        "expected_goals_conceded": 0.21
       }
     },
     {
@@ -1542,8 +1564,8 @@
       "team": 11,
       "pos": 4,
       "code": 169432,
-      "pts": 1,
-      "min": 19,
+      "pts": 6,
+      "min": 26,
       "owners": [
         2480809
       ],
@@ -1557,17 +1579,32 @@
           "s": [
             [
               "minutes",
-              19,
+              26,
               1
+            ],
+            [
+              "goals_scored",
+              1,
+              4
+            ],
+            [
+              "yellow_cards",
+              1,
+              -1
+            ],
+            [
+              "bonus",
+              2,
+              2
             ]
           ]
         }
       ],
       "st": {
-        "bps": 2,
+        "bps": 13,
         "defensive_contribution": 3,
-        "expected_goals": 0.09,
-        "expected_goals_conceded": 0.14
+        "expected_goals": 0.88,
+        "expected_goals_conceded": 0.21
       }
     },
     {
@@ -2292,7 +2329,7 @@
       "pos": 1,
       "code": 473284,
       "pts": 1,
-      "min": 19,
+      "min": 26,
       "owners": [
         165116,
         2575232,
@@ -2313,7 +2350,7 @@
           "s": [
             [
               "minutes",
-              19,
+              26,
               1
             ]
           ]
@@ -2321,7 +2358,7 @@
       ],
       "st": {
         "bps": 3,
-        "expected_goals_conceded": 0.14
+        "expected_goals_conceded": 0.21
       }
     },
     {
