@@ -1381,10 +1381,10 @@
           ]
         },
         "15": {
-          "raw": 70,
+          "raw": 77,
           "hit": 0,
-          "net": 70,
-          "total": 817,
+          "net": 77,
+          "total": 824,
           "captain": {
             "el": 166,
             "points": 20
@@ -1393,6 +1393,238 @@
             20,
             6,
             5
+          ]
+        }
+      }
+    },
+    {
+      "id": 2575232,
+      "team_name": "Narongrit's Team",
+      "player_name": "Narongrit Tuntivarachai",
+      "history": {
+        "1": {
+          "raw": 60,
+          "hit": 0,
+          "net": 60,
+          "total": 60,
+          "captain": {
+            "el": 557,
+            "points": 6
+          },
+          "tb": [
+            6,
+            11,
+            2
+          ]
+        },
+        "2": {
+          "raw": 69,
+          "hit": 0,
+          "net": 69,
+          "total": 129,
+          "captain": {
+            "el": 154,
+            "points": 7
+          },
+          "tb": [
+            7,
+            9,
+            3
+          ]
+        },
+        "3": {
+          "raw": 62,
+          "hit": 0,
+          "net": 62,
+          "total": 191,
+          "captain": {
+            "el": 399,
+            "points": 3
+          },
+          "tb": [
+            3,
+            1,
+            2
+          ]
+        },
+        "4": {
+          "raw": 50,
+          "hit": 0,
+          "net": 50,
+          "total": 241,
+          "captain": {
+            "el": 154,
+            "points": 5
+          },
+          "tb": [
+            5,
+            2,
+            1
+          ]
+        },
+        "5": {
+          "raw": 58,
+          "hit": 0,
+          "net": 58,
+          "total": 299,
+          "captain": {
+            "el": 379,
+            "points": 8
+          },
+          "tb": [
+            8,
+            2,
+            3
+          ]
+        },
+        "6": {
+          "raw": 56,
+          "hit": 0,
+          "net": 56,
+          "total": 355,
+          "captain": {
+            "el": 453,
+            "points": 2
+          },
+          "tb": [
+            2,
+            6,
+            5
+          ]
+        },
+        "7": {
+          "raw": 73,
+          "hit": 4,
+          "net": 69,
+          "total": 424,
+          "captain": {
+            "el": 411,
+            "points": 13
+          },
+          "tb": [
+            13,
+            5,
+            2
+          ]
+        },
+        "8": {
+          "raw": 57,
+          "hit": 4,
+          "net": 53,
+          "total": 477,
+          "captain": {
+            "el": 379,
+            "points": 9
+          },
+          "tb": [
+            9,
+            0,
+            4
+          ]
+        },
+        "9": {
+          "raw": 28,
+          "hit": 4,
+          "net": 24,
+          "total": 501,
+          "captain": {
+            "el": 411,
+            "points": 2
+          },
+          "tb": [
+            2,
+            9,
+            1
+          ]
+        },
+        "10": {
+          "raw": 70,
+          "hit": 4,
+          "net": 66,
+          "total": 567,
+          "captain": {
+            "el": 379,
+            "points": 8
+          },
+          "tb": [
+            8,
+            11,
+            3
+          ]
+        },
+        "11": {
+          "raw": 34,
+          "hit": 4,
+          "net": 30,
+          "total": 597,
+          "captain": {
+            "el": 411,
+            "points": 2
+          },
+          "tb": [
+            2,
+            5,
+            0
+          ]
+        },
+        "12": {
+          "raw": 36,
+          "hit": 4,
+          "net": 32,
+          "total": 629,
+          "captain": {
+            "el": 379,
+            "points": 2
+          },
+          "tb": [
+            2,
+            7,
+            1
+          ]
+        },
+        "13": {
+          "raw": 58,
+          "hit": 0,
+          "net": 58,
+          "total": 687,
+          "captain": {
+            "el": 366,
+            "points": 10
+          },
+          "tb": [
+            10,
+            2,
+            4
+          ]
+        },
+        "14": {
+          "raw": 38,
+          "hit": 0,
+          "net": 38,
+          "total": 725,
+          "captain": {
+            "el": 627,
+            "points": -2
+          },
+          "tb": [
+            -2,
+            2,
+            2
+          ]
+        },
+        "15": {
+          "raw": 57,
+          "hit": 0,
+          "net": 57,
+          "total": 782,
+          "captain": {
+            "el": 366,
+            "points": 3
+          },
+          "tb": [
+            3,
+            10,
+            2
           ]
         }
       }
@@ -1625,238 +1857,6 @@
             6,
             3,
             5
-          ]
-        }
-      }
-    },
-    {
-      "id": 2575232,
-      "team_name": "Narongrit's Team",
-      "player_name": "Narongrit Tuntivarachai",
-      "history": {
-        "1": {
-          "raw": 60,
-          "hit": 0,
-          "net": 60,
-          "total": 60,
-          "captain": {
-            "el": 557,
-            "points": 6
-          },
-          "tb": [
-            6,
-            11,
-            2
-          ]
-        },
-        "2": {
-          "raw": 69,
-          "hit": 0,
-          "net": 69,
-          "total": 129,
-          "captain": {
-            "el": 154,
-            "points": 7
-          },
-          "tb": [
-            7,
-            9,
-            3
-          ]
-        },
-        "3": {
-          "raw": 62,
-          "hit": 0,
-          "net": 62,
-          "total": 191,
-          "captain": {
-            "el": 399,
-            "points": 3
-          },
-          "tb": [
-            3,
-            1,
-            2
-          ]
-        },
-        "4": {
-          "raw": 50,
-          "hit": 0,
-          "net": 50,
-          "total": 241,
-          "captain": {
-            "el": 154,
-            "points": 5
-          },
-          "tb": [
-            5,
-            2,
-            1
-          ]
-        },
-        "5": {
-          "raw": 58,
-          "hit": 0,
-          "net": 58,
-          "total": 299,
-          "captain": {
-            "el": 379,
-            "points": 8
-          },
-          "tb": [
-            8,
-            2,
-            3
-          ]
-        },
-        "6": {
-          "raw": 56,
-          "hit": 0,
-          "net": 56,
-          "total": 355,
-          "captain": {
-            "el": 453,
-            "points": 2
-          },
-          "tb": [
-            2,
-            6,
-            5
-          ]
-        },
-        "7": {
-          "raw": 73,
-          "hit": 4,
-          "net": 69,
-          "total": 424,
-          "captain": {
-            "el": 411,
-            "points": 13
-          },
-          "tb": [
-            13,
-            5,
-            2
-          ]
-        },
-        "8": {
-          "raw": 57,
-          "hit": 4,
-          "net": 53,
-          "total": 477,
-          "captain": {
-            "el": 379,
-            "points": 9
-          },
-          "tb": [
-            9,
-            0,
-            4
-          ]
-        },
-        "9": {
-          "raw": 28,
-          "hit": 4,
-          "net": 24,
-          "total": 501,
-          "captain": {
-            "el": 411,
-            "points": 2
-          },
-          "tb": [
-            2,
-            9,
-            1
-          ]
-        },
-        "10": {
-          "raw": 70,
-          "hit": 4,
-          "net": 66,
-          "total": 567,
-          "captain": {
-            "el": 379,
-            "points": 8
-          },
-          "tb": [
-            8,
-            11,
-            3
-          ]
-        },
-        "11": {
-          "raw": 34,
-          "hit": 4,
-          "net": 30,
-          "total": 597,
-          "captain": {
-            "el": 411,
-            "points": 2
-          },
-          "tb": [
-            2,
-            5,
-            0
-          ]
-        },
-        "12": {
-          "raw": 36,
-          "hit": 4,
-          "net": 32,
-          "total": 629,
-          "captain": {
-            "el": 379,
-            "points": 2
-          },
-          "tb": [
-            2,
-            7,
-            1
-          ]
-        },
-        "13": {
-          "raw": 58,
-          "hit": 0,
-          "net": 58,
-          "total": 687,
-          "captain": {
-            "el": 366,
-            "points": 10
-          },
-          "tb": [
-            10,
-            2,
-            4
-          ]
-        },
-        "14": {
-          "raw": 38,
-          "hit": 0,
-          "net": 38,
-          "total": 725,
-          "captain": {
-            "el": 627,
-            "points": -2
-          },
-          "tb": [
-            -2,
-            2,
-            2
-          ]
-        },
-        "15": {
-          "raw": 50,
-          "hit": 0,
-          "net": 50,
-          "total": 775,
-          "captain": {
-            "el": 366,
-            "points": 3
-          },
-          "tb": [
-            3,
-            10,
-            2
           ]
         }
       }
