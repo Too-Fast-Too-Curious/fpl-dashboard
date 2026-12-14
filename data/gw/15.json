@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 15,
-  "updated_at": "2026-12-15T04:53:22+07:00",
+  "updated_at": "2026-12-15T04:58:40+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -1474,7 +1474,7 @@
       "st": {
         "bps": 21,
         "defensive_contribution": 12,
-        "expected_goals_conceded": 1.4
+        "expected_goals_conceded": 1.79
       }
     },
     {
@@ -1483,7 +1483,7 @@
       "team": 11,
       "pos": 2,
       "code": 146426,
-      "pts": 6,
+      "pts": 9,
       "min": 90,
       "owners": [
         165116,
@@ -1508,14 +1508,24 @@
               "clean_sheets",
               1,
               4
+            ],
+            [
+              "bonus",
+              1,
+              1
+            ],
+            [
+              "defensive_contribution",
+              11,
+              2
             ]
           ]
         }
       ],
       "st": {
-        "bps": 21,
-        "defensive_contribution": 7,
-        "expected_goals_conceded": 1.4
+        "bps": 26,
+        "defensive_contribution": 11,
+        "expected_goals_conceded": 1.79
       }
     },
     {
@@ -1545,11 +1555,11 @@
         }
       ],
       "st": {
-        "bps": 5,
-        "defensive_contribution": 1,
-        "expected_goals": 0.06,
+        "bps": 9,
+        "defensive_contribution": 4,
+        "expected_goals": 0.09,
         "expected_assists": 0.01,
-        "expected_goals_conceded": 0.67
+        "expected_goals_conceded": 1.05
       }
     },
     {
@@ -1583,11 +1593,11 @@
         }
       ],
       "st": {
-        "bps": 8,
-        "defensive_contribution": 2,
+        "bps": 12,
+        "defensive_contribution": 5,
         "expected_goals": 0.15,
         "expected_assists": 0.07,
-        "expected_goals_conceded": 1.4
+        "expected_goals_conceded": 1.79
       }
     },
     {
@@ -2401,7 +2411,7 @@
       "st": {
         "bps": 38,
         "saves": 5,
-        "expected_goals_conceded": 1.4
+        "expected_goals_conceded": 1.79
       }
     },
     {
@@ -3517,9 +3527,9 @@
       },
       {
         "id": 5082652,
-        "raw": 77,
+        "raw": 80,
         "hit": 0,
-        "net": 77,
+        "net": 80,
         "captain_points": 40,
         "tb": [
           20,
