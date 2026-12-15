@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "gw": 15,
-  "updated_at": "2026-12-15T05:03:49+07:00",
-  "final": false,
+  "updated_at": "2026-12-15T16:07:33+07:00",
+  "final": true,
   "teams": {
     "1": {
       "short": "ARS",
@@ -113,7 +113,7 @@
       "away": 4,
       "home_score": 0,
       "away_score": 2,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -157,7 +157,7 @@
       "away": 17,
       "home_score": 0,
       "away_score": 3,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -197,7 +197,7 @@
       "away": 13,
       "home_score": 0,
       "away_score": 0,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [],
       "assists": [],
@@ -223,7 +223,7 @@
       "away": 6,
       "home_score": 3,
       "away_score": 3,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -287,7 +287,7 @@
       "away": 3,
       "home_score": 4,
       "away_score": 1,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -343,7 +343,7 @@
       "away": 9,
       "home_score": 2,
       "away_score": 1,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -391,7 +391,7 @@
       "away": 18,
       "home_score": 2,
       "away_score": 2,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -451,7 +451,7 @@
       "away": 2,
       "home_score": 0,
       "away_score": 6,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -511,7 +511,7 @@
       "away": 16,
       "home_score": 2,
       "away_score": 1,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -555,7 +555,7 @@
       "away": 19,
       "home_score": 2,
       "away_score": 0,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -1474,7 +1474,7 @@
       "st": {
         "bps": 21,
         "defensive_contribution": 12,
-        "expected_goals_conceded": 1.72
+        "expected_goals_conceded": 1.63
       }
     },
     {
@@ -1525,7 +1525,7 @@
       "st": {
         "bps": 26,
         "defensive_contribution": 11,
-        "expected_goals_conceded": 1.72
+        "expected_goals_conceded": 1.63
       }
     },
     {
@@ -1557,9 +1557,9 @@
       "st": {
         "bps": 9,
         "defensive_contribution": 4,
-        "expected_goals": 0.09,
+        "expected_goals": 0.08,
         "expected_assists": 0.01,
-        "expected_goals_conceded": 0.98
+        "expected_goals_conceded": 0.92
       }
     },
     {
@@ -1593,11 +1593,11 @@
         }
       ],
       "st": {
-        "bps": 12,
+        "bps": 13,
         "defensive_contribution": 5,
         "expected_goals": 0.15,
-        "expected_assists": 0.07,
-        "expected_goals_conceded": 1.72
+        "expected_assists": 0.1,
+        "expected_goals_conceded": 1.63
       }
     },
     {
@@ -1639,9 +1639,9 @@
       ],
       "st": {
         "bps": 12,
-        "defensive_contribution": 4,
-        "expected_goals": 0.9,
-        "expected_goals_conceded": 0.44
+        "defensive_contribution": 3,
+        "expected_goals": 0.96,
+        "expected_goals_conceded": 0.43
       }
     },
     {
@@ -2411,7 +2411,7 @@
       "st": {
         "bps": 38,
         "saves": 5,
-        "expected_goals_conceded": 1.72
+        "expected_goals_conceded": 1.63
       }
     },
     {
@@ -3521,7 +3521,7 @@
   "live": {
     "finished_fixtures": 10,
     "total_fixtures": 10,
-    "provisional": true,
+    "provisional": false,
     "standings": [
       {
         "id": 2962757,
