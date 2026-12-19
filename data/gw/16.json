@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 16,
-  "updated_at": "2026-12-20T00:37:42+07:00",
+  "updated_at": "2026-12-20T00:43:06+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -310,7 +310,7 @@
       "home_score": 0,
       "away_score": 0,
       "status": "live",
-      "minutes": 3,
+      "minutes": 12,
       "goals": [],
       "assists": [],
       "bonus": []
@@ -796,7 +796,7 @@
       "pos": 2,
       "code": 469142,
       "pts": 1,
-      "min": 3,
+      "min": 12,
       "owners": [],
       "captains": [],
       "bench": [],
@@ -806,15 +806,16 @@
           "s": [
             [
               "minutes",
-              3,
+              12,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 3,
-        "defensive_contribution": 2
+        "bps": 4,
+        "defensive_contribution": 3,
+        "expected_goals_conceded": 0.11
       }
     },
     {
@@ -1437,7 +1438,7 @@
       "pos": 3,
       "code": 494595,
       "pts": 1,
-      "min": 3,
+      "min": 12,
       "owners": [
         165116,
         2480809,
@@ -1457,14 +1458,14 @@
           "s": [
             [
               "minutes",
-              3,
+              12,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 3,
+        "bps": 2,
         "expected_goals_conceded": 0.43
       }
     },
@@ -1475,7 +1476,7 @@
       "pos": 3,
       "code": 243298,
       "pts": 1,
-      "min": 3,
+      "min": 12,
       "owners": [
         7523204
       ],
@@ -1487,7 +1488,7 @@
           "s": [
             [
               "minutes",
-              3,
+              12,
               1
             ]
           ]
@@ -1505,7 +1506,7 @@
       "pos": 4,
       "code": 219168,
       "pts": 1,
-      "min": 3,
+      "min": 12,
       "owners": [
         165116,
         2575232,
@@ -1519,7 +1520,7 @@
           "s": [
             [
               "minutes",
-              3,
+              12,
               1
             ]
           ]
@@ -1527,6 +1528,7 @@
       ],
       "st": {
         "bps": 3,
+        "expected_goals": 0.11,
         "expected_goals_conceded": 0.43
       }
     },
@@ -2023,7 +2025,7 @@
       "pos": 3,
       "code": 482616,
       "pts": 1,
-      "min": 3,
+      "min": 12,
       "owners": [],
       "captains": [],
       "bench": [],
@@ -2033,7 +2035,7 @@
           "s": [
             [
               "minutes",
-              3,
+              12,
               1
             ]
           ]
@@ -2041,6 +2043,7 @@
       ],
       "st": {
         "bps": 3,
+        "defensive_contribution": 2,
         "expected_goals_conceded": 0.43
       }
     },
