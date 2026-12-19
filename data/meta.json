@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-15T19:37:17+07:00",
+  "updated_at": "2026-12-19T14:07:27+07:00",
   "max_gw": 15,
   "last_notified_gw": 15,
   "last_live_gw": 15,
   "last_live_finished_count": 0,
   "bot": {
     "month": "2026-12",
-    "pushes_this_month": 3,
+    "pushes_this_month": 4,
     "pushes_this_gw": 3,
     "pushes_gw": 15,
     "last_live_block_key": "15:9",
     "last_live_day": "2026-12-14",
-    "last_deadline_gw": 0,
+    "last_deadline_gw": 16,
     "recent_template_ids": [
       "opener_live_14",
       "close_call_5",
@@ -20,7 +20,8 @@
       "close_call_6",
       "opener_final_13",
       "captain_fail_16",
-      "bench_hero_13"
+      "bench_hero_13",
+      "opener_deadline_1"
     ]
   },
   "season": "2026-27",
@@ -34,7 +35,7 @@
       "3": "2026-12-13T15:36:50+07:00",
       "4": "2026-12-13T15:36:50+07:00",
       "5": "2026-12-13T15:36:50+07:00",
-      "15": "2026-12-15T19:37:17+07:00",
+      "15": "2026-12-19T14:07:27+07:00",
       "6": "2026-12-13T15:41:05+07:00",
       "7": "2026-12-13T15:41:05+07:00",
       "8": "2026-12-13T15:41:05+07:00",
