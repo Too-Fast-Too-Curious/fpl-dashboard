@@ -483,10 +483,10 @@
           ]
         },
         "16": {
-          "raw": 23,
+          "raw": 25,
           "hit": 4,
-          "net": 19,
-          "total": 887,
+          "net": 21,
+          "total": 889,
           "captain": {
             "el": 124,
             "points": 0
@@ -1965,10 +1965,10 @@
           ]
         },
         "16": {
-          "raw": 23,
+          "raw": 25,
           "hit": 0,
-          "net": 23,
-          "total": 800,
+          "net": 25,
+          "total": 802,
           "captain": {
             "el": 411,
             "points": 0
