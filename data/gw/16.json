@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 16,
-  "updated_at": "2026-12-19T21:23:36+07:00",
+  "updated_at": "2026-12-19T21:29:15+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -1527,17 +1527,17 @@
             ],
             [
               "defensive_contribution",
-              10,
+              11,
               2
             ]
           ]
         }
       ],
       "st": {
-        "bps": 23,
-        "defensive_contribution": 10,
-        "expected_assists": 0.04,
-        "expected_goals_conceded": 1.23
+        "bps": 25,
+        "defensive_contribution": 11,
+        "expected_assists": 0.07,
+        "expected_goals_conceded": 1.42
       }
     },
     {
@@ -1591,8 +1591,8 @@
         "bps": 68,
         "defensive_contribution": 7,
         "expected_goals": 0.34,
-        "expected_assists": 0.12,
-        "expected_goals_conceded": 1.23
+        "expected_assists": 0.25,
+        "expected_goals_conceded": 1.42
       }
     },
     {
