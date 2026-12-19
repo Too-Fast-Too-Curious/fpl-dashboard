@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 16,
-  "updated_at": "2026-12-20T00:05:10+07:00",
+  "updated_at": "2026-12-20T00:10:51+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -221,7 +221,7 @@
       "away": 10,
       "home_score": 3,
       "away_score": 0,
-      "status": "live",
+      "status": "ft_provisional",
       "minutes": 90,
       "goals": [
         [
@@ -1625,7 +1625,7 @@
         "bps": 23,
         "defensive_contribution": 2,
         "expected_goals": 0.16,
-        "expected_assists": 0.54,
+        "expected_assists": 0.53,
         "expected_goals_conceded": 0.3
       }
     },
@@ -3033,7 +3033,7 @@
     }
   },
   "live": {
-    "finished_fixtures": 3,
+    "finished_fixtures": 4,
     "total_fixtures": 10,
     "provisional": true,
     "standings": [
