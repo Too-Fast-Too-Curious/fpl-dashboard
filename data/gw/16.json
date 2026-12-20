@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 16,
-  "updated_at": "2026-12-21T01:22:00+07:00",
+  "updated_at": "2026-12-21T01:27:21+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -525,8 +525,8 @@
       "away": 16,
       "home_score": 3,
       "away_score": 2,
-      "status": "live",
-      "minutes": 87,
+      "status": "ft_provisional",
+      "minutes": 90,
       "goals": [
         [
           9,
@@ -2115,7 +2115,7 @@
         "bps": 52,
         "defensive_contribution": 4,
         "expected_goals": 1.36,
-        "expected_assists": 0.17,
+        "expected_assists": 0.21,
         "expected_goals_conceded": 1.09
       }
     },
@@ -2627,7 +2627,12 @@
           166
         ]
       },
-      "autosubs": []
+      "autosubs": [
+        {
+          "out": 8,
+          "in": 279
+        }
+      ]
     },
     "2480809": {
       "picks": [
@@ -2749,7 +2754,12 @@
           426
         ]
       },
-      "autosubs": []
+      "autosubs": [
+        {
+          "out": 8,
+          "in": 330
+        }
+      ]
     },
     "2575232": {
       "picks": [
@@ -3001,7 +3011,12 @@
           166
         ]
       },
-      "autosubs": []
+      "autosubs": [
+        {
+          "out": 8,
+          "in": 229
+        }
+      ]
     },
     "4841479": {
       "picks": [
@@ -3239,7 +3254,12 @@
         "in": [],
         "out": []
       },
-      "autosubs": []
+      "autosubs": [
+        {
+          "out": 8,
+          "in": 290
+        }
+      ]
     },
     "7523204": {
       "picks": [
@@ -3481,7 +3501,7 @@
     }
   },
   "live": {
-    "finished_fixtures": 8,
+    "finished_fixtures": 9,
     "total_fixtures": 10,
     "provisional": true,
     "standings": [
@@ -3499,9 +3519,9 @@
       },
       {
         "id": 2962757,
-        "raw": 92,
+        "raw": 95,
         "hit": 0,
-        "net": 92,
+        "net": 95,
         "captain_points": 26,
         "tb": [
           13,
@@ -3511,9 +3531,9 @@
       },
       {
         "id": 2480809,
-        "raw": 91,
+        "raw": 98,
         "hit": 4,
-        "net": 87,
+        "net": 94,
         "captain_points": 16,
         "tb": [
           8,
@@ -3547,9 +3567,9 @@
       },
       {
         "id": 5082652,
-        "raw": 67,
+        "raw": 69,
         "hit": 0,
-        "net": 67,
+        "net": 69,
         "captain_points": 26,
         "tb": [
           13,
@@ -3571,9 +3591,9 @@
       },
       {
         "id": 165116,
-        "raw": 62,
+        "raw": 63,
         "hit": 0,
-        "net": 62,
+        "net": 63,
         "captain_points": 26,
         "tb": [
           13,
