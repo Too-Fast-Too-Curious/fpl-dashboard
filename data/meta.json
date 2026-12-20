@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T02:28:12+07:00",
+  "updated_at": "2026-12-20T08:07:27+07:00",
   "max_gw": 16,
   "last_notified_gw": 15,
   "last_live_gw": 16,
-  "last_live_finished_count": 1,
+  "last_live_finished_count": 5,
   "bot": {
     "month": "2026-12",
-    "pushes_this_month": 5,
-    "pushes_this_gw": 1,
+    "pushes_this_month": 6,
+    "pushes_this_gw": 2,
     "pushes_gw": 16,
-    "last_live_block_key": "16:1",
-    "last_live_day": "2026-12-19",
+    "last_live_block_key": "16:5",
+    "last_live_day": "2026-12-20",
     "last_deadline_gw": 16,
     "recent_template_ids": [
       "opener_live_14",
@@ -23,12 +23,14 @@
       "bench_hero_13",
       "opener_deadline_1",
       "opener_live_7",
-      "worst_hit_16"
+      "worst_hit_16",
+      "opener_live_3",
+      "close_call_2"
     ]
   },
   "season": "2026-27",
   "files": {
-    "league": "2026-12-20T02:12:07+07:00",
+    "league": "2026-12-20T08:07:27+07:00",
     "season_teams": "2026-12-13T12:54:05+07:00",
     "season_fixtures": "2026-12-15T02:37:16+07:00",
     "gw": {
@@ -47,7 +49,7 @@
       "12": "2026-12-13T15:41:05+07:00",
       "13": "2026-12-13T15:41:05+07:00",
       "14": "2026-12-13T15:41:05+07:00",
-      "16": "2026-12-20T02:28:12+07:00"
+      "16": "2026-12-20T08:07:27+07:00"
     }
   }
 }

@@ -3,7 +3,7 @@
   "max_gw": 16,
   "last_notified_gw": 15,
   "last_live_gw": 16,
-  "last_live_finished_count": 1,
+  "last_live_finished_count": 5,
   "managers": [
     {
       "id": 4841479,
@@ -733,7 +733,7 @@
           "raw": 57,
           "hit": 4,
           "net": 53,
-          "total": 921,
+          "total": 917,
           "captain": {
             "el": 124,
             "points": 0
