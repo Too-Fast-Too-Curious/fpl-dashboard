@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 16,
-  "updated_at": "2026-12-20T21:04:32+07:00",
+  "updated_at": "2026-12-20T21:10:07+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -362,7 +362,7 @@
       "home_score": 0,
       "away_score": 0,
       "status": "live",
-      "minutes": 2,
+      "minutes": 8,
       "goals": [],
       "assists": [],
       "bonus": []
@@ -375,7 +375,7 @@
       "home_score": 0,
       "away_score": 0,
       "status": "live",
-      "minutes": 3,
+      "minutes": 8,
       "goals": [],
       "assists": [],
       "bonus": []
@@ -388,7 +388,7 @@
       "home_score": 0,
       "away_score": 0,
       "status": "live",
-      "minutes": 2,
+      "minutes": 9,
       "goals": [],
       "assists": [],
       "bonus": []
@@ -801,7 +801,7 @@
       "pos": 1,
       "code": 489639,
       "pts": 1,
-      "min": 2,
+      "min": 8,
       "owners": [
         165116,
         2575232,
@@ -820,7 +820,7 @@
           "s": [
             [
               "minutes",
-              2,
+              8,
               1
             ]
           ]
@@ -878,7 +878,7 @@
       "pos": 2,
       "code": 465730,
       "pts": 1,
-      "min": 2,
+      "min": 8,
       "owners": [
         165116,
         2480809,
@@ -899,14 +899,15 @@
           "s": [
             [
               "minutes",
-              2,
+              8,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 3
+        "bps": 7,
+        "expected_assists": 0.23
       }
     },
     {
@@ -916,7 +917,7 @@
       "pos": 3,
       "code": 60307,
       "pts": 1,
-      "min": 2,
+      "min": 8,
       "owners": [
         2480809,
         2575232,
@@ -935,7 +936,7 @@
           "s": [
             [
               "minutes",
-              2,
+              8,
               1
             ]
           ]
@@ -1065,7 +1066,7 @@
       "pos": 2,
       "code": 17761,
       "pts": 1,
-      "min": 3,
+      "min": 8,
       "owners": [
         2962757
       ],
@@ -1079,15 +1080,15 @@
           "s": [
             [
               "minutes",
-              3,
+              8,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 3,
-        "expected_goals_conceded": 0.05
+        "bps": 4,
+        "expected_goals_conceded": 0.04
       }
     },
     {
@@ -1097,7 +1098,7 @@
       "pos": 4,
       "code": 586309,
       "pts": 1,
-      "min": 3,
+      "min": 8,
       "owners": [
         2575232
       ],
@@ -1109,7 +1110,7 @@
           "s": [
             [
               "minutes",
-              3,
+              8,
               1
             ]
           ]
@@ -1117,7 +1118,7 @@
       ],
       "st": {
         "bps": 3,
-        "expected_goals_conceded": 0.05
+        "expected_goals_conceded": 0.04
       }
     },
     {
@@ -1308,7 +1309,7 @@
       "pos": 2,
       "code": 455084,
       "pts": 1,
-      "min": 2,
+      "min": 8,
       "owners": [
         165116
       ],
@@ -1320,14 +1321,16 @@
           "s": [
             [
               "minutes",
-              2,
+              8,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 3
+        "bps": 3,
+        "defensive_contribution": 1,
+        "expected_goals_conceded": 0.45
       }
     },
     {
@@ -1957,7 +1960,7 @@
       "pos": 3,
       "code": 222531,
       "pts": 1,
-      "min": 3,
+      "min": 8,
       "owners": [
         5082652
       ],
@@ -1969,7 +1972,7 @@
           "s": [
             [
               "minutes",
-              3,
+              8,
               1
             ]
           ]
@@ -1977,7 +1980,8 @@
       ],
       "st": {
         "bps": 4,
-        "expected_assists": 0.01
+        "expected_assists": 0.01,
+        "expected_goals_conceded": 0.06
       }
     },
     {
@@ -1987,7 +1991,7 @@
       "pos": 2,
       "code": 610799,
       "pts": 1,
-      "min": 2,
+      "min": 8,
       "owners": [
         4841479
       ],
@@ -1999,7 +2003,7 @@
           "s": [
             [
               "minutes",
-              2,
+              8,
               1
             ]
           ]
