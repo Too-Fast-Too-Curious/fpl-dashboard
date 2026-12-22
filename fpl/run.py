@@ -130,13 +130,15 @@ def _apply_tb(league, gw_file):
             rec["tb"] = tbs[m["id"]]
 
 
-def _apply_live_points(league, gw_file):
-    """While a GW is not final, take its raw/hit/net from the gw file's live standings.
+def _apply_live_points(league, gw_file, confirmed):
+    """Until FPL confirms a GW, take its raw/hit/net from the gw file's live standings.
 
     FPL's entry history lags the live element points during matches, so without this the
     league table showed fewer points than the squad view. ``total`` moves by the same
-    difference. Once the GW is final, FPL history is kept as is."""
-    if gw_file.get("final"):
+    difference. ``confirmed`` is the condition for sending the final (event ``finished`` and
+    ``data_checked``): every fixture can be finished hours earlier, while FPL history still
+    lacks the automatic substitutions. Once confirmed, FPL history is kept as is."""
+    if confirmed:
         return
     gw = str(gw_file["gw"])
     rows = {r["id"]: r for r in (gw_file.get("live") or {}).get("standings", [])}
@@ -439,7 +441,8 @@ def _run(env, api, line, root, now, clock, sent):
     _stabilize(cur_file, _read_dict(gw_path))
     _apply_captains(league, cur_file)
     _apply_tb(league, cur_file)
-    _apply_live_points(league, {**cur_file, "final": bool(current.get("finished") and current.get("data_checked"))})
+    _apply_live_points(league, cur_file,
+                       confirmed=bool(current.get("finished") and current.get("data_checked")))
 
     base_url = env.get("DASHBOARD_URL") or DASHBOARD_URL
     fixtures_cache = {gw: fixtures}

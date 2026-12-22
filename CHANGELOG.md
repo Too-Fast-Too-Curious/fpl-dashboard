@@ -7,6 +7,16 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-22
+
+### Fixed
+
+- The week table lost automatic substitution points between the last match and FPL's confirmation
+  of the gameweek, so it could differ from the final message. `data/league.json` now keeps the
+  live standings until FPL confirms the gameweek, not only until every match is finished.
+- A web test that sometimes failed (fixtures tab, unknown day) stopped the deploy, which left the
+  site on old data after the final was sent. The test now waits for the callback.
+
 ## [1.4.2] - 2026-12-13
 
 ### Fixed
@@ -171,7 +181,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.4.2...HEAD
+[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.4.3...HEAD
+[1.4.3]: https://github.com/pksng/fpl-dashboard/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/pksng/fpl-dashboard/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/pksng/fpl-dashboard/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/pksng/fpl-dashboard/compare/v1.3.0...v1.4.0
