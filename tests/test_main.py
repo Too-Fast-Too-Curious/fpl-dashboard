@@ -269,20 +269,63 @@ class MainTest(unittest.TestCase):
             {"id": 1, "raw": 25, "hit": 4, "net": 21},
             {"id": 2, "raw": 7, "hit": 0, "net": 7},
             {"id": 3, "raw": 9, "hit": 0, "net": 9}]}}
-        bot._apply_live_points(league, gw_file)
+        bot._apply_live_points(league, gw_file, confirmed=False)
         one = league["managers"][0]["history"]
         self.assertEqual(one["3"], {"raw": 25, "hit": 4, "net": 21, "total": 71})
         self.assertEqual(one["2"]["total"], 50)  # older GWs untouched
         self.assertEqual(league["managers"][1]["history"], {})  # no history row: no new row
         self.assertEqual(league["managers"][2]["history"]["3"]["total"], 30)
 
-    def test_apply_live_points_keeps_fpl_history_once_final(self):
+    def test_apply_live_points_keeps_fpl_history_once_confirmed(self):
         league = {"managers": [{"id": 1, "history": {
             "3": {"raw": 20, "hit": 0, "net": 20, "total": 66}}}]}
         gw_file = {"gw": 3, "final": True, "live": {"standings": [
             {"id": 1, "raw": 25, "hit": 0, "net": 25}]}}
-        bot._apply_live_points(league, gw_file)
+        bot._apply_live_points(league, gw_file, confirmed=True)
         self.assertEqual(league["managers"][0]["history"]["3"]["net"], 20)
+
+    def test_finished_gw_keeps_autosub_points_until_fpl_confirms(self):
+        # Every fixture is finished but FPL has not confirmed the GW: its history does not
+        # have the automatic substitutions yet, so the league must keep the live points.
+        class AutosubApi(FakeApi):
+            def live(self, gw):
+                return {"elements": [live_element(i, 0 if i == 11 else 90,
+                                                  0 if i == 11 else 9 if i == 12 else 2)
+                                     for i in range(1, 16)]}
+
+            def picks(self, entry_id, gw):
+                # Slot order: keeper, 5 DEF, 4 MID, 1 FWD; bench: keeper, MID 12, 2 FWD.
+                order = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 2, 12, 14, 15]
+                return picks_response([
+                    pick(el, pos, 2 if el == 13 else 1 if pos <= 11 else 0,
+                         is_captain=el == 13, is_vice_captain=el == 10)
+                    for pos, el in enumerate(order, 1)])
+
+            def history(self, entry_id):
+                hist = super().history(entry_id)
+                confirmed = 15 in self.finished_events
+                hist["current"][-1].update(points=31 if confirmed else 22,
+                                           total_points=631 if confirmed else 622)
+                return hist
+
+        def league_rows():
+            doc = json.loads((self.root / "data" / "league.json").read_text())
+            return {(m["history"]["15"]["net"], m["history"]["15"]["total"])
+                    for m in doc["managers"]}
+
+        self.seed_state(last_notified=14)
+        self.run_main(AutosubApi(fixtures_state="all_done"), FakeLine(), now=NIGHT)
+        gw15 = json.loads((self.root / "data" / "gw" / "15.json").read_text())
+        self.assertTrue(gw15["final"])
+        self.assertEqual(gw15["squads"]["1"]["autosubs"], [{"out": 11, "in": 12}])
+        self.assertEqual({r["net"] for r in gw15["live"]["standings"]}, {31})
+        self.assertEqual(league_rows(), {(31, 631)})
+
+        line = FakeLine()
+        self.run_main(AutosubApi(fixtures_state="all_done", finished_events={15}), line,
+                      now=MORNING)
+        self.assertEqual(len(line.pushed), 1)
+        self.assertEqual(league_rows(), {(31, 631)})
 
     def test_live_run_writes_live_points_to_league(self):
         self.seed_state(last_notified=14)
