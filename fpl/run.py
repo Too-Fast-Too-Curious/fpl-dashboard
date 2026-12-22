@@ -439,7 +439,7 @@ def _run(env, api, line, root, now, clock, sent):
     _stabilize(cur_file, _read_dict(gw_path))
     _apply_captains(league, cur_file)
     _apply_tb(league, cur_file)
-    _apply_live_points(league, cur_file)
+    _apply_live_points(league, {**cur_file, "final": bool(current.get("finished") and current.get("data_checked"))})
 
     base_url = env.get("DASHBOARD_URL") or DASHBOARD_URL
     fixtures_cache = {gw: fixtures}
