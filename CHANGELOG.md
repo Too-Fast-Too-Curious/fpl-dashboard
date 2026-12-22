@@ -7,6 +7,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-22
+
 ### Fixed
 
 - The week table lost automatic substitution points between the last match and FPL's confirmation
@@ -179,7 +181,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.4.2...HEAD
+[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.4.3...HEAD
+[1.4.3]: https://github.com/pksng/fpl-dashboard/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/pksng/fpl-dashboard/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/pksng/fpl-dashboard/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/pksng/fpl-dashboard/compare/v1.3.0...v1.4.0
