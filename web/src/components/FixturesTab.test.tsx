@@ -104,7 +104,7 @@ describe('date dropdown', () => {
   it('an unknown day falls back to the default and asks to drop the param', async () => {
     const m = mount({ day: '2026-12-31', now: new Date('2026-12-13T05:00:00Z') });
     expect((await select()).value).toBe('2026-12-13');
-    expect(m.onDropDay).toHaveBeenCalled();
+    await vi.waitFor(() => expect(m.onDropDay).toHaveBeenCalled());
   });
 
   it('follows the Bangkok midnight rollover on the 60 s clock', async () => {
