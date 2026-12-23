@@ -19,8 +19,8 @@ export function ManagerIcon({ id, supporters, size = 42 }: Props) {
 }
 
 /**
- * Large portrait for the "Top of the week" card: a coffee-drinking loop, or its first frame under
- * prefers-reduced-motion. An animated WebP, not a video, because phones can block video autoplay
+ * Large portrait for the "Top of the week" card: a coffee-drinking loop over its first frame, which is
+ * small and shows while the loop downloads. Under prefers-reduced-motion only the first frame. An animated WebP, not a video, because phones can block video autoplay
  * (for example iOS Low Power Mode).
  */
 export function ManagerFull({ id, supporters }: Omit<Props, 'size'>) {
@@ -28,5 +28,5 @@ export function ManagerFull({ id, supporters }: Omit<Props, 'size'>) {
   const still = icon(`${id}-full`);
   if (!still) return <PlayerFull code={clubFor(supporters, id)?.code ?? null} look={lookFor(supporters, id)} />;
   const src = reduced ? still : (icon(`${id}-coffee`) ?? still);
-  return <img className="potw-fig mgr-full" src={src} alt="" decoding="async" />;
+  return <img className="potw-fig mgr-full" src={src} style={{ backgroundImage: `url("${still}")` }} alt="" decoding="async" />;
 }

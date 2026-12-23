@@ -12,7 +12,8 @@
  *
  * Version: the page registers "sw.js?v=<app version>". A new release is a new script URL, so the
  * browser installs a new worker; it takes over at once (skipWaiting + clients.claim), copies the
- * saved data/ entries from the older cache and deletes that cache.
+ * saved data/ entries and the pictures the new build still uses from the older cache, and deletes
+ * that cache.
  *
  * The helpers between the two markers are pure and are tested by src/lib/sw.test.ts.
  */
@@ -92,6 +93,17 @@ function assetUrls(html, scope) {
 function isDataKey(key, scope) {
   var base = new URL(scope);
   return key.indexOf(base.origin + base.pathname + 'data/') === 0;
+}
+
+/**
+ * True for a saved entry to keep when a new version replaces the cache: data files, and pictures
+ * named in `code`, the text of the new build's scripts (their names change with their content).
+ */
+function keepKey(key, scope, code) {
+  if (isDataKey(key, scope)) return true;
+  var base = new URL(scope);
+  var dir = base.origin + base.pathname + 'assets/';
+  return key.indexOf(dir) === 0 && /\.webp$/.test(key) && code.indexOf(key.slice(dir.length)) !== -1;
 }
 /* helpers:end */
 
@@ -190,42 +202,68 @@ if (typeof self !== 'undefined' && typeof self.skipWaiting === 'function') {
     });
   };
 
-  /** Copy saved data files from older caches (not already saved here), then delete those caches. */
+  /** Text of the build scripts saved in a cache. */
+  var scriptText = function (cache) {
+    return cache.keys().then(function (reqs) {
+      return Promise.all(
+        reqs
+          .filter(function (q) {
+            return /\/assets\/[^/]+\.js$/.test(q.url);
+          })
+          .map(function (q) {
+            return cache.match(q).then(function (res) {
+              return res ? res.text() : '';
+            });
+          }),
+      ).then(function (texts) {
+        return texts.join('\n');
+      });
+    });
+  };
+
+  /** Copy the entries to keep from older caches (not already saved here), then delete those caches. */
   var replaceOldCaches = function () {
     var scope = scopeUrl();
     return caches.keys().then(function (names) {
       var old = names.filter(function (n) {
         return n.indexOf(CACHE_PREFIX) === 0 && n !== CACHE;
       });
+      if (!old.length) return undefined;
       return caches.open(CACHE).then(function (target) {
-        return Promise.all(
-          old.map(function (name) {
-            return caches
-              .open(name)
-              .then(function (c) {
-                return c.keys().then(function (reqs) {
-                  return Promise.all(
-                    reqs
-                      .filter(function (q) {
-                        return isDataKey(q.url, scope);
-                      })
-                      .map(function (q) {
-                        return target.match(q).then(function (have) {
-                          if (have) return undefined;
-                          return c.match(q).then(function (res) {
-                            return res ? target.put(q, res) : undefined;
-                          });
-                        });
-                      }),
-                  );
-                });
-              })
-              .catch(function () {})
-              .then(function () {
-                return caches.delete(name);
-              });
-          }),
-        );
+        return scriptText(target)
+          .catch(function () {
+            return '';
+          })
+          .then(function (code) {
+            return Promise.all(
+              old.map(function (name) {
+                return caches
+                  .open(name)
+                  .then(function (c) {
+                    return c.keys().then(function (reqs) {
+                      return Promise.all(
+                        reqs
+                          .filter(function (q) {
+                            return keepKey(q.url, scope, code);
+                          })
+                          .map(function (q) {
+                            return target.match(q).then(function (have) {
+                              if (have) return undefined;
+                              return c.match(q).then(function (res) {
+                                return res ? target.put(q, res) : undefined;
+                              });
+                            });
+                          }),
+                      );
+                    });
+                  })
+                  .catch(function () {})
+                  .then(function () {
+                    return caches.delete(name);
+                  });
+              }),
+            );
+          });
       });
     });
   };

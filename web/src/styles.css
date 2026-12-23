@@ -2139,6 +2139,8 @@ button {
   height: 100%;
   object-fit: cover;
   object-position: 50% 60%;
+  /* the still first frame, placed like the animation above it */
+  background: 50% 60% / cover no-repeat;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
   mask-image: linear-gradient(to right, transparent, #000 30%);
 }
