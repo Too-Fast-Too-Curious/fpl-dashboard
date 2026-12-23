@@ -3,7 +3,7 @@ import { useLocale, useT, type StringKey } from './I18nProvider';
 import { LOCALES, type Locale } from './translate';
 
 /** Each language in its own name ("English", "日本語", ...); the same text in every locale file. */
-const NAME: Record<Locale, StringKey> = { th: 'header.lang_th', en: 'header.lang_en', ja: 'header.lang_ja' };
+const NAME: Record<Locale, StringKey> = { th: 'header.lang_th', en: 'header.lang_en', ja: 'header.lang_ja', zh: 'header.lang_zh' };
 
 /** Language picker: a native <select> (system picker on phones), labelled from i18n. */
 export function LangSelect() {

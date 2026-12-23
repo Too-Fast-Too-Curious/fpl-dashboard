@@ -5,6 +5,7 @@ const dicts = {
   th: { hello: 'สวัสดี {name}', only_th: 'เฉพาะไทย', count: '{n} แก้ว' },
   en: { hello: 'Hello {name}', count: '{n} cups' },
   ja: { hello: 'こんにちは {name}' },
+  zh: { hello: '你好 {name}' },
 };
 
 describe('interpolate', () => {
@@ -22,6 +23,7 @@ describe('createT', () => {
     expect(createT('th', dicts)('hello', { name: 'A' })).toBe('สวัสดี A');
     expect(createT('en', dicts)('hello', { name: 'A' })).toBe('Hello A');
     expect(createT('ja', dicts)('hello', { name: 'A' })).toBe('こんにちは A');
+    expect(createT('zh', dicts)('hello', { name: 'A' })).toBe('你好 A');
   });
 
   it('falls back to th (not en) for a key missing in ja', () => {

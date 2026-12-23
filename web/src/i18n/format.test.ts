@@ -13,6 +13,10 @@ describe('formatUpdated', () => {
     expect(formatUpdated(D, 'ja')).toBe('12月12日 20:15');
     expect(formatUpdated(new Date('2026-12-12T18:30:00Z'), 'ja')).toBe('12月13日 01:30');
   });
+  it('uses zh-CN in zh, still Asia/Bangkok', () => {
+    expect(formatUpdated(D, 'zh')).toBe('12月12日 20:15');
+    expect(formatUpdated(new Date('2026-12-12T18:30:00Z'), 'zh')).toBe('12月13日 01:30');
+  });
   it('stays in Asia/Bangkok across midnight UTC', () => {
     expect(formatUpdated(new Date('2026-12-12T18:30:00Z'), 'en')).toBe('13 Dec, 01:30');
   });
@@ -23,6 +27,7 @@ describe('formatDayLabel', () => {
     expect(formatDayLabel(D, 'th')).toMatch(/^(ส\.|เสาร์) 12 ธ\.ค\.$/);
     expect(formatDayLabel(D, 'en')).toBe('Sat 12 Dec');
     expect(formatDayLabel(D, 'ja')).toBe('12月12日(土)');
+    expect(formatDayLabel(D, 'zh')).toBe('12月12日周六');
   });
 });
 
@@ -30,6 +35,7 @@ describe('formatNumber and formatSigned', () => {
   it('uses Latin digits and no grouping in every locale', () => {
     expect(formatNumber(1000, 'ja')).toBe('1000');
     expect(formatNumber(-1000, 'ja')).toBe('-1000');
+    expect(formatNumber(-1000, 'zh')).toBe('-1000');
     expect(formatNumber(1000, 'th')).toBe('1000');
     expect(formatNumber(1000, 'en')).toBe('1000');
     expect(formatNumber(-1000, 'th')).toBe('-1000');

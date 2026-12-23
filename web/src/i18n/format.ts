@@ -1,8 +1,8 @@
 import type { Locale } from './translate';
 
 const TZ = 'Asia/Bangkok';
-/** th-TH keeps the Thai month names; English uses en-GB (day first, 24 h); Japanese uses ja-JP. */
-const INTL: Record<Locale, string> = { th: 'th-TH', en: 'en-GB', ja: 'ja-JP' };
+/** th-TH keeps the Thai month names; English uses en-GB (day first, 24 h); Japanese uses ja-JP; Chinese uses zh-CN. */
+const INTL: Record<Locale, string> = { th: 'th-TH', en: 'en-GB', ja: 'ja-JP', zh: 'zh-CN' };
 
 const cache = new Map<string, Intl.DateTimeFormat>();
 function dtf(locale: Locale, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
