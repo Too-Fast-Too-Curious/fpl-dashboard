@@ -6,8 +6,7 @@ import { ManagerFull, ManagerIcon } from './ManagerIcon';
 
 const NONE: Supporters = { byManager: new Map() };
 const files = Object.keys(import.meta.glob('../assets/managers/*.webp')).map((p) => p.split('/').pop()!);
-const videos = Object.keys(import.meta.glob('../assets/managers/*.mp4')).map((p) => p.split('/').pop()!);
-const ids = files.filter((f) => !f.includes('-full')).map((f) => Number(f.replace('.webp', '')));
+const ids = files.filter((f) => !f.includes('-')).map((f) => Number(f.replace('.webp', '')));
 
 function stubReducedMotion(reduce: boolean) {
   vi.stubGlobal('matchMedia', () => ({ matches: reduce, addEventListener: () => {}, removeEventListener: () => {} }));
@@ -32,22 +31,19 @@ describe('ManagerIcon', () => {
     expect(img.getAttribute('alt')).toBe('');
   });
 
-  it('has a video for every portrait', () => {
-    expect(videos.sort()).toEqual(ids.map((id) => `${id}.mp4`).sort());
+  it('has a coffee animation for every portrait', () => {
+    expect(files.filter((f) => f.includes('-coffee')).sort()).toEqual(ids.map((id) => `${id}-coffee.webp`).sort());
   });
 
-  it('plays a silent looping video over the still portrait', () => {
-    const video = render(<ManagerFull id={ids[0]!} supporters={NONE} />).container.querySelector('video')!;
-    expect(video.getAttribute('src')).toContain(`${ids[0]}`);
-    expect(video.getAttribute('poster')).toContain(`${ids[0]}-full`);
-    expect([video.muted, video.loop, video.autoplay, video.hasAttribute('playsinline')]).toEqual([true, true, true, true]);
-    expect(video.getAttribute('aria-hidden')).toBe('true');
+  it('shows the coffee animation as an image, so nothing can block autoplay', () => {
+    const { container } = render(<ManagerFull id={ids[0]!} supporters={NONE} />);
+    expect(container.querySelector('video')).toBeNull();
+    expect(container.querySelector('img')!.getAttribute('src')).toContain(`${ids[0]}-coffee`);
   });
 
   it('shows only the still portrait under prefers-reduced-motion', () => {
     stubReducedMotion(true);
     const { container } = render(<ManagerFull id={ids[0]!} supporters={NONE} />);
-    expect(container.querySelector('video')).toBeNull();
     expect(container.querySelector('img')!.getAttribute('src')).toContain(`${ids[0]}-full`);
   });
 
