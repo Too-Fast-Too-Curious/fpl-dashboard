@@ -7,6 +7,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-24
+
+### Added
+
+- Simplified Chinese dashboard (`?lang=zh`, 中文 in the language dropdown), with dates in `zh-CN`
+  (Bangkok time) and a system Chinese font fallback, so no extra font is downloaded.
+
 ## [1.7.0] - 2026-12-24
 
 ### Added
@@ -259,7 +266,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.3...v1.7.0
 [1.6.3]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.2...v1.6.3
 [1.6.2]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.1...v1.6.2

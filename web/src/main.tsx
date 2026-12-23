@@ -14,7 +14,7 @@ import { APP_VERSION } from './lib/version';
 
 // Apply a saved light/dark choice before the first render.
 applyThemePref(readThemePref());
-// Set <html lang> and put ?lang=en|ja in the URL (when not Thai) before the first render.
+// Set <html lang> and put ?lang=en|ja|zh in the URL (when not Thai) before the first render.
 initLocale();
 // Installable app and offline data (production builds only).
 registerServiceWorker(APP_VERSION);

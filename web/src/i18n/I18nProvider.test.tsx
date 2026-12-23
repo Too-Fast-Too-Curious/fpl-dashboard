@@ -57,6 +57,16 @@ describe('I18nProvider', () => {
     expect(screen.getByRole('combobox', { name: '言語' })).toBe(picker());
   });
 
+  it('switches to Chinese: text, html lang, ?lang=zh and localStorage', () => {
+    setup();
+    fireEvent.change(picker(), { target: { value: 'zh' } });
+    expect(screen.getByTestId('probe').textContent).toBe('免费喝');
+    expect(document.documentElement.lang).toBe('zh');
+    expect(window.location.search).toBe('?gw=3&lang=zh');
+    expect(window.localStorage.getItem(LANG_STORAGE_KEY)).toBe('zh');
+    expect(screen.getByRole('combobox', { name: '语言' })).toBe(picker());
+  });
+
   it('opens on ?lang=ja', () => {
     setup('/fpl-dashboard/?lang=ja&gw=3');
     expect(screen.getByTestId('probe').textContent).toBe('タダ飲み');
@@ -71,6 +81,7 @@ describe('I18nProvider', () => {
       ['th', 'th', 'ไทย'],
       ['en', 'en', 'English'],
       ['ja', 'ja', '日本語'],
+      ['zh', 'zh', '中文'],
     ]);
     expect(picker().getAttribute('aria-label')).toBe('ภาษา');
   });

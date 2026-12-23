@@ -57,6 +57,12 @@
   --font-cond: 'Barlow Condensed', 'Kanit', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', Meiryo, 'Arial Narrow', sans-serif;
 }
 
+/* Simplified Chinese: the same fallback to a system font. */
+:lang(zh) {
+  --font: 'Kanit', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-cond: 'Barlow Condensed', 'Kanit', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Arial Narrow', sans-serif;
+}
+
 /* Night pitch. The two blocks below must stay identical. */
 :root[data-theme='dark'] {
   --bg: #07141f;
