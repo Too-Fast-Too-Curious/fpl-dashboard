@@ -5,6 +5,8 @@ A dashboard and a LINE bot for a Fantasy Premier League coffee league. Weekly ne
 
 - Dashboard: React + Vite + TypeScript, served on GitHub Pages at
   `https://too-fast-too-curious.github.io/fpl-dashboard/`.
+- Bot team: every gameweek an algorithm picks a new £100.0m team, shown in the dashboard's Bot tab
+  with predicted and real points (see [docs/bot-team.md](docs/bot-team.md)).
 - Bot: Python standard library only. Fetches FPL data, writes `data/`, and sends capped LINE
   updates (live scoring, banter, final results).
 
@@ -27,6 +29,7 @@ All times are Asia/Bangkok. Source: [docs/schedule.html](docs/schedule.html).
    | --- | --- |
    | Match window | 30 min before the day's first kickoff to 2 h 30 after the last |
    | Deadline reminder | 4 h to 1 h before a gameweek's transfer deadline, outside quiet hours; 20:00–22:30 the evening before when that leaves fewer than 2 cron slots; closed once sent |
+   | Bot team | The last 90 minutes before a transfer deadline, for the latest team news |
    | Morning after | 08:00–09:00, if a match kicked off in the last 24 h |
    | Final pending | 15:00–23:00, once a gameweek's last match is over and its final is not sent |
    | Daily refresh | 06:00–08:00, calendar and postponements |
@@ -64,7 +67,7 @@ so a fresh or older state never sends reminders for past gameweeks. Manual dispa
 | Path | Purpose |
 | --- | --- |
 | `web/` | Dashboard source (see `web/README.md`) |
-| `fpl/` | Bot: API client, live scoring, banter, decisions, LINE push, export, schedule gate |
+| `fpl/` | Bot: API client, live scoring, banter, decisions, LINE push, export, schedule gate, bot team |
 | `data/` | Published data written by the bot and read by the dashboard (see [data/README.md](data/README.md)) |
 | `locales/` | Bot message catalogs (`locales/line/th.json`) |
 | `tests/` | Python unit tests (`python3 -m unittest discover -s tests`) |
@@ -91,7 +94,7 @@ workflow does that.
 
 ## Data
 
-`data/` holds `league.json`, `meta.json`, `supporters.json`, `season/` and `gw/{n}.json`.
+`data/` holds `league.json`, `meta.json`, `supporters.json`, `season/`, `gw/{n}.json` and `bot/`.
 The layout and rules are in [data/README.md](data/README.md). Edit `data/supporters.json` by
 hand to map a manager id to a club (add the club under `clubs` first). Keep the file's JSON
 format (2-space indent).
@@ -121,6 +124,7 @@ format (2-space indent).
   - `final-pending`: 15:00-23:00 Bangkok, when a finished gameweek is not yet notified.
   - `deadline-reminder`: inside the reminder window of a gameweek after `bot.last_deadline_gw`,
     from the `deadlines` map in `data/season/fixtures.json`.
+  - `bot-team`: the last 90 minutes before a transfer deadline.
   - `daily-refresh`: 06:00-08:00 Bangkok (calendar and postponements).
   - Otherwise `idle`: nothing else runs.
   - If the gate itself errors it fails open (due).
