@@ -2142,8 +2142,3 @@ button {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
   mask-image: linear-gradient(to right, transparent, #000 30%);
 }
-
-/* iOS low power mode blocks autoplay; keep the still portrait without a play button */
-.mgr-full::-webkit-media-controls-start-playback-button {
-  display: none;
-}

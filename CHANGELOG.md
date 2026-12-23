@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- "Top of the week" card: the coffee video now always plays by itself. It is an animated picture, because
+  phones can block video autoplay (for example iPhone Low Power Mode).
+
 ## [1.6.1] - 2026-12-24
 
 ### Added
