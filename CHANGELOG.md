@@ -7,6 +7,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- The deadline reminder in LINE also shows the bot team as a squad card, in the same push. The team
+  is picked again just before sending. Repository variable `BOT_SQUAD_CARD=off` turns it off.
+- `worker/`: the code of the Cloudflare Worker `fpl-line`, which answers `/botpick` in the LINE group
+  with the same card.
+
 ## [1.5.0] - 2026-12-23
 
 ### Added

@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from fpl import api as fpl_api
-from fpl import banter, botpicks, decide, export, flex, i18n, stats
+from fpl import banter, botpicks, decide, export, flex, i18n, squadcard, stats
 from fpl import deadline as fpl_deadline
 from fpl import line as fpl_line
 from fpl import live as fpl_live
@@ -331,11 +331,13 @@ def _line_format(env):
     return "card"
 
 
-def _send(line, token, target, bp, catalog, fmt, user_ids=None):
+def _send(line, token, target, bp, catalog, fmt, user_ids=None, card=None):
     """Push one update. After an HTTP 400 it is retried without the @mentions (if any),
-    then without the card (if any), so a send is never more than 3 requests."""
-    attempts = [("", flex.messages(bp, catalog, fmt, user_ids))]
-    plain = flex.messages(bp, catalog, fmt)
+    then without the card (if any), so a send is never more than 3 requests.
+    ``card`` is an extra message in the same push (the bot team in the reminder)."""
+    extra = [card] if card else []
+    attempts = [("", flex.messages(bp, catalog, fmt, user_ids) + extra)]
+    plain = flex.messages(bp, catalog, fmt) + extra
     if plain != attempts[0][1]:
         attempts.append(("LINE rejected the mentions (HTTP 400); retrying without them", plain))
     if len(plain) > 1:
@@ -367,6 +369,22 @@ def _bot_team(root, api, bootstrap, all_fixtures, gw, fixtures, now, clock):
         botpicks.write_index(root)
     except Exception as exc:  # type only: no message, like main()
         log("Bot team skipped (%s)" % type(exc).__name__)
+
+
+def _squad_card(env, fmt, root, plan, catalog, base_url):
+    """The bot team's card for the deadline reminder, or None. An extra: without it (turned
+    off, no team, other deadline, any error) the reminder is sent as text only."""
+    if fmt == "text" or (env.get("BOT_SQUAD_CARD") or "").strip().lower() == "off":
+        return None
+    try:
+        doc = botpicks.read(root, plan["gw"])
+        if doc is None or fpl_deadline.parse_time(doc["bot"]["deadline"]) != plan["deadline"]:
+            log("No bot team for GW%d; reminder without the squad card" % plan["gw"])
+            return None
+        return squadcard.message(doc, catalog, base_url, note=True)
+    except Exception as exc:  # type only: no message, like main()
+        log("Squad card skipped (%s)" % type(exc).__name__)
+        return None
 
 
 # ---- main ------------------------------------------------------------------
@@ -492,9 +510,13 @@ def _run(env, api, line, root, now, clock, sent):
     remaining = max(0, len(decide.pending_finals(state, events)) - decide.MAX_FINALS_PER_RUN)
     captain_ok = _live_captain_ids(cur_file, elements, fixtures)
     pushed_members = 0
+    # The reminder shows the bot team, so pick it with the latest data before sending.
+    bot_team_saved = not dry and any(p["kind"] == "deadline" for p in plans)
+    if bot_team_saved:
+        _bot_team(root, api, bootstrap, all_fixtures, gw, fixtures, now, clock)
 
     for i, plan in enumerate(plans):
-        quota = None
+        quota = card = None
         if can_send:
             try:
                 quota = line.read_quota(token, target)
@@ -521,6 +543,7 @@ def _run(env, api, line, root, now, clock, sent):
                                      catalog, state, base_url, notes)
         elif plan["kind"] == "deadline":
             bp, ids = _deadline_message(plan, catalog, state, base_url, clock())
+            card = _squad_card(env, fmt, root, plan, catalog, base_url)
         else:
             bp, ids = _live_message(plan, live_rows, league, fixtures, catalog,
                                       state, base_url, captain_ok)
@@ -536,6 +559,8 @@ def _run(env, api, line, root, now, clock, sent):
             else:
                 shown = text
             log("[%s] would send %s for GW%d:\n%s" % (why, plan["kind"], plan["gw"], shown))
+            if card:
+                log("with the squad card: %s" % card["altText"])
             if user_ids:
                 first = flex.messages(bp, catalog, fmt, user_ids)[0]
                 log("people tagged: %d" % len(first.get("substitution", {})))
@@ -556,7 +581,7 @@ def _run(env, api, line, root, now, clock, sent):
                 % (plan["kind"], plan["gw"]))
             break
         try:
-            _send(line, token, target, bp, catalog, fmt, user_ids)
+            _send(line, token, target, bp, catalog, fmt, user_ids, card)
         except LineError as exc:
             log("LINE push failed (%s); state not advanced" % exc)
             break
@@ -648,5 +673,6 @@ def _run(env, api, line, root, now, clock, sent):
                               season_fixtures=season_fixtures, gw_files=gw_files,
                               finalized_gws=finalized)
     log("Exported %d changed file(s)" % len(paths))
-    _bot_team(root, api, bootstrap, all_fixtures, gw, fixtures, now, clock)
+    if not bot_team_saved:
+        _bot_team(root, api, bootstrap, all_fixtures, gw, fixtures, now, clock)
 
