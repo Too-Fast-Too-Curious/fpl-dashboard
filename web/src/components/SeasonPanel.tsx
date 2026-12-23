@@ -4,6 +4,7 @@ import { formatSigned } from '../i18n/format';
 import { FORM_LETTER, type FormEntry, type SeasonRow, type Zone } from '../lib/league';
 import type { Supporters } from '../lib/supporters';
 import { ManagerIcon } from './ManagerIcon';
+import { ProfileButton } from './ProfileButton';
 import { zoneText } from './zones';
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
   liveGw: number | null;
   form: ReadonlyMap<number, FormEntry[]>;
   supporters: Supporters;
+  /** Open a manager's profile. */
+  onProfile: (managerId: number) => void;
 }
 
 function balanceZone(b: number): Zone {
@@ -36,7 +39,7 @@ function FormGuide({ entries, t }: { entries: FormEntry[]; t: TFn }) {
   );
 }
 
-export function SeasonPanel({ rows, completedGw, liveGw, form, supporters }: Props) {
+export function SeasonPanel({ rows, completedGw, liveGw, form, supporters, onProfile }: Props) {
   const t = useT();
   const { locale } = useLocale();
   return (
@@ -79,6 +82,7 @@ export function SeasonPanel({ rows, completedGw, liveGw, form, supporters }: Pro
                   {t('season.summary_sr', { free: s.free, even: s.even, paid: s.paid })}
                 </span>
               </span>
+              <ProfileButton id={s.id} team={s.team_name} onProfile={onProfile} />
             </li>
           );
         })}

@@ -48,3 +48,25 @@ describe('closeSheet', () => {
     expect(result.current[0].m).toBeNull();
   });
 });
+
+describe('profile (?p=)', () => {
+  it('switches managers in place, so one close leaves the profile', () => {
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+    const { result } = renderHook(() => useUrlState());
+    act(() => result.current[1]({ p: 1001 }));
+    const length = window.history.length;
+    act(() => result.current[1]({ p: 1002 }, true));
+    expect(result.current[0].p).toBe(1002);
+    expect(window.history.length).toBe(length);
+    act(() => result.current[2]());
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+
+  it('closing a deep-linked profile drops p in place', () => {
+    window.history.replaceState(null, '', '/fpl-dashboard/?gw=15&p=1001');
+    const { result } = renderHook(() => useUrlState());
+    act(() => result.current[2]());
+    expect(window.location.search).toBe('?gw=15');
+    expect(result.current[0].p).toBeNull();
+  });
+});

@@ -7,6 +7,14 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-24
+
+### Added
+
+- Manager profile: tap a manager's picture to see the large portrait, season points, badges, coffee record,
+  personal records and a bar for every gameweek. Swipe or use the arrows to change manager; the share
+  button sends a link to it (`?p=<id>`).
+
 ## [1.6.3] - 2026-12-24
 
 ### Changed
@@ -251,7 +259,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.3...HEAD
+[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.3...v1.7.0
 [1.6.3]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.2...v1.6.3
 [1.6.2]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.0...v1.6.1

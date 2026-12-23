@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useT, type StringKey } from '../i18n/I18nProvider';
@@ -7,6 +7,7 @@ import type { RankedRow } from '../lib/league';
 import { squadView, type SquadRow, type SquadView, type TransferRow } from '../lib/squad';
 import { armband, autosubMark, hasBench, headerScore, pointsText, shownPoints } from '../lib/squadSheet';
 import { lookFor, type Supporters } from '../lib/supporters';
+import { useSheet } from '../lib/useSheet';
 import { chipName } from '../lib/weekProgress';
 import { ManagerIcon } from './ManagerIcon';
 import { PlayerAvatar } from './PlayerAvatar';
@@ -24,103 +25,15 @@ interface Props {
   onClose: () => void;
 }
 
-const SWIPE_CLOSE_PX = 80;
-const FOCUSABLE = 'a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])';
-
 export function SquadSheet({ gw, row, supporters, onClose }: Props) {
   const t = useT();
   const titleId = useId();
-  const sheetRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const { sheetRef, closeRef, grab } = useSheet(onClose, `[data-sq-row="${row.id}"]`);
   const [attempt, setAttempt] = useState(0);
   const file = useGwFile(gw, attempt);
   const view: SquadView | null = file.state === 'ready' && file.file ? squadView(file.file, row.id) : null;
   const state = file.state === 'ready' && !view ? 'missing' : file.state;
   const score = headerScore(row, view);
-
-  // Modal behaviour: inert background, scroll lock, focus in and back out, Escape, Tab trap.
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    const bg = [...document.querySelectorAll<HTMLElement>('.app-header, main')];
-    bg.forEach((el) => (el.inert = true));
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    closeRef.current?.focus();
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-        return;
-      }
-      if (e.key !== 'Tab') return;
-      const items = [...(sheetRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (!first || !last) return;
-      const active = document.activeElement;
-      if (!sheetRef.current?.contains(active)) {
-        e.preventDefault();
-        first.focus();
-      } else if (e.shiftKey && active === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && active === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      bg.forEach((el) => (el.inert = false));
-      document.body.style.overflow = prevOverflow;
-      const back =
-        opener && opener !== document.body && opener.isConnected
-          ? opener
-          : document.querySelector<HTMLElement>(`[data-sq-row="${row.id}"]`);
-      back?.focus();
-    };
-    // This effect must run once per mount (and again only for another manager): re-running it would redo the
-    // focus move, the inert/scroll-lock setup and the opener capture (the opener would then be the close button).
-    // onClose is read from the closure of that run; the parent passes a stable callback (closeSheet).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [row.id]);
-
-  // Swipe down on the handle: drag with the finger, close past the threshold.
-  const drag = useRef<{ y: number; id: number } | null>(null);
-  const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    drag.current = { y: e.clientY, id: e.pointerId };
-    e.currentTarget.setPointerCapture(e.pointerId);
-    if (sheetRef.current) sheetRef.current.style.transition = 'none';
-  };
-  const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    if (!d || !sheetRef.current) return;
-    sheetRef.current.style.transform = `translateY(${Math.max(0, e.clientY - d.y)}px)`;
-  };
-  const onUp = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    drag.current = null;
-    if (!d) return;
-    const el = sheetRef.current;
-    if (e.clientY - d.y > SWIPE_CLOSE_PX) {
-      onClose();
-      return;
-    }
-    if (el) {
-      el.style.transition = '';
-      el.style.transform = '';
-    }
-  };
-  const onCancel = () => {
-    drag.current = null;
-    const el = sheetRef.current;
-    if (el) {
-      el.style.transition = '';
-      el.style.transform = '';
-    }
-  };
 
   return createPortal(
     <div className="sq-root">
@@ -128,10 +41,7 @@ export function SquadSheet({ gw, row, supporters, onClose }: Props) {
       <div ref={sheetRef} className="sq-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div
           className="sq-grab"
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onCancel}
+          {...grab}
           aria-hidden="true"
         >
           <span />
