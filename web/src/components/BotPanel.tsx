@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Bot } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Bot, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLocale, useT } from '../i18n/I18nProvider';
 import { formatNumber, formatUpdated } from '../i18n/format';
 import { BOT_ID, botInfo, pickBotGw, useBotFile, useBotIndex, type BotGw } from '../lib/botPicks';
@@ -47,22 +47,40 @@ export function BotPanel({ gw, supporters, reloadKey }: Props) {
     return { text: pts, aria: t('bot.xp_aria', { pts }) };
   };
 
+  // Newest first: the next GW is the row before.
+  const at = current && index.state === 'ready' ? index.gws.indexOf(current) : -1;
+  const newer = index.state === 'ready' ? index.gws[at - 1] : undefined;
+  const older = index.state === 'ready' ? index.gws[at + 1] : undefined;
+  const status = !current ? '' : !current.started ? t('bot.next') : current.final ? '' : t('bot.live');
+
   return (
-    <section className="panel card bot-panel" aria-labelledby="bot-title">
-      <h2 id="bot-title" className="panel-title bot-title">
-        <Bot size={20} aria-hidden="true" /> {t('bot.title')}
-      </h2>
-      <p className="card-sub">{t('bot.sub')}</p>
-      {index.state === 'ready' && current && (
-        <div className="bot-gws" role="group" aria-label={t('bot.gws')}>
-          {index.gws.map((g) => (
-            <button key={g.gw} type="button" aria-pressed={g.gw === current.gw} onClick={() => setWanted(g.gw)}>
-              <b>GW{g.gw}</b>
-              <span className="num">{badge(g, t('bot.next'), t('bot.live'))}</span>
-            </button>
-          ))}
+    <section className="bot-panel" aria-labelledby="bot-title">
+      <div className="bot-head">
+        <div>
+          <h2 id="bot-title" className="bot-title">
+            <Bot size={18} aria-hidden="true" /> {t('bot.title')}
+          </h2>
+          {current && (
+            <div className="bot-gw" role="group" aria-label={t('bot.gws')}>
+              <Arrow to={older} label={t('stepper.prev')} onGo={setWanted}>
+                <ChevronLeft size={20} aria-hidden="true" />
+              </Arrow>
+              <span aria-live="polite">
+                <b className="num">GW{current.gw}</b> {status && <small>{status}</small>}
+              </span>
+              <Arrow to={newer} label={t('stepper.next')} onGo={setWanted}>
+                <ChevronRight size={20} aria-hidden="true" />
+              </Arrow>
+            </div>
+          )}
         </div>
-      )}
+        {current && bot && view && (
+          <p className="bot-score">
+            <b className="num">{current.started ? pointsText(view.net) : num(bot.predicted)}</b>
+            <span>{t(current.started ? 'bot.points' : 'bot.predicted')}</span>
+          </p>
+        )}
+      </div>
       {state === 'loading' && <p className="bot-note">{t('bot.loading')}</p>}
       {state === 'missing' && <p className="bot-note">{t('bot.missing')}</p>}
       {state === 'error' && (
@@ -75,26 +93,15 @@ export function BotPanel({ gw, supporters, reloadKey }: Props) {
       )}
       {current && file && view && bot && (
         <>
-          <dl className="bot-stats">
-            {current.started && (
-              <div className="bot-main">
-                <dt>{t('bot.points')}</dt>
-                <dd className="num">{pointsText(view.net)}</dd>
-              </div>
-            )}
-            <div className={current.started ? '' : 'bot-main'}>
-              <dt>{t('bot.predicted')}</dt>
-              <dd className="num">{num(bot.predicted)}</dd>
-            </div>
-            <div>
-              <dt>{t('bot.cost')}</dt>
-              <dd className="num">£{(bot.cost / 10).toFixed(1)}m</dd>
-            </div>
-            <div>
-              <dt>{t('bot.formation')}</dt>
-              <dd className="num">{bot.formation}</dd>
-            </div>
-          </dl>
+          <p className="bot-facts num">
+            {[
+              bot.formation,
+              `£${(bot.cost / 10).toFixed(1)}m`,
+              current.started ? `${t('bot.predicted')} ${num(bot.predicted)}` : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
           <LineupPitch
             view={view}
             supporters={supporters}
@@ -123,7 +130,30 @@ export function BotPanel({ gw, supporters, reloadKey }: Props) {
   );
 }
 
-function badge(g: BotGw, next: string, live: string): string {
-  if (!g.started) return next;
-  return g.final ? pointsText(g.points) : `${pointsText(g.points)} ${live}`;
+/** aria-disabled, not disabled: a disabled button drops keyboard focus to the page. */
+function Arrow({ to, label, onGo, children }: { to?: BotGw; label: string; onGo: (gw: number) => void; children: ReactNode }) {
+  return (
+    <button type="button" className="icon-btn" aria-label={label} aria-disabled={!to || undefined} onClick={() => to && onGo(to.gw)}>
+      {children}
+    </button>
+  );
+}
+
+/** One row under the week table that opens the bot page. Nothing until the bot has a team. */
+export function BotLink({ reloadKey, onOpen }: { reloadKey: number; onOpen: () => void }) {
+  const t = useT();
+  const { locale } = useLocale();
+  const index = useBotIndex(String(reloadKey));
+  const g = index.state === 'ready' ? index.gws[0] : undefined;
+  if (!g) return null;
+  return (
+    <button type="button" className="bot-link" onClick={onOpen}>
+      <Bot size={20} aria-hidden="true" />
+      <b>{t('bot.title')}</b>
+      <span className="num">
+        GW{g.gw} · {g.started ? pointsText(g.points) : `${t('bot.predicted')} ${formatNumber(g.predicted, locale)}`}
+      </span>
+      <ChevronRight size={18} aria-hidden="true" />
+    </button>
+  );
 }

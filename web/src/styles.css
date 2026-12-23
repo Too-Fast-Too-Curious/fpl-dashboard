@@ -437,6 +437,9 @@ button {
   margin-top: 16px;
 }
 
+.season-charts {
+  margin: 20px 0;
+}
 .panel-title {
   margin: 4px 2px 6px;
   font-size: 1rem;
