@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 
 const version = readFileSync(new URL('../VERSION', import.meta.url), 'utf8').trim();
 
-// GitHub Pages serves the site from https://pksng.github.io/fpl-dashboard/
+// GitHub Pages serves the site from https://too-fast-too-curious.github.io/fpl-dashboard/
 export default defineConfig({
   base: '/fpl-dashboard/',
   plugins: [react()],

@@ -4,7 +4,7 @@ import unittest
 from fpl import banter, i18n
 
 CAT = i18n.load("th")
-URL = "https://pksng.github.io/fpl-dashboard"
+URL = "https://too-fast-too-curious.github.io/fpl-dashboard"
 
 
 def ranked(n=12):
@@ -88,7 +88,7 @@ class BanterTests(unittest.TestCase):
         self.assertIn("เสมอตัว", text)
         self.assertIn("จ่าย", text)
         self.assertTrue(text.endswith(
-            "https://pksng.github.io/fpl-dashboard/?gw=15&openExternalBrowser=1"))
+            "https://too-fast-too-curious.github.io/fpl-dashboard/?gw=15&openExternalBrowser=1"))
         fun = [t for t in banter.used_template_ids(build()) if not t.startswith("opener")]
         self.assertEqual(len(fun), 2)
 

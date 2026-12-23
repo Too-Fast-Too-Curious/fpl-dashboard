@@ -6,7 +6,7 @@
     },
     {
       "type": "flex",
-      "altText": "⏱ GW15 (4/10 คู่) 🏆 Team Alpha 34 · Bravo FC 32 · Team Charlie 28 | 💸 Hotel Rovers 9\n📊 ดูตารางเต็ม: https://pksng.github.io/fpl-dashboard/?gw=15&openExternalBrowser=1",
+      "altText": "⏱ GW15 (4/10 คู่) 🏆 Team Alpha 34 · Bravo FC 32 · Team Charlie 28 | 💸 Hotel Rovers 9\n📊 ดูตารางเต็ม: https://too-fast-too-curious.github.io/fpl-dashboard/?gw=15&openExternalBrowser=1",
       "contents": {
         "type": "bubble",
         "size": "kilo",
@@ -112,7 +112,7 @@
               "action": {
                 "type": "uri",
                 "label": "📊 ดูตารางเต็ม",
-                "uri": "https://pksng.github.io/fpl-dashboard/?gw=15&openExternalBrowser=1"
+                "uri": "https://too-fast-too-curious.github.io/fpl-dashboard/?gw=15&openExternalBrowser=1"
               },
               "contents": [
                 {

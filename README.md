@@ -4,7 +4,7 @@ A dashboard and a LINE bot for a Fantasy Premier League coffee league. Weekly ne
 (after transfer hits) decide who gets a free coffee, who breaks even and who pays the bill.
 
 - Dashboard: React + Vite + TypeScript, served on GitHub Pages at
-  `https://pksng.github.io/fpl-dashboard/`.
+  `https://too-fast-too-curious.github.io/fpl-dashboard/`.
 - Bot: Python standard library only. Fetches FPL data, writes `data/`, and sends capped LINE
   updates (live scoring, banter, final results).
 

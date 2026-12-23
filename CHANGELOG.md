@@ -14,6 +14,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Banter lines can tag (@mention) the person they tease. Optional secret `LINE_MENTIONS` maps
   FPL manager ids to LINE user ids; without it, messages are unchanged.
 
+### Fixed
+
+- The dashboard button in LINE messages opened the old site address, which no longer works after the
+  repository moved. It now opens `https://too-fast-too-curious.github.io/fpl-dashboard/`.
+
 ## [1.4.3] - 2026-12-22
 
 ### Fixed

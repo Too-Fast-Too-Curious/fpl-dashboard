@@ -7,7 +7,7 @@ from pathlib import Path
 
 from fpl import banter, flex, i18n
 
-URL = "https://pksng.github.io/fpl-dashboard"
+URL = "https://too-fast-too-curious.github.io/fpl-dashboard"
 GOLDEN = Path(__file__).resolve().parent / "golden"
 LOCALES = sorted(p.stem for p in (Path(__file__).resolve().parent.parent
                                   / "locales" / "line").glob("*.json"))
