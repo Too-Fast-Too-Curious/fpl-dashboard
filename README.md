@@ -144,9 +144,9 @@ before). A card rejected by LINE with HTTP 400 is retried once as text.
 
 `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_TARGET_ID`. Never commit their values.
 
-### LINE ID collector (temporary)
+### LINE ID collector
 
-To tag people in the LINE group, the bot will need each manager's LINE user ID. A small temporary
+To tag people in the LINE group, the bot will need each manager's LINE user ID. A small
 Cloudflare Worker, `fpl-line`, collects them. Its code is in a separate Cloudflare Artifacts
 repository, `FPL_Line` (branch `main`), not here. The bot does not read these IDs yet: tagging is
 not built.
@@ -158,7 +158,8 @@ not built.
 - When someone posts in the group, Workers Logs shows their display name and user ID, never the
   message text. User IDs are personal data: tell the group first, and never put the IDs in
   `data/`, commits or workflow logs (this repository is public).
-- When every ID is collected, turn the webhook off and delete the Worker.
+- Keep the collected IDs in the private Cloudflare KV namespace `fpl-line-users`. Do not delete
+  them or the Worker: tagging and later features need them.
 
 ### Advanced environment (local runs; not wired in the workflow)
 
