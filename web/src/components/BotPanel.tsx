@@ -138,22 +138,3 @@ function Arrow({ to, label, onGo, children }: { to?: BotGw; label: string; onGo:
     </button>
   );
 }
-
-/** One row under the week table that opens the bot page. Nothing until the bot has a team. */
-export function BotLink({ reloadKey, onOpen }: { reloadKey: number; onOpen: () => void }) {
-  const t = useT();
-  const { locale } = useLocale();
-  const index = useBotIndex(String(reloadKey));
-  const g = index.state === 'ready' ? index.gws[0] : undefined;
-  if (!g) return null;
-  return (
-    <button type="button" className="bot-link" onClick={onOpen}>
-      <Bot size={20} aria-hidden="true" />
-      <b>{t('bot.title')}</b>
-      <span className="num">
-        GW{g.gw} · {g.started ? pointsText(g.points) : `${t('bot.predicted')} ${formatNumber(g.predicted, locale)}`}
-      </span>
-      <ChevronRight size={18} aria-hidden="true" />
-    </button>
-  );
-}

@@ -14,6 +14,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `worker/`: the code of the Cloudflare Worker `fpl-line`, which answers `/botpick` in the LINE group
   with the same card.
 
+### Changed
+
+- Dashboard menu on phones: icons, with the word on the open tab, so five tabs fit on one line.
+- Cleaner Bot tab: one gameweek picker instead of two, and the expected points as the main number.
+
 ## [1.5.0] - 2026-12-23
 
 ### Added

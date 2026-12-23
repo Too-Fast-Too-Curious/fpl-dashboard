@@ -420,6 +420,14 @@ button {
   color: var(--tab-on-fg);
 }
 
+.icon-tabs button[aria-selected='true'] {
+  flex: 2.4;
+  white-space: nowrap;
+}
+.icon-tabs svg {
+  display: block;
+  margin: 0 auto;
+}
 .segmented.small {
   margin: 0;
 }
@@ -437,9 +445,6 @@ button {
   margin-top: 16px;
 }
 
-.season-charts {
-  margin: 20px 0;
-}
 .panel-title {
   margin: 4px 2px 6px;
   font-size: 1rem;

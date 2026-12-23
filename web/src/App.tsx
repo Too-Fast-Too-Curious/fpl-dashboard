@@ -19,7 +19,7 @@ import { SquadSheet } from './components/SquadSheet';
 import { SeasonPanel } from './components/SeasonPanel';
 import { FunFacts } from './components/FunFacts';
 import { ErrorState, Skeleton } from './components/States';
-import { BotLink, BotPanel } from './components/BotPanel';
+import { BotPanel } from './components/BotPanel';
 import { ChartPanel } from './components/ChartPanel';
 import { Tabs } from './components/Tabs';
 import { WeekPanel } from './components/WeekPanel';
@@ -165,9 +165,7 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
     <ChartPanel data={data} supporters={supporters} view={url.view} onView={(view) => setUrl({ view })} />
   );
 
-  const reloadKey = updatedAt ? updatedAt.getTime() : 0;
-  const botPanel = <BotPanel gw={gw} supporters={supporters} reloadKey={reloadKey} />;
-  const chartRef = useRef<HTMLDivElement>(null);
+  const botPanel = <BotPanel gw={gw} supporters={supporters} reloadKey={updatedAt ? updatedAt.getTime() : 0} />;
 
   const managerIds = useMemo(() => data.managers.map((m) => m.id), [data]);
   useEffect(() => {
@@ -176,33 +174,7 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
 
   const sheetRow = url.m === null ? undefined : weekRows.find((r) => r.id === url.m);
 
-  const seasonTab = (
-    <>
-      <SeasonPanel rows={season} completedGw={doneGw} liveGw={liveForSeason} form={form} supporters={supporters} />
-      <div ref={chartRef} className="season-charts">
-        {chart}
-      </div>
-      <FunFacts facts={facts} completedGw={doneGw} />
-    </>
-  );
-  const weekTab = (
-    <>
-      {week}
-      <BotLink reloadKey={reloadKey} onOpen={() => setUrl({ tab: 'bot' })} />
-    </>
-  );
-  const panels: Record<Tab, ReactNode> = {
-    week: weekTab,
-    fixtures: fixturesPanel,
-    season: seasonTab,
-    chart: seasonTab,
-    bot: botPanel,
-  };
-  const shownTab = url.tab === 'chart' ? 'season' : url.tab;
-  // Old links (?tab=chart) open the season tab at the charts.
-  useEffect(() => {
-    if (url.tab === 'chart') chartRef.current?.scrollIntoView?.();
-  }, [url.tab]);
+  const panels: Record<Tab, ReactNode> = { week, fixtures: fixturesPanel, season: seasonPanel, chart, bot: botPanel };
 
   return (
     <Shell
@@ -247,9 +219,9 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
         <>
           <Tabs value={url.tab} onChange={(tab) => setUrl(tabChange(tab, gw, data.max_gw))} />
           <div
-            {...(shownTab === 'bot'
-              ? {}
-              : { role: 'tabpanel', id: `panel-${shownTab}`, 'aria-labelledby': `tab-${shownTab}` })}
+            role="tabpanel"
+            id={`panel-${url.tab}`}
+            aria-labelledby={`tab-${url.tab}`}
             {...(url.tab === 'week' ? swipe : {})}
           >
             {panels[url.tab]}

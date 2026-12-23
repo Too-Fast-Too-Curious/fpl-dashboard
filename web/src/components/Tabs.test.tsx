@@ -1,31 +1,24 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../i18n/I18nProvider';
-import type { Tab } from '../lib/useUrlState';
 import { Tabs } from './Tabs';
 
 beforeEach(() => window.history.replaceState(null, '', '/?lang=en'));
 afterEach(cleanup);
 
-const tabs = (value: Tab) => {
+it('shows the word on the open tab and an icon, still named, on the others', () => {
+  const onChange = vi.fn();
   render(
     <I18nProvider>
-      <Tabs value={value} onChange={() => {}} />
+      <Tabs value="fixtures" onChange={onChange} />
     </I18nProvider>,
   );
-  return screen.getAllByRole('tab');
-};
-const selected = (els: HTMLElement[]) => els.filter((e) => e.getAttribute('aria-selected') === 'true').map((e) => e.id);
-
-it('has three tabs, and the charts belong to the season tab', () => {
-  const els = tabs('chart');
-  expect(els.map((e) => e.id)).toEqual(['tab-week', 'tab-fixtures', 'tab-season']);
-  expect(selected(els)).toEqual(['tab-season']);
-});
-
-it('selects no tab on the bot page but stays reachable by keyboard', () => {
-  const els = tabs('bot');
-  expect(selected(els)).toEqual([]);
-  expect(els.map((e) => e.tabIndex)).toEqual([0, -1, -1]);
+  const tabs = screen.getAllByRole('tab');
+  expect(tabs).toHaveLength(5);
+  expect(tabs.filter((e) => e.textContent).map((e) => e.id)).toEqual(['tab-fixtures']);
+  expect(tabs.map((e) => e.querySelector('svg') !== null)).toEqual([true, false, true, true, true]);
+  expect(tabs.every((e) => e.getAttribute('aria-label'))).toBe(true);
+  fireEvent.click(tabs[4]!);
+  expect(onChange).toHaveBeenCalledWith('bot');
 });

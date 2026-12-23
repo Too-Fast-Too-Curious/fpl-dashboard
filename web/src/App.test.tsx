@@ -166,3 +166,15 @@ describe('App squad sheet history', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });
+
+describe('GW arrows on the bot tab', () => {
+  it('hides the page arrows on mobile, where the bot has its own, and keeps them on desktop', async () => {
+    await mount('?tab=bot', false);
+    expect(document.querySelector('.stepper')).toBeNull();
+    fireEvent.click(document.getElementById('tab-week')!);
+    expect(document.querySelector('.stepper')).not.toBeNull();
+    cleanup();
+    await mount('?tab=bot', true);
+    expect(document.querySelector('.stepper')).not.toBeNull();
+  });
+});
