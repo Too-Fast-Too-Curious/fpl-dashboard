@@ -2,8 +2,8 @@ import { Info } from 'lucide-react';
 import { useLocale, useT, type TFn } from '../i18n/I18nProvider';
 import { formatSigned } from '../i18n/format';
 import { FORM_LETTER, type FormEntry, type SeasonRow, type Zone } from '../lib/league';
-import { clubFor, lookFor, type Supporters } from '../lib/supporters';
-import { PlayerAvatar } from './PlayerAvatar';
+import type { Supporters } from '../lib/supporters';
+import { ManagerIcon } from './ManagerIcon';
 import { zoneText } from './zones';
 
 interface Props {
@@ -62,7 +62,7 @@ export function SeasonPanel({ rows, completedGw, liveGw, form, supporters }: Pro
               <span className="rank num" aria-label={t('week.rank_aria', { rank: s.rank })}>
                 {s.rank}
               </span>
-              <PlayerAvatar code={clubFor(supporters, s.id)?.code ?? null} look={lookFor(supporters, s.id)} />
+              <ManagerIcon id={s.id} supporters={supporters} />
               <span className="who">
                 <span className="team">{s.team_name}</span>
                 <FormGuide entries={form.get(s.id) ?? []} t={t} />

@@ -2,8 +2,8 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { useT } from '../i18n/I18nProvider';
 import { gapAxis, gwTicks, shortName, spreadLabels, type TeamSeries } from '../lib/charts';
 import { ZONE_SIZE, type Manager } from '../lib/league';
-import { clubFor, lookFor, type Supporters } from '../lib/supporters';
-import { PlayerAvatar } from './PlayerAvatar';
+import type { Supporters } from '../lib/supporters';
+import { ManagerIcon } from './ManagerIcon';
 
 /** Line hit width (touch target) and end-label pitch on phones. */
 const TAP = 44;
@@ -196,7 +196,7 @@ export function LineChart({ kind, series, maxGw, liveGw, managers, supporters, s
                 aria-label={`${name(s.id)} ${valueText(v)}${r === 'me' ? ` (${t('chart.label_selected')})` : r === 'cmp' ? ` (${t('chart.label_compared')})` : ''}`}
                 onClick={() => onPick(s.id)}
               >
-                <PlayerAvatar code={clubFor(supporters, s.id)?.code ?? null} look={lookFor(supporters, s.id)} size={20} />
+                <ManagerIcon id={s.id} supporters={supporters} size={20} />
                 <span className="lc-name">{shortName(name(s.id))}</span>
                 <span className="lc-val num">{kind === 'position' ? v : fmtGap(v)}</span>
               </button>

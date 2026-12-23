@@ -1,8 +1,8 @@
 import { Coffee } from 'lucide-react';
 import { useT } from '../i18n/I18nProvider';
 import type { RankedRow } from '../lib/league';
-import { clubFor, lookFor, type Supporters } from '../lib/supporters';
-import { PlayerFull } from './PlayerAvatar';
+import { clubFor, type Supporters } from '../lib/supporters';
+import { ManagerFull } from './ManagerIcon';
 
 interface Props {
   gw: number;
@@ -12,12 +12,11 @@ interface Props {
   supporters: Supporters;
 }
 
-/** "Top of the week" card: rank-1 manager of the selected GW with a celebrating cartoon. */
+/** "Top of the week" card: rank-1 manager of the selected GW with a large portrait. */
 export function TopOfWeek({ gw, top, live, supporters }: Props) {
   const t = useT();
   const first = top[0];
   if (!first) return null;
-  const firstClub = clubFor(supporters, first.id);
   return (
     <section className="potw" aria-labelledby="potw-heading">
       <h2 id="potw-heading" className="potw-tag">
@@ -44,8 +43,8 @@ export function TopOfWeek({ gw, top, live, supporters }: Props) {
         <small>{t('common.pts')}</small>
         {top.length > 1 && <span className="potw-tie">{t('potw.tie', { n: top.length })}</span>}
       </p>
-      {/* key: the cheer replays when the GW changes */}
-      <PlayerFull key={gw} code={firstClub?.code ?? null} look={lookFor(supporters, first.id)} />
+      {/* key: a cartoon without a portrait replays its cheer when the GW changes */}
+      <ManagerFull key={gw} id={first.id} supporters={supporters} />
     </section>
   );
 }

@@ -3,8 +3,8 @@ import { X } from 'lucide-react';
 import { useT } from '../i18n/I18nProvider';
 import { shortName, type CalendarCell, type CoffeeCalendar as Calendar } from '../lib/charts';
 import { FORM_LETTER, type Manager } from '../lib/league';
-import { clubFor, lookFor, type Supporters } from '../lib/supporters';
-import { PlayerAvatar } from './PlayerAvatar';
+import type { Supporters } from '../lib/supporters';
+import { ManagerIcon } from './ManagerIcon';
 import { zoneText, ZONE_ORDER } from './zones';
 
 /** Rows shown before "show full season". */
@@ -86,7 +86,7 @@ export function CoffeeCalendar({ calendar, managers, supporters, selected, compa
                   title={m.team_name}
                   onClick={() => onPick(m.id)}
                 >
-                  <PlayerAvatar code={clubFor(supporters, m.id)?.code ?? null} look={lookFor(supporters, m.id)} size={28} />
+                  <ManagerIcon id={m.id} supporters={supporters} size={28} />
                   <span className="cal-name cal-head-label cal-name-s" aria-hidden="true">
                     {shortName(m.team_name, 4)}
                   </span>
@@ -221,7 +221,7 @@ function CellDetails({
       aria-labelledby="sheet-title"
     >
       <div className="sheet-head">
-        <PlayerAvatar code={clubFor(supporters, cell.id)?.code ?? null} look={lookFor(supporters, cell.id)} size={36} />
+        <ManagerIcon id={cell.id} supporters={supporters} size={36} />
         <div className="sheet-title-wrap">
           <h3 id="sheet-title" className="sheet-title">
             {team}
