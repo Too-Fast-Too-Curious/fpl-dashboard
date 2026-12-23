@@ -8,7 +8,7 @@
 The file has the shape of data/gw/{n}.json with one squad, manager id 0, so the web app reads both
 the same way. ``bot`` holds the rest: ``picked_at``, ``deadline``, ``formation``, ``cost`` (tenths
 of a million), ``predicted`` and per-player ``xp`` (expected points), ``why`` (the points each
-reason adds to it, see ``botteam.why``; not in files from 1.5.0 or older) and ``costs``.
+reason adds to it, see ``botteam.why``; not in the first files) and ``costs``.
 ``simulated`` is true for GWs played before the bot existed, where the algorithm was run on past data.
 """
 import json

@@ -24,7 +24,7 @@ export type BotReason = (typeof BOT_REASONS)[number];
 
 /** The `bot` part of data/bot/{gw}.json; the rest has the shape of a GW file. */
 export interface BotInfo {
-  /** Points each reason adds to the player's `xp`, by element id. Missing in files from 1.5.0 or older. */
+  /** Points each reason adds to the player's `xp`, by element id. Missing in the first files. */
   why?: Record<string, Partial<Record<BotReason, number>>>;
   picked_at: string;
   deadline: string;

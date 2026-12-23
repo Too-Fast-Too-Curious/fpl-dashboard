@@ -7,17 +7,6 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added
-
-- Bot tab: tap a player to see why the bot picked them, with the points each reason adds, and a "How
-  does the bot choose?" section with the equations. `data/bot/{gw}.json` has a new optional part,
-  `bot.why`; gameweeks saved before this have no reasons.
-
-### Changed
-
-- The Bot tab uses the gameweek picker in the header, like every other tab, and keeps the same
-  gameweek when you switch tabs. The next arrow goes on to the team for the coming gameweek.
-
 ## [1.5.0] - 2026-12-23
 
 ### Added
@@ -32,11 +21,16 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is picked again just before sending. Repository variable `BOT_SQUAD_CARD=off` turns it off.
 - `worker/`: the code of the Cloudflare Worker `fpl-line`, which answers `/botpick` in the LINE group
   with the same card.
+- Bot tab: tap a player to see why the bot picked them, with the points each reason adds, and a "How
+  does the bot choose?" section with the equations. `data/bot/{gw}.json` has a new optional part,
+  `bot.why`; gameweeks saved before this have no reasons.
 
 ### Changed
 
 - Dashboard menu on phones: icons, with the word on the open tab, so five tabs fit on one line.
-- Cleaner Bot tab: one gameweek picker instead of two, and the expected points as the main number.
+- Cleaner Bot tab, with the expected points as the main number.
+- The Bot tab uses the gameweek picker in the header, like every other tab, and keeps the same
+  gameweek when you switch tabs. The next arrow goes on to the team for the coming gameweek.
 
 ### Fixed
 
