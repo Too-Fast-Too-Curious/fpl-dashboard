@@ -476,6 +476,24 @@ class MainTest(unittest.TestCase):
         self.assertEqual(self.meta()["last_notified_gw"], 14)
         self.assertTrue((self.root / "data" / "league.json").exists())
 
+    def test_line_mentions_secret_tags_people_and_is_never_logged(self):
+        users = {str(m): "U%032x" % m for m in MANAGERS}
+        self.env["LINE_MENTIONS"] = json.dumps(users)
+        self.seed_state(last_notified=14)
+        line = FakeLine()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            logged = self.run_main(
+                FakeApi(finished_events={15}, fixtures_state="all_done"), line)
+        first = line.requests[0][0]
+        self.assertEqual(first["type"], "textV2")
+        tagged = {s["mentionee"]["userId"] for s in first["substitution"].values()}
+        self.assertTrue(tagged and tagged <= set(users.values()))
+        files = "".join(p.read_text(encoding="utf-8")
+                        for p in (self.root / "data").rglob("*.json"))
+        for user in users.values():
+            self.assertNotIn(user, out.getvalue() + str(logged) + files)
+
     def test_quota_tight_skips_live_keeps_final(self):
         self.seed_state(last_notified=13)
         line = FakeLine(quota=Quota(limit=200, used=145, members=10))

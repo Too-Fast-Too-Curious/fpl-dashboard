@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Banter lines can tag (@mention) the person they tease. Optional secret `LINE_MENTIONS` maps
+  FPL manager ids to LINE user ids; without it, messages are unchanged.
+
 ## [1.4.3] - 2026-12-22
 
 ### Fixed

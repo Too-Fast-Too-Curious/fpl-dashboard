@@ -18,6 +18,7 @@ from fpl import banter, decide, export, flex, i18n, stats
 from fpl import deadline as fpl_deadline
 from fpl import line as fpl_line
 from fpl import live as fpl_live
+from fpl import mentions as fpl_mentions
 from fpl.api import FplError
 from fpl.line import LineError
 
@@ -185,7 +186,7 @@ def _close_call(ranked):
     gap = safe["net"] - pay["net"]
     if gap <= 0:  # a tie has no "gap" to talk about
         return None
-    return {"team": pay["team"], "other": safe["team"], "gap": gap}
+    return {"id": pay["id"], "team": pay["team"], "other": safe["team"], "gap": gap}
 
 
 def _live_captain_ids(gw_file, elements, fixtures):
@@ -203,13 +204,16 @@ def _final_events(league, gw, names, ranked):
     aw = stats.awards(league, gw)
     ev = {}
     if aw["captain_fail"]:
-        ev["captain_fail"] = {"team": names[aw["captain_fail"]["id"]],
+        ev["captain_fail"] = {"id": aw["captain_fail"]["id"],
+                              "team": names[aw["captain_fail"]["id"]],
                               "pts": aw["captain_fail"]["value"]}
     if aw["worst_hit"]:
-        ev["worst_hit"] = {"team": names[aw["worst_hit"]["id"]],
+        ev["worst_hit"] = {"id": aw["worst_hit"]["id"],
+                           "team": names[aw["worst_hit"]["id"]],
                            "hit": aw["worst_hit"]["value"]}
     if aw["bench_hero"]:
-        ev["bench_hero"] = {"team": names[aw["bench_hero"]["id"]],
+        ev["bench_hero"] = {"id": aw["bench_hero"]["id"],
+                            "team": names[aw["bench_hero"]["id"]],
                             "pts": aw["bench_hero"]["value"]}
     cc = _close_call(ranked)
     if cc:
@@ -220,7 +224,7 @@ def _final_events(league, gw, names, ranked):
         if z == "pay" and (best is None or run > best[1]):
             best = (m["id"], run)
     if best:
-        ev["streak_pay"] = {"team": names[best[0]], "n": best[1]}
+        ev["streak_pay"] = {"id": best[0], "team": names[best[0]], "n": best[1]}
     cups = stats.season_cups(league, gw)
     owed = [c for c in cups if c["balance"] < 0]
     if owed:
@@ -261,12 +265,13 @@ def _live_message(plan, rows, league, fixtures, catalog, state, base_url,
     eligible = [r for r in ordered if captain_ok is None or r.id in captain_ok]
     if eligible:
         cap = min(eligible, key=lambda r: (r.captain_points, -r.id))
-        events["captain_fail"] = {"team": names[cap.id], "pts": cap.captain_points}
+        events["captain_fail"] = {"id": cap.id, "team": names[cap.id],
+                                  "pts": cap.captain_points}
     if ordered:
         hits = [r for r in ordered if r.hit > 0]
         if hits:
             h = max(hits, key=lambda r: (r.hit, -r.id))
-            events["worst_hit"] = {"team": names[h.id], "hit": h.hit}
+            events["worst_hit"] = {"id": h.id, "team": names[h.id], "hit": h.hit}
     cc = _close_call(ranked)
     if cc:
         events["close_call"] = cc
@@ -326,17 +331,25 @@ def _line_format(env):
     return "card"
 
 
-def _send(line, token, target, bp, catalog, fmt):
-    """Push one update. A card rejected with HTTP 400 is retried once as text
-    only, so a send is never more than 2 requests."""
-    msgs = flex.messages(bp, catalog, fmt)
-    try:
-        line.push(token, target, msgs)
-    except LineError as exc:
-        if len(msgs) < 2 or getattr(exc, "status", None) != 400:
-            raise
-        log("LINE rejected the card (HTTP 400); retrying as text only")
-        line.push(token, target, flex.messages(bp, catalog, "text"))
+def _send(line, token, target, bp, catalog, fmt, user_ids=None):
+    """Push one update. After an HTTP 400 it is retried without the @mentions (if any),
+    then without the card (if any), so a send is never more than 3 requests."""
+    attempts = [("", flex.messages(bp, catalog, fmt, user_ids))]
+    plain = flex.messages(bp, catalog, fmt)
+    if plain != attempts[0][1]:
+        attempts.append(("LINE rejected the mentions (HTTP 400); retrying without them", plain))
+    if len(plain) > 1:
+        attempts.append(("LINE rejected the card (HTTP 400); retrying as text only",
+                         flex.messages(bp, catalog, "text")))
+    for i, (why, msgs) in enumerate(attempts):
+        if why:
+            log(why)
+        try:
+            line.push(token, target, msgs)
+            return
+        except LineError as exc:
+            if i == len(attempts) - 1 or getattr(exc, "status", None) != 400:
+                raise
 
 
 # ---- main ------------------------------------------------------------------
@@ -378,6 +391,9 @@ def _run(env, api, line, root, now, clock, sent):
         return
     catalog = i18n.load(env.get("BOT_LOCALE", "th"))
     fmt = _line_format(env)
+    user_ids, mentions_ok = fpl_mentions.load(env.get("LINE_MENTIONS"))
+    if not mentions_ok:  # never print the value: LINE user ids are personal data
+        log("LINE_MENTIONS has invalid entries; those people are not tagged")
     state = decide.roll_month(decide.load_state(root), now)
 
     bootstrap = api.bootstrap()
@@ -501,6 +517,9 @@ def _run(env, api, line, root, now, clock, sent):
             else:
                 shown = text
             log("[%s] would send %s for GW%d:\n%s" % (why, plan["kind"], plan["gw"], shown))
+            if user_ids:
+                first = flex.messages(bp, catalog, fmt, user_ids)[0]
+                log("people tagged: %d" % len(first.get("substitution", {})))
             continue
         # A live or a reminder leaves room for one final (finals always win).
         reserve = quota.members if plan["kind"] != "final" else 0
@@ -518,7 +537,7 @@ def _run(env, api, line, root, now, clock, sent):
                 % (plan["kind"], plan["gw"]))
             break
         try:
-            _send(line, token, target, bp, catalog, fmt)
+            _send(line, token, target, bp, catalog, fmt, user_ids)
         except LineError as exc:
             log("LINE push failed (%s); state not advanced" % exc)
             break

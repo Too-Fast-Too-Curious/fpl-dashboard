@@ -7,7 +7,7 @@ Limits (LINE Messaging API): bubble <= 30 KB, altText <= 1,500 chars.
 """
 from collections import ChainMap
 
-from fpl import banter
+from fpl import banter, mentions
 from fpl.i18n import Catalog
 
 ALT_MAX = 1500
@@ -243,13 +243,16 @@ def render_alt(plan, catalog: Catalog) -> str:
     return "\n".join([summary[:room], tail])
 
 
-def messages(plan, catalog: Catalog, fmt: str = "card") -> list:
-    """Message objects for one push: [text] or [text, flex] (default)."""
-    full = banter.render(plan, catalog)
+def messages(plan, catalog: Catalog, fmt: str = "card", user_ids=None) -> list:
+    """Message objects for one push: [text] or [text, flex] (default).
+
+    ``user_ids`` (manager id -> LINE user id) tags people in the banter lines."""
+    user_ids = user_ids or {}
+    full = banter.render(plan, catalog, tag=True)
     top, mid, bottom, _ = _split(plan)
     if fmt == "text" or not (top or mid or bottom):  # nothing to show in a card
-        return [{"type": "text", "text": full}]
-    text = banter.render_banter(plan, catalog) or full
-    return [{"type": "text", "text": text},
+        return [mentions.text_message(full, user_ids)]
+    text = banter.render_banter(plan, catalog, tag=True) or full
+    return [mentions.text_message(text, user_ids),
             {"type": "flex", "altText": render_alt(plan, catalog),
              "contents": render_card(plan, catalog)}]

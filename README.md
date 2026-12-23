@@ -144,12 +144,18 @@ before). A card rejected by LINE with HTTP 400 is retried once as text.
 
 `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_TARGET_ID`. Never commit their values.
 
+Optional: `LINE_MENTIONS` tags (@mentions) the person a banter line teases. It is JSON mapping FPL
+manager ids to LINE user ids, for example `{"1234567": "U<32 hex characters>"}`. People who are not
+in it are shown by team name only. The ids must come from the same LINE provider as the bot. They
+are personal data: keep them in the secret only. If LINE rejects the tags with HTTP 400, the
+message is sent again without them. To turn tagging off, delete the secret.
+
 ### LINE ID collector
 
-To tag people in the LINE group, the bot will need each manager's LINE user ID. A small
+To tag people in the LINE group, the bot needs each manager's LINE user ID. A small
 Cloudflare Worker, `fpl-line`, collects them. Its code is in a separate Cloudflare Artifacts
-repository, `FPL_Line` (branch `main`), not here. The bot does not read these IDs yet: tagging is
-not built.
+repository, `FPL_Line` (branch `main`), not here. The bot does not read them from Cloudflare: copy
+them by hand into the `LINE_MENTIONS` secret, matched to FPL manager ids.
 
 - In Cloudflare, set the Worker secrets `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN`
   (type Secret). Never commit them.

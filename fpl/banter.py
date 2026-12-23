@@ -10,6 +10,7 @@ absent/None when the event does not apply:
   captain_fail {team, pts}   worst_hit {team, hit}   bench_hero {team, pts}
   close_call {team, other, gap}  (only when gap <= CLOSE_CALL_MAX)
   streak_pay {team, n}           (only when n >= STREAK_MIN)
+  An optional ``id`` (manager id of ``team``) lets the line tag that person in LINE.
 Optional non-pool keys (final only): finals_remaining {n}, live_skipped_quota
 (any truthy value) and next_deadline {gw, weekday, day, month, time} (from
 fpl.deadline.next_gw_deadline) add one note line each (priority 3, after cups owed). progress {finished, total} (live opener and
@@ -29,6 +30,7 @@ from collections import ChainMap
 from dataclasses import dataclass, field
 from typing import Literal
 
+from fpl import mentions
 from fpl.i18n import Catalog
 
 MAX_CHARS = 1500
@@ -105,7 +107,10 @@ def _event_slots(name, ev):
         return None
     if name == "streak_pay" and not ev["n"] >= STREAK_MIN:
         return None
-    return _clean_slots({k: ev[k] for k in POOL_SLOTS[name]})
+    slots = _clean_slots({k: ev[k] for k in POOL_SLOTS[name]})
+    if isinstance(ev.get("id"), int):
+        slots["id"] = ev["id"]  # never shown; see _render_line(tag=True)
+    return slots
 
 
 def _row(kind, idx, p):
@@ -114,12 +119,14 @@ def _row(kind, idx, p):
             {"rank": idx + 1, "team": sanitize_name(p["team"]), "net": p["net"]})
 
 
-def _render_line(tid, slots, catalog, pool_text):
+def _render_line(tid, slots, catalog, pool_text, tag=False):
     if tid == "_blank":
         return ""
     if tid.startswith("str:"):
         text = catalog.strings[tid[4:]]
         return text.format_map(ChainMap(slots, catalog.strings))
+    if tag and "id" in slots:
+        slots = {**slots, "team": mentions.mark(slots["team"], slots["id"])}
     return pool_text[tid].format_map(slots)
 
 
@@ -127,16 +134,18 @@ def _pool_text(catalog):
     return {e["id"]: e["text"] for pool in catalog.pools.values() for e in pool}
 
 
-def render(plan: MessagePlan, catalog: Catalog) -> str:
-    """Default (template) renderer; the plug-in point for an AI renderer."""
+def render(plan: MessagePlan, catalog: Catalog, tag=False) -> str:
+    """Default (template) renderer; the plug-in point for an AI renderer.
+
+    ``tag`` adds the markers that ``mentions.text_message`` needs."""
     texts = _pool_text(catalog)
-    return "\n".join(_render_line(t, s, catalog, texts) for _, t, s in plan.lines)
+    return "\n".join(_render_line(t, s, catalog, texts, tag) for _, t, s in plan.lines)
 
 
-def render_banter(plan: MessagePlan, catalog: Catalog) -> str:
+def render_banter(plan: MessagePlan, catalog: Catalog, tag=False) -> str:
     """Only the pool lines (opener and fun lines), for the text half of a card push."""
     texts = _pool_text(catalog)
-    return "\n".join(_render_line(t, s, catalog, texts) for _, t, s in plan.lines
+    return "\n".join(_render_line(t, s, catalog, texts, tag) for _, t, s in plan.lines
                      if not t.startswith("str:") and t != "_blank")
 
 

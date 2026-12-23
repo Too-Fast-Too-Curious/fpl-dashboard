@@ -110,6 +110,7 @@ jobs:
           BOT_SEND: ${{ inputs.send }}
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           LINE_TARGET_ID: ${{ secrets.LINE_TARGET_ID }}
+          LINE_MENTIONS: ${{ secrets.LINE_MENTIONS }}
         run: python -m fpl
 
       - name: Commit and push updated data
