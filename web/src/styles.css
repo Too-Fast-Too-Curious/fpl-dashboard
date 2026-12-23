@@ -2126,12 +2126,24 @@ button {
   margin-left: 8px;
 }
 
+/* Long names wrap beside the portrait instead of running under it */
+.potw:has(.mgr-full) .potw-list {
+  position: relative;
+  z-index: 1;
+  max-width: calc(100% - 42px);
+}
+
 .potw .mgr-full {
-  right: 0;
-  width: 190px;
+  right: -22px;
+  width: 210px;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 20%;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 45%);
-  mask-image: linear-gradient(to right, transparent, #000 45%);
+  object-position: 50% 60%;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
+  mask-image: linear-gradient(to right, transparent, #000 30%);
+}
+
+/* iOS low power mode blocks autoplay; keep the still portrait without a play button */
+.mgr-full::-webkit-media-controls-start-playback-button {
+  display: none;
 }

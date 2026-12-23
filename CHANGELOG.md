@@ -7,8 +7,15 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- "Top of the week" card: the winner's portrait is now a short silent video of them drinking coffee,
+  different for each manager. The still portrait shows while it loads and when the phone is set to
+  reduce motion.
+
 ### Fixed
 
+- "Top of the week" card: long names no longer run under the portrait.
 - The version link in the dashboard footer and the links in this changelog use the repository's new
   address.
 
