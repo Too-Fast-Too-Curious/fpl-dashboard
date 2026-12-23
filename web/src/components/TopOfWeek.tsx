@@ -12,7 +12,7 @@ interface Props {
   supporters: Supporters;
 }
 
-/** "Top of the week" card: rank-1 manager of the selected GW with a large portrait. */
+/** "Top of the week" card: rank-1 manager of the selected GW with a large moving portrait. */
 export function TopOfWeek({ gw, top, live, supporters }: Props) {
   const t = useT();
   const first = top[0];

@@ -7,8 +7,17 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-24
+
+### Added
+
+- "Top of the week" card: the winner's portrait is now a short silent video of them drinking coffee,
+  different for each manager. The still portrait shows while it loads and when the phone is set to
+  reduce motion.
+
 ### Fixed
 
+- "Top of the week" card: long names no longer run under the portrait.
 - The version link in the dashboard footer and the links in this changelog use the repository's new
   address.
 
@@ -227,7 +236,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.4.3...v1.5.0
 [1.4.3]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.4.2...v1.4.3
