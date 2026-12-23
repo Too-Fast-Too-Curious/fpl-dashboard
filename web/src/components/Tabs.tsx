@@ -59,6 +59,7 @@ const ITEMS: { id: Tab; label: StringKey }[] = [
   { id: 'fixtures', label: 'tabs.fixtures' },
   { id: 'season', label: 'tabs.season' },
   { id: 'chart', label: 'tabs.chart' },
+  { id: 'bot', label: 'tabs.bot' },
 ];
 
 export function Tabs({ value, onChange }: { value: Tab; onChange: (t: Tab) => void }) {

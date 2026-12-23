@@ -13,6 +13,8 @@ Due when (first match wins):
   ``bot.last_deadline_gw`` (missing reads as 0), using the per-GW ``deadlines`` map of
   ``data/season/fixtures.json`` (missing or invalid entries are ignored):
   ``deadline-reminder``;
+- the last 90 minutes before a transfer deadline, so the bot team (fpl/botpicks.py) uses the
+  latest team news: ``bot-team``;
 - 08:00 <= t < 09:00 Bangkok and a fixture kicked off in the previous 24 h:
   ``morning-after``;
 - 15:00 <= t < 23:00 Bangkok (quiet hours start) and a GW after ``last_notified_gw``
@@ -48,6 +50,7 @@ SAME_DAY_GAP = timedelta(hours=8)  # kickoffs closer than this share one match w
 LIVE_TICK = timedelta(minutes=5)
 SLOT_MINUTES = (7, 37)
 SLOT_LEAD = timedelta(minutes=3)
+BOT_TEAM_LEAD = timedelta(minutes=90)
 
 
 def _read(path):
@@ -136,6 +139,8 @@ def evaluate(root, now):
         return True, "match-window"
     if fpl_deadline.due_gw(deadlines, now, last_deadline) is not None:
         return True, "deadline-reminder"
+    if any(now < d <= now + BOT_TEAM_LEAD for d in deadlines.values()):
+        return True, "bot-team"
     if (8, 0) <= hm < (9, 0) and any(now - timedelta(hours=24) <= k < now
                                      for k in kickoffs):
         return True, "morning-after"

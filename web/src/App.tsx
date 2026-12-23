@@ -19,6 +19,7 @@ import { SquadSheet } from './components/SquadSheet';
 import { SeasonPanel } from './components/SeasonPanel';
 import { FunFacts } from './components/FunFacts';
 import { ErrorState, Skeleton } from './components/States';
+import { BotPanel } from './components/BotPanel';
 import { ChartPanel } from './components/ChartPanel';
 import { Tabs } from './components/Tabs';
 import { WeekPanel } from './components/WeekPanel';
@@ -164,6 +165,8 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
     <ChartPanel data={data} supporters={supporters} view={url.view} onView={(view) => setUrl({ view })} />
   );
 
+  const botPanel = <BotPanel gw={gw} supporters={supporters} reloadKey={updatedAt ? updatedAt.getTime() : 0} />;
+
   const managerIds = useMemo(() => data.managers.map((m) => m.id), [data]);
   useEffect(() => {
     if (shouldDropManager(url.m, managerIds)) dropManager();
@@ -171,7 +174,7 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
 
   const sheetRow = url.m === null ? undefined : weekRows.find((r) => r.id === url.m);
 
-  const panels: Record<Tab, ReactNode> = { week, fixtures: fixturesPanel, season: seasonPanel, chart };
+  const panels: Record<Tab, ReactNode> = { week, fixtures: fixturesPanel, season: seasonPanel, chart, bot: botPanel };
 
   return (
     <Shell
@@ -205,6 +208,7 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
           <div className="stack">
             {seasonPanel}
             {chart}
+            {botPanel}
             {fixturesPanel}
           </div>
         </div>

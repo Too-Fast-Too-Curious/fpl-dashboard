@@ -8,6 +8,8 @@ import { NOT_PLAYED } from './PlayerPoints';
 import './squadSheet.css';
 
 export type OnPick = (r: SquadRow, bench: boolean) => void;
+/** Text for a card in place of the points (for example expected points before kickoff). */
+export type CardValue = (r: SquadRow, bench: boolean) => { text: string; aria: string };
 
 function Card({
   r,
@@ -15,19 +17,22 @@ function Card({
   supporters,
   t,
   onPick,
+  cardValue,
 }: {
   r: SquadRow;
   bench: boolean;
   supporters: Supporters;
   t: TFn;
   onPick?: OnPick;
+  cardValue?: CardValue;
 }) {
   const band = armband(r);
   const mark = autosubMark(r.autosub, t);
-  const pts = r.played ? pointsText(shownPoints(r, bench)) : NOT_PLAYED;
+  const value = cardValue?.(r, bench);
+  const pts = value ? value.text : r.played ? pointsText(shownPoints(r, bench)) : NOT_PLAYED;
   const label = [
     r.name,
-    r.played ? t('sq.pts_aria', { pts }) : t('common.not_played'),
+    value ? value.aria : r.played ? t('sq.pts_aria', { pts }) : t('common.not_played'),
     band.badge === 'C' ? t('sq.captain') : band.badge === 'V' ? t('sq.vice') : '',
     band.mult ?? '',
     mark?.label ?? '',
@@ -79,10 +84,12 @@ export function LineupPitch({
   view,
   supporters,
   onPick,
+  cardValue,
 }: {
   view: SquadView;
   supporters: Supporters;
   onPick?: OnPick;
+  cardValue?: CardValue;
 }) {
   const t = useT();
   const bb = view.bench.length === 0;
@@ -95,7 +102,7 @@ export function LineupPitch({
             g.rows.length > 0 && (
               <ul key={g.pos} className="lp-line" data-pos={g.pos} aria-label={t(POS_KEYS[g.pos - 1]!)}>
                 {g.rows.map((r) => (
-                  <Card key={r.el} r={r} bench={false} supporters={supporters} t={t} onPick={onPick} />
+                  <Card key={r.el} r={r} bench={false} supporters={supporters} t={t} onPick={onPick} cardValue={cardValue} />
                 ))}
               </ul>
             ),
@@ -106,7 +113,7 @@ export function LineupPitch({
           <h3 className="lp-benchh">{t('sq.bench')}</h3>
           <ul className="lp-line lp-benchrow" aria-label={t('sq.bench')}>
             {view.bench.map((r) => (
-              <Card key={r.el} r={r} bench supporters={supporters} t={t} onPick={onPick} />
+              <Card key={r.el} r={r} bench supporters={supporters} t={t} onPick={onPick} cardValue={cardValue} />
             ))}
           </ul>
         </div>

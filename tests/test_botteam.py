@@ -1,0 +1,203 @@
+import copy
+import random
+import unittest
+from itertools import combinations
+
+from fpl import botteam as b
+
+GW = 7
+MANAGERS = 1000000
+
+
+def _league(seed=1, per_club=12, clubs=20):
+    """(elements, fixtures, live_by_gw) with synthetic players and 6 finished GWs."""
+    rnd = random.Random(seed)
+    elements = []
+    for team in range(1, clubs + 1):
+        for k in range(per_club):
+            pos = (1, 2, 2, 3, 3, 4)[k % 6]
+            quality = rnd.random() ** 2
+            elements.append({
+                "id": len(elements) + 1, "web_name": "Player %d" % (len(elements) + 1),
+                "team": team, "element_type": pos, "status": "a",
+                "chance_of_playing_next_round": None,
+                "now_cost": 40 + int(quality * (20 if pos < 3 else 90)), "_q": quality,
+                "selected_by_percent": "%.1f" % (quality * 30),
+                "transfers_in_event": 100, "transfers_out_event": 100})
+    fixtures = []
+    for gw in range(1, GW + 1):
+        order = list(range(1, clubs + 1))
+        rnd.shuffle(order)
+        fixtures += [{"event": gw, "team_h": order[i], "team_a": order[i + 1]}
+                     for i in range(0, clubs, 2)]
+    live = {gw: {e["id"]: _stats(e, rnd) for e in elements} for gw in range(1, GW, MANAGERS)}
+    for e in elements:
+        del e["_q"]
+    return elements, fixtures, live
+
+
+def _stats(e, rnd):
+    q = e["_q"]
+    return {"minutes": 90 if rnd.random() < 0.4 + q / 2 else 0,
+            "total_points": int(q * 8 * rnd.random()) + 1, "goals_scored": 0,
+            "goals_conceded": 1, "expected_goals": "%.2f" % (q * rnd.random()),
+            "expected_assists": "%.2f" % (q * rnd.random() / 2),
+            "expected_goals_conceded": "1.20"}
+
+
+def _row(el, pos, cost, score, team):
+    return {"el": el, "name": "P%d" % el, "team": team, "pos": pos, "cost": cost,
+            "score": score}
+
+
+class PickTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.elements, cls.fixtures, cls.live = _league()
+        cls.team = b.pick(cls.elements, cls.fixtures, cls.live, GW, MANAGERS)
+
+    def pool(self, **kw):
+        """Ids the bot may choose from."""
+        return {p["el"] for p in b.candidates(kw.get("elements", self.elements),
+                                              kw.get("fixtures", self.fixtures),
+                                              kw.get("live", self.live), GW, MANAGERS)}
+
+    def pick(self, **kw):
+        return b.pick(kw.get("elements", self.elements), kw.get("fixtures", self.fixtures),
+                      kw.get("live", self.live), GW, MANAGERS)
+
+    def test_team_is_legal_for_many_leagues(self):
+        for seed in range(2, 5):
+            with self.subTest(seed=seed):
+                team = b.pick(*_league(seed), GW, MANAGERS)
+                self.assertEqual(b.broken_rules(team), [])
+                squad = team["starters"] + team["bench"]
+                self.assertLessEqual(team["cost"], 1000)
+                self.assertEqual(team["cost"], sum(p["cost"] for p in squad))
+                self.assertLessEqual(max(sum(p["team"] == c for p in squad)
+                                         for c in range(1, 21)), 3)
+
+    def test_same_input_same_team_in_any_order(self):
+        shuffled = list(self.elements)
+        random.Random(5).shuffle(shuffled)
+        self.assertEqual(self.pick(elements=shuffled), self.team)
+
+    def test_captain_and_vice_are_the_two_best_starters(self):
+        team = self.team
+        top = sorted(team["starters"], key=lambda p: (-p["score"], p["cost"], p["el"]))
+        self.assertEqual([team["captain"], team["vice"]], [top[0]["el"], top[1]["el"]])
+        self.assertEqual(team["bench"][0]["pos"], b.GK)
+
+    def test_injured_doubtful_and_gone_players_are_left_out(self):
+        captain = self.team["captain"]
+        self.assertIn(captain, self.pool())
+        for change in ({"status": "i"}, {"status": "s"}, {"status": "u"},
+                       {"status": "d", "chance_of_playing_next_round": 50},
+                       {"status": "d"}, {"removed": True}, {"can_select": False}):
+            with self.subTest(change=change):
+                elements = [dict(e, **change) if e["id"] == captain else e
+                            for e in self.elements]
+                self.assertNotIn(captain, self.pool(elements=elements))
+
+    def test_club_without_a_match_is_left_out(self):
+        gone = next(f for f in self.fixtures if f["event"] == GW)
+        pool = self.pool(fixtures=[f for f in self.fixtures if f is not gone])
+        self.assertTrue(pool)
+        self.assertFalse(pool & {e["id"] for e in self.elements
+                                 if e["team"] in (gone["team_h"], gone["team_a"])})
+
+    def test_results_of_the_gw_itself_are_ignored(self):
+        live = dict(self.live)
+        live[GW] = {e["id"]: {"minutes": 90, "total_points": 99} for e in self.elements}
+        self.assertEqual(b.candidates(self.elements, self.fixtures, live, GW, MANAGERS),
+                         b.candidates(self.elements, self.fixtures, self.live, GW, MANAGERS))
+
+    def test_no_legal_team(self):
+        self.assertIsNone(self.pick(elements=self.elements[:40]))
+        self.assertIsNone(self.pick(live={}))
+
+
+class ScoreTest(unittest.TestCase):
+    def setUp(self):
+        self.elements, self.fixtures, self.live = _league()
+
+    def scores(self, elements=None, fixtures=None):
+        return {p["el"]: p["score"] for p in b.candidates(
+            elements or self.elements, fixtures or self.fixtures, self.live, GW, MANAGERS)}
+
+    def test_75_percent_chance_scales_the_score(self):
+        el, full = next((k, v) for k, v in self.scores().items() if v > 2)
+        elements = [dict(e, status="d", chance_of_playing_next_round=75)
+                    if e["id"] == el else e for e in self.elements]
+        self.assertAlmostEqual(self.scores(elements)[el], full * 0.75, places=2)
+
+    def test_a_player_managers_sell_scores_less(self):
+        before = self.scores()
+        el = max(before, key=before.get)
+        elements = [dict(e, transfers_out_event=60000) if e["id"] == el else e
+                    for e in self.elements]
+        self.assertLess(self.scores(elements)[el], before[el])
+
+    def test_missing_crowd_numbers_do_not_break_the_pick(self):
+        elements = [{k: v for k, v in e.items() if "transfers" not in k and "selected" not in k}
+                    for e in self.elements]
+        self.assertEqual(len(self.scores(elements)), len(self.scores()))
+
+    def test_double_gameweek_scores_more(self):
+        first = next(f for f in self.fixtures if f["event"] == GW)
+        before = self.scores()
+        after = self.scores(fixtures=self.fixtures + [dict(first)])
+        el = next(e["id"] for e in self.elements
+                  if e["team"] == first["team_h"] and before.get(e["id"], 0) > 1)
+        self.assertAlmostEqual(after[el], before[el] * 2, places=2)
+
+    def test_player_without_minutes_is_not_a_candidate(self):
+        el = next(iter(self.scores()))
+        for rows in self.live.values():
+            rows[el] = dict(rows[el], minutes=0)
+        self.assertNotIn(el, self.scores())
+
+
+class SquadTest(unittest.TestCase):
+    def test_matches_brute_force_on_a_small_pool(self):
+        for seed in range(4):
+            rnd = random.Random(seed)
+            pool, n = [], 0
+            for pos, count in ((1, 3), (2, 6), (3, 7), (4, 4)):
+                for _ in range(count):
+                    n += 1
+                    pool.append(_row(n, pos, rnd.randint(40, 100), rnd.randint(10, 80) / 10,
+                                     n % 6 + 1))
+            groups = [[list(c) for c in combinations([p for p in pool if p["pos"] == pos], k)]
+                      for pos, k in b.SQUAD.items()]
+            best = max((b._value(g + d + m + f) for g in groups[0] for d in groups[1]
+                        for m in groups[2] for f in groups[3] if b._allowed(g + d + m + f)),
+                       default=None)
+            with self.subTest(seed=seed):
+                squad = b.best_squad(pool)
+                self.assertEqual(squad and b._value(squad), best)
+
+    def test_broken_rules_names_each_problem(self):
+        team = b.pick(*_league(), GW, MANAGERS)
+        self.assertEqual(b.broken_rules(team), [])
+
+        def broken(change):
+            bad = copy.deepcopy(team)
+            change(bad)
+            return b.broken_rules(bad)
+
+        def one_club(t):
+            for p in t["starters"][:4]:
+                p["team"] = 1
+
+        self.assertIn("club_limit", broken(one_club))
+        self.assertIn("budget", broken(lambda t: t["bench"][0].update(cost=900)))
+        self.assertIn("captaincy", broken(lambda t: t.update(vice=t["captain"])))
+        self.assertIn("duplicate_player",
+                      broken(lambda t: t["bench"].__setitem__(1, t["starters"][1])))
+        self.assertIn("squad_positions", broken(lambda t: t["bench"].pop()))
+        self.assertIn("formation", broken(lambda t: t["starters"].pop()))
+
+
+if __name__ == "__main__":
+    unittest.main()

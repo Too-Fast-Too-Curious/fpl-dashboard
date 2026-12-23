@@ -9,6 +9,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Bot tab: a team picked by an algorithm every gameweek (100.0m, no transfers, no chips) with its
+  expected points, cost and real points. The bot saves it in `data/bot/`.
 - Banter lines can tag (@mention) the person they tease. Optional secret `LINE_MENTIONS` maps
   FPL manager ids to LINE user ids; without it, messages are unchanged.
 
