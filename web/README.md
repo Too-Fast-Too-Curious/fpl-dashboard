@@ -1,6 +1,6 @@
 # FPL Coffee League dashboard (web/)
 
-React + Vite + TypeScript. Served from `https://pksng.github.io/fpl-dashboard/` (base path `/fpl-dashboard/`).
+React + Vite + TypeScript. Served from `https://too-fast-too-curious.github.io/fpl-dashboard/` (base path `/fpl-dashboard/`).
 
 ## Run
 

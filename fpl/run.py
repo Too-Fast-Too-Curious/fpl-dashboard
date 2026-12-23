@@ -22,7 +22,7 @@ from fpl import mentions as fpl_mentions
 from fpl.api import FplError
 from fpl.line import LineError
 
-DASHBOARD_URL = "https://pksng.github.io/fpl-dashboard"
+DASHBOARD_URL = "https://too-fast-too-curious.github.io/fpl-dashboard"
 BACKFILL_LIMIT = 5
 # Final GW files given the points breakdown per run: one FPL request each, so a whole
 # backlog of finished GWs is done in one run.
