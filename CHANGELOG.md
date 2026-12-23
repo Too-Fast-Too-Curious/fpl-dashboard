@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Docs: the diagrams and README show the Cloudflare Worker, and how the bot team reaches LINE by push
+  (reminder) and by pull (`/botpick`).
+
 ## [1.5.0] - 2026-12-23
 
 ### Added

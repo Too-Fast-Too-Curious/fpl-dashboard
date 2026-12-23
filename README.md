@@ -6,19 +6,44 @@ A dashboard and a LINE bot for a Fantasy Premier League coffee league. Weekly ne
 - Dashboard: React + Vite + TypeScript, served on GitHub Pages at
   `https://too-fast-too-curious.github.io/fpl-dashboard/`.
 - Bot team: every gameweek an algorithm picks a new £100.0m team, shown in the dashboard's Bot tab
-  with predicted and real points (see [docs/bot-team.md](docs/bot-team.md)).
+  with predicted and real points and the reasons for each pick (see
+  [docs/bot-team.md](docs/bot-team.md)).
 - Bot: Python standard library only. Fetches FPL data, writes `data/`, and sends capped LINE
   updates (live scoring, banter, final results).
+- LINE Worker: a Cloudflare Worker that answers `/botpick` in the group with the bot team.
 
 ## Architecture
 
-![Architecture: a GitHub Actions run, started again by its own tick job, gates on match times, runs the bot against the FPL API, pushes LINE messages, commits data/, then builds the dashboard and deploys it to GitHub Pages](docs/architecture.png)
+![Architecture: a GitHub Actions run, started again by its own tick job, gates on match times, runs the bot against the FPL API, pushes LINE messages, commits data/, then builds the dashboard and deploys it to GitHub Pages; a Cloudflare Worker receives the LINE webhook, pulls the bot team from GitHub Pages and replies in the group](docs/architecture.png)
 
 Source: [docs/architecture.html](docs/architecture.html).
 
+### Push and pull
+
+The bot team reaches the LINE group in two ways. Both show the same card and read the same data.
+
+| | Push | Pull |
+| --- | --- | --- |
+| Starts when | The schedule says a reminder is due | Someone types `/botpick` in the group |
+| Runs on | GitHub Actions (`python -m fpl`) | Cloudflare Worker `fpl-line` (`worker/`) |
+| Team comes from | Picked again just before sending | The last published `data/bot/` on GitHub Pages |
+| Sent with | LINE push message | LINE reply message |
+| Limits | Quiet hours, one reminder per gameweek, `MONTHLY_PUSH_BUDGET` | None of these; it answers at any time |
+
+What happens after `/botpick`:
+
+1. LINE sends the message to the Worker (webhook).
+2. The Worker checks LINE's signature and rejects anything else with HTTP 401.
+3. It reads `data/bot/index.json` from GitHub Pages, finds the next gameweek whose deadline is still
+   ahead, and reads that team.
+4. It replies with the card, or with a short text when there is no team or the site cannot be read.
+
+The Worker never calls GitHub Actions or the FPL API, and the bot never calls the Worker. If one
+stops, the other still works; the Worker then shows the last published team.
+
 ## Schedule
 
-![Schedule: a tick job starts the next run every 5 minutes in a match window and otherwise at :07 and :37, the bot runs only inside the gate windows, and LINE messages go out only between 08:00 and 23:00 Bangkok time](docs/schedule.png)
+![Schedule: a tick job starts the next run every 5 minutes in a match window and otherwise at :07 and :37, the bot runs only inside the gate windows, and its LINE messages go out only between 08:00 and 23:00 Bangkok time, while /botpick replies come at any time](docs/schedule.png)
 
 All times are Asia/Bangkok. Source: [docs/schedule.html](docs/schedule.html).
 
@@ -179,7 +204,7 @@ Optional Worker secret `LINE_GROUP_ID`: ignore every other group.
 - In Cloudflare, set the Worker secrets `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN`
   (type Secret). Never commit them.
 - In the LINE Developers Console, set the Worker URL as the webhook URL and turn on "Use webhook".
-  The bot only pushes messages, so it does not need the webhook itself.
+  Only `/botpick` and the ID collector need the webhook; the bot's own messages do not.
 - When someone posts in the group, Workers Logs shows their display name and user ID, never the
   message text. User IDs are personal data: tell the group first, and never put the IDs in
   `data/`, commits or workflow logs (this repository is public).
