@@ -7,15 +7,14 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-24
+
 ### Changed
 
 - Dashboard: each league manager has their own 3D portrait instead of the cartoon player, in the
   weekly results, season table, charts and squad sheet (where it replaces the club shirt), and a large
   one on the "Top of the week" card. Managers without a portrait keep the cartoon. Footballers keep
   their Premier League photos.
-
-### Changed
-
 - Docs: the diagrams and README show the Cloudflare Worker, and how the bot team reaches LINE by push
   (reminder) and by pull (`/botpick`).
 
@@ -223,7 +222,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/pksng/fpl-dashboard/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/pksng/fpl-dashboard/compare/v1.4.3...v1.5.0
 [1.4.3]: https://github.com/pksng/fpl-dashboard/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/pksng/fpl-dashboard/compare/v1.4.1...v1.4.2
