@@ -391,6 +391,7 @@
 }
 
 .pf-foot {
+  position: relative;
   flex: none;
   display: flex;
   gap: 10px;
@@ -401,4 +402,22 @@
 
 .pf-foot .btn {
   flex: 1;
+  padding: 0 8px;
+}
+
+.pf-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--board);
+  color: var(--board-fg);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.pf-toast:empty {
+  display: none;
 }

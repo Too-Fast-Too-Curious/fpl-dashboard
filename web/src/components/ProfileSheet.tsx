@@ -23,6 +23,7 @@ import { clubFor, type Supporters } from '../lib/supporters';
 import { useSheet } from '../lib/useSheet';
 import { useSwipe } from '../lib/useSwipe';
 import { ManagerFull } from './ManagerIcon';
+import { ProfileShare } from './ProfileShare';
 import { zoneText } from './zones';
 import './profileSheet.css';
 
@@ -155,6 +156,7 @@ export function ProfileSheet({ profiles, id, gw, supporters, onChange, onSquad, 
           <button type="button" className="btn" onClick={() => onSquad(p.id)}>
             {t('profile.squad', { gw })}
           </button>
+          <ProfileShare key={p.id} id={p.id} team={p.team_name} />
           <button type="button" className="pf-round" onClick={() => go(1)} aria-label={t('profile.next')}>
             <ChevronRight size={24} aria-hidden="true" />
           </button>

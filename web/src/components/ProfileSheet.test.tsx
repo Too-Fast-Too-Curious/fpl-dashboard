@@ -62,4 +62,39 @@ describe('ProfileSheet', () => {
     fireEvent.click(screen.getByRole('button', { name: /^GW1: 60/ }));
     expect(detail()).toContain('GW1: 60');
   });
+
+  describe('share button', () => {
+    const url = `${window.location.origin}${window.location.pathname}?p=101`;
+    const tap = () => fireEvent.click(screen.getByRole('button', { name: 'แชร์โปรไฟล์ Team 101' }));
+
+    it('opens the system share sheet with the profile link', () => {
+      const share = vi.fn(async () => {});
+      vi.stubGlobal('navigator', { share });
+      open(101);
+      tap();
+      expect(share).toHaveBeenCalledWith({ title: 'Team 101', url });
+    });
+
+    it('copies the link and says so where there is no share sheet', async () => {
+      const writeText = vi.fn(async () => {});
+      vi.stubGlobal('navigator', { clipboard: { writeText } });
+      open(101);
+      tap();
+      expect(await screen.findByText('คัดลอกลิงก์แล้ว')).toBeTruthy();
+      expect(writeText).toHaveBeenCalledWith(url);
+    });
+
+    it('does not copy when the user closes the share sheet', async () => {
+      const writeText = vi.fn(async () => {});
+      const share = vi.fn(async () => {
+        throw new DOMException('closed', 'AbortError');
+      });
+      vi.stubGlobal('navigator', { share, clipboard: { writeText } });
+      open(101);
+      tap();
+      await vi.waitFor(() => expect(share).toHaveBeenCalled());
+      await Promise.resolve();
+      expect(writeText).not.toHaveBeenCalled();
+    });
+  });
 });
