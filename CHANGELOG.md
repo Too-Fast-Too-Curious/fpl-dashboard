@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- The version link in the dashboard footer and the links in this changelog use the repository's new
+  address.
+
 ## [1.6.0] - 2026-12-24
 
 ### Changed
@@ -222,16 +227,16 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.6.0...HEAD
-[1.6.0]: https://github.com/pksng/fpl-dashboard/compare/v1.5.0...v1.6.0
-[1.5.0]: https://github.com/pksng/fpl-dashboard/compare/v1.4.3...v1.5.0
-[1.4.3]: https://github.com/pksng/fpl-dashboard/compare/v1.4.2...v1.4.3
-[1.4.2]: https://github.com/pksng/fpl-dashboard/compare/v1.4.1...v1.4.2
-[1.4.1]: https://github.com/pksng/fpl-dashboard/compare/v1.4.0...v1.4.1
-[1.4.0]: https://github.com/pksng/fpl-dashboard/compare/v1.3.0...v1.4.0
-[1.3.0]: https://github.com/pksng/fpl-dashboard/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/pksng/fpl-dashboard/compare/v1.1.1...v1.2.0
-[1.1.1]: https://github.com/pksng/fpl-dashboard/compare/v1.1.0...v1.1.1
-[1.1.0]: https://github.com/pksng/fpl-dashboard/compare/v1.0.1...v1.1.0
-[1.0.1]: https://github.com/pksng/fpl-dashboard/compare/v1.0.0...v1.0.1
-[1.0.0]: https://github.com/pksng/fpl-dashboard/releases/tag/v1.0.0
+[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.4.3...v1.5.0
+[1.4.3]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.4.2...v1.4.3
+[1.4.2]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.4.1...v1.4.2
+[1.4.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.1.1...v1.2.0
+[1.1.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.0.1...v1.1.0
+[1.0.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/releases/tag/v1.0.0
