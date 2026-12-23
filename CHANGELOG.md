@@ -7,10 +7,14 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-23
+
 ### Added
 
 - Bot tab: a team picked by an algorithm every gameweek (100.0m, no transfers, no chips) with its
   expected points, cost and real points. The bot saves it in `data/bot/`.
+- The schedule gate also runs the bot in the last 90 minutes before a transfer deadline, so the bot
+  team uses the latest team news. This sends no extra LINE messages.
 - Banter lines can tag (@mention) the person they tease. Optional secret `LINE_MENTIONS` maps
   FPL manager ids to LINE user ids; without it, messages are unchanged.
 
@@ -193,7 +197,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.4.3...HEAD
+[Unreleased]: https://github.com/pksng/fpl-dashboard/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/pksng/fpl-dashboard/compare/v1.4.3...v1.5.0
 [1.4.3]: https://github.com/pksng/fpl-dashboard/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/pksng/fpl-dashboard/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/pksng/fpl-dashboard/compare/v1.4.0...v1.4.1
