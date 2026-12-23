@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type ReactNode, type TouchEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { clampGw, completedGw, formGuide, isLiveGw, rankGameweek, seasonSummary, type LeagueData } from './lib/league';
 import { funFacts } from './lib/funFacts';
 import { useLocale, useT } from './i18n/I18nProvider';
@@ -20,6 +20,7 @@ import { SeasonPanel } from './components/SeasonPanel';
 import { FunFacts } from './components/FunFacts';
 import { ErrorState, Skeleton } from './components/States';
 import { BotPanel } from './components/BotPanel';
+import { useBotIndex } from './lib/botPicks';
 import { ChartPanel } from './components/ChartPanel';
 import { Tabs } from './components/Tabs';
 import { WeekPanel } from './components/WeekPanel';
@@ -97,17 +98,23 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
   const { locale } = useLocale();
   const [url, setUrl, closeSheet, dropManager, dropDay] = useUrlState();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
-  // Future GWs (after the current one) exist only on the fixtures tab, built from the season calendar.
+  // Future GWs (after the current one) exist only on the fixtures tab, built from the season calendar, and on the
+  // bot tab, which has a team for the next GW.
   const calendar = useSeasonCalendar(isDesktop || url.tab === 'fixtures');
   const seasonLast = calendar.state === 'ready' ? calendar.calendar.lastGw : calendar.state === 'error' ? null : 'loading';
+  const [botAttempt, setBotAttempt] = useState(0);
+  const botKey = `${updatedAt ? updatedAt.getTime() : 0}-${botAttempt}`;
+  const botIndex = useBotIndex(isDesktop || url.tab === 'bot', botKey);
+  const botLast = botIndex.state === 'ready' ? (botIndex.gws[0]?.gw ?? null) : botIndex.state === 'loading' ? 'loading' : null;
+  const tabLast = !isDesktop && url.tab === 'bot' ? botLast : seasonLast;
   // Desktop shows every panel, so a deep link may name a future GW without tab=fixtures.
-  const gw = clampGw(url.gw ?? data.max_gw, gwCeiling(data.max_gw, isDesktop ? 'fixtures' : url.tab, seasonLast));
+  const gw = clampGw(url.gw ?? data.max_gw, gwCeiling(data.max_gw, isDesktop ? 'fixtures' : url.tab, tabLast));
   const future = gw > data.max_gw;
   const dataGw = Math.min(gw, data.max_gw);
-  // The desktop layout shows every panel, so its arrows may enter the future (which then shows fixtures only).
+  // The desktop layout shows every panel, so its arrows may enter the future (which then shows only the fixtures and the bot team).
   const stepperMax = isDesktop
     ? Math.max(data.max_gw, seasonLast === null || seasonLast === 'loading' ? 0 : seasonLast)
-    : gwCeiling(data.max_gw, url.tab, seasonLast === 'loading' ? null : seasonLast);
+    : gwCeiling(data.max_gw, url.tab, tabLast === 'loading' ? null : tabLast);
   const live = !future && isLiveGw(data, gw);
   const doneGw = completedGw(data);
 
@@ -126,7 +133,7 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
       : null;
 
   const setGw = (n: number, max: number) => {
-    setUrl(gwStep(clampGw(n, max), gw, data.max_gw, isDesktop));
+    setUrl(gwStep(clampGw(n, max), gw, data.max_gw, isDesktop, url.tab));
   };
   const swipe = useSwipe((dir) => setGw(gw + dir, data.max_gw));
 
@@ -165,7 +172,10 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
     <ChartPanel data={data} supporters={supporters} view={url.view} onView={(view) => setUrl({ view })} />
   );
 
-  const botPanel = <BotPanel gw={gw} supporters={supporters} reloadKey={updatedAt ? updatedAt.getTime() : 0} />;
+  const botPanel = (
+    <BotPanel gw={gw} index={botIndex} supporters={supporters} loadKey={botKey} onRetry={() => setBotAttempt((n) => n + 1)} />
+  );
+  const botHasGw = botIndex.state === 'ready' && botIndex.gws.some((g) => g.gw === gw);
 
   const managerIds = useMemo(() => data.managers.map((m) => m.id), [data]);
   useEffect(() => {
@@ -187,10 +197,7 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
             themePref={themePref}
             onTheme={onTheme}
           />
-          {/* The bot tab has its own arrows: the bot is one GW ahead of the league. */}
-          {(isDesktop || url.tab !== 'bot') && (
-            <GwStepper gw={gw} maxGw={stepperMax} live={live} onChange={(n) => setGw(n, stepperMax)} />
-          )}
+          <GwStepper gw={gw} maxGw={stepperMax} live={live} onChange={(n) => setGw(n, stepperMax)} />
         </>
       }
     >
@@ -204,7 +211,10 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
             : ''}
       </p>
       {isDesktop && future ? (
-        <div className="stack">{fixturesPanel}</div>
+        <div className={botHasGw ? 'desktop-grid' : 'stack'}>
+          {fixturesPanel}
+          {botHasGw && botPanel}
+        </div>
       ) : isDesktop ? (
         <div className="desktop-grid">
           <div {...swipe}>{week}</div>

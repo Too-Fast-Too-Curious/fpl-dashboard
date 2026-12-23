@@ -30,6 +30,8 @@ interface Props {
   /** The manager's pick of this player, when opened from a squad. */
   pick?: { row: SquadRow; bench: boolean };
   supporters: Supporters;
+  /** Shown at the start of the body, e.g. why the bot picked the player. */
+  lead?: ReactNode;
   /** Shown at the end of the body, e.g. the owners of the player when opened from the fixtures tab. */
   footer?: ReactNode;
   onClose: () => void;
@@ -40,7 +42,7 @@ interface Props {
  * handled here first (capture phase) so they never reach the sheet's own handlers. Focus returns to the opener.
  * Not in the URL: the browser back button closes the whole sheet, as before.
  */
-export function PlayerDetailDialog({ file, el, pick, supporters, footer, onClose }: Props) {
+export function PlayerDetailDialog({ file, el, pick, supporters, lead, footer, onClose }: Props) {
   const t = useT();
   const titleId = useId();
   const boxRef = useRef<HTMLDivElement>(null);
@@ -143,6 +145,7 @@ export function PlayerDetailDialog({ file, el, pick, supporters, footer, onClose
         <div className="pd-body">
           {d && (
             <>
+              {lead}
               {d.fixtures.length === 0 && <p className="pd-note">{t('pd.no_fixture')}</p>}
               {d.fixtures.map((fx) => (
                 <FixtureBlock key={fx.id} fx={fx} showSum={d.full && d.fixtures.length > 1} t={t} />

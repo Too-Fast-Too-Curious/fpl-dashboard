@@ -7,6 +7,17 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Bot tab: tap a player to see why the bot picked them, with the points each reason adds, and a "How
+  does the bot choose?" section with the equations. `data/bot/{gw}.json` has a new optional part,
+  `bot.why`; gameweeks saved before this have no reasons.
+
+### Changed
+
+- The Bot tab uses the gameweek picker in the header, like every other tab, and keeps the same
+  gameweek when you switch tabs. The next arrow goes on to the team for the coming gameweek.
+
 ## [1.5.0] - 2026-12-23
 
 ### Added

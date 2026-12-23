@@ -8,40 +8,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.bot-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  color: var(--fg-muted);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.bot-gw {
-  display: flex;
-  align-items: center;
-  margin-left: -12px; /* the arrow's glyph lines up with the title */
-}
-
-.bot-gw b {
-  font-size: 1.5rem;
-}
-
-.bot-gw small {
-  color: var(--fg-muted);
-  font-size: 0.8125rem;
-}
-
-.bot-gw .icon-btn {
-  color: var(--fg);
-}
-
-.bot-gw .icon-btn[aria-disabled] {
-  opacity: 0.3;
-  cursor: default;
+  margin-bottom: 10px;
 }
 
 .bot-score {
@@ -63,7 +30,7 @@
 }
 
 .bot-facts {
-  margin: 0 0 10px;
+  margin: 0;
 }
 
 .bot-note {
@@ -72,4 +39,26 @@
 
 .bot-panel .lp-benchwrap {
   background: none;
+}
+
+.bot-how {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+}
+
+.bot-how summary {
+  padding: 12px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bot-how p {
+  margin: 0 0 8px;
+}
+
+.bot-how .bot-eq {
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--muted);
+  font-weight: 600;
 }

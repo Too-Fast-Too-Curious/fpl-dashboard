@@ -35,6 +35,11 @@ Managers sell injured players, so the transfer inputs also carry team news.
 The score is multiplied by FPL's chance of playing. Players who are injured, suspended or at 50% or
 less are left out, and so are players whose club has no match.
 
+The dashboard shows how many points each group of inputs adds to a player (`bot.why` in
+`data/bot/{gw}.json`): `playing` (`avg`, `mins`, `last`), `attack`, `defence` (`cs`, `conceded`),
+`owned`, `transfers` (`trend`, `sold`), and `base`, the same starting value for the whole position.
+The parts already include the chance of playing and add up to the expected points.
+
 ## Backtest
 
 Average points a week, with automatic substitutions and the vice-captain rule. The first version

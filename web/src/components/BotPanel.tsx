@@ -1,8 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Bot, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Bot } from 'lucide-react';
 import { useLocale, useT } from '../i18n/I18nProvider';
 import { formatNumber, formatUpdated } from '../i18n/format';
-import { BOT_ID, botInfo, pickBotGw, useBotFile, useBotIndex, type BotGw } from '../lib/botPicks';
+import { BOT_ID, botInfo, botReasons, useBotFile, type BotIndexState, type BotInfo } from '../lib/botPicks';
 import { squadView, type SquadRow } from '../lib/squad';
 import { pointsText } from '../lib/squadSheet';
 import type { Supporters } from '../lib/supporters';
@@ -11,35 +11,28 @@ import { PlayerDetailDialog } from './PlayerDetail';
 import './botPanel.css';
 
 interface Props {
-  /** GW of the page's stepper: the panel follows it when the bot has a team for it. */
+  /** GW of the page's stepper, shared by every tab. */
   gw: number;
+  index: BotIndexState;
   supporters: Supporters;
-  /** Changes when the league data is reloaded. */
-  reloadKey: number;
+  /** Changes when the data is loaded again. */
+  loadKey: string;
+  onRetry: () => void;
 }
 
 /** The team the bot's algorithm picked for a GW: expected points before kickoff, real points after. */
-export function BotPanel({ gw, supporters, reloadKey }: Props) {
+export function BotPanel({ gw, index, supporters, loadKey, onRetry }: Props) {
   const t = useT();
   const { locale } = useLocale();
-  const [attempt, setAttempt] = useState(0);
-  const key = `${reloadKey}-${attempt}`;
-  const index = useBotIndex(key);
-  // null = the newest team. The stepper only takes over once it is moved.
-  const [wanted, setWanted] = useState<number | null>(null);
-  const [lastGw, setLastGw] = useState(gw);
-  if (gw !== lastGw) {
-    setLastGw(gw);
-    setWanted(gw);
-  }
-  const current = index.state === 'ready' ? pickBotGw(index.gws, wanted) : null;
-  const { state: fileState, file } = useBotFile(current?.gw ?? null, key);
+  const current = index.state === 'ready' ? index.gws.find((g) => g.gw === gw) : undefined;
+  const { state: fileState, file } = useBotFile(current?.gw ?? null, loadKey);
   const [detail, setDetail] = useState<{ row: SquadRow; bench: boolean } | null>(null);
   useEffect(() => setDetail(null), [current?.gw]);
 
   const view = file ? squadView(file, BOT_ID) : null;
   const bot = file ? botInfo(file) : null;
-  const state = index.state !== 'ready' ? index.state : fileState === 'ready' && !(view && bot) ? 'error' : fileState;
+  const state =
+    index.state !== 'ready' ? index.state : !current ? 'missing' : fileState === 'ready' && !(view && bot) ? 'error' : fileState;
   const num = (n: number) => formatNumber(n, locale);
 
   const expected: CardValue = (r, bench) => {
@@ -47,31 +40,23 @@ export function BotPanel({ gw, supporters, reloadKey }: Props) {
     return { text: pts, aria: t('bot.xp_aria', { pts }) };
   };
 
-  // Newest first: the next GW is the row before.
-  const at = current && index.state === 'ready' ? index.gws.indexOf(current) : -1;
-  const newer = index.state === 'ready' ? index.gws[at - 1] : undefined;
-  const older = index.state === 'ready' ? index.gws[at + 1] : undefined;
-  const status = !current ? '' : !current.started ? t('bot.next') : current.final ? '' : t('bot.live');
-
   return (
     <section className="bot-panel" aria-labelledby="bot-title">
       <div className="bot-head">
         <div>
-          <h2 id="bot-title" className="bot-title">
-            <Bot size={18} aria-hidden="true" /> {t('bot.title')}
+          <h2 id="bot-title" className="panel-title">
+            <Bot size={18} aria-hidden="true" /> {t('bot.title')} <span className="muted num">GW{gw}</span>
           </h2>
-          {current && (
-            <div className="bot-gw" role="group" aria-label={t('bot.gws')}>
-              <Arrow to={older} label={t('stepper.prev')} onGo={setWanted}>
-                <ChevronLeft size={20} aria-hidden="true" />
-              </Arrow>
-              <span aria-live="polite">
-                <b className="num">GW{current.gw}</b> {status && <small>{status}</small>}
-              </span>
-              <Arrow to={newer} label={t('stepper.next')} onGo={setWanted}>
-                <ChevronRight size={20} aria-hidden="true" />
-              </Arrow>
-            </div>
+          {current && bot && view && (
+            <p className="bot-facts num">
+              {[
+                bot.formation,
+                `£${(bot.cost / 10).toFixed(1)}m`,
+                current.started ? `${t('bot.predicted')} ${num(bot.predicted)}` : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
           )}
         </div>
         {current && bot && view && (
@@ -86,28 +71,20 @@ export function BotPanel({ gw, supporters, reloadKey }: Props) {
       {state === 'error' && (
         <div className="bot-note" role="alert">
           <p>{t('bot.error')}</p>
-          <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)}>
+          <button type="button" className="btn" onClick={onRetry}>
             {t('common.retry')}
           </button>
         </div>
       )}
       {current && file && view && bot && (
         <>
-          <p className="bot-facts num">
-            {[
-              bot.formation,
-              `£${(bot.cost / 10).toFixed(1)}m`,
-              current.started ? `${t('bot.predicted')} ${num(bot.predicted)}` : '',
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </p>
           <LineupPitch
             view={view}
             supporters={supporters}
             onPick={(row, bench) => setDetail({ row, bench })}
             cardValue={current.started ? undefined : expected}
           />
+          {bot.why && <p className="bot-note">{t('bot.tap')}</p>}
           <p className="bot-note">
             {bot.simulated
               ? t('bot.simulated')
@@ -115,12 +92,14 @@ export function BotPanel({ gw, supporters, reloadKey }: Props) {
                 ? t('bot.may_change', { time: formatUpdated(new Date(bot.deadline), locale) })
                 : t('bot.locked')}
           </p>
+          <HowItWorks />
           {detail && (
             <PlayerDetailDialog
               file={file}
               el={detail.row.el}
               pick={detail}
               supporters={supporters}
+              lead={<Why bot={bot} row={detail.row} />}
               onClose={() => setDetail(null)}
             />
           )}
@@ -130,11 +109,59 @@ export function BotPanel({ gw, supporters, reloadKey }: Props) {
   );
 }
 
-/** aria-disabled, not disabled: a disabled button drops keyboard focus to the page. */
-function Arrow({ to, label, onGo, children }: { to?: BotGw; label: string; onGo: (gw: number) => void; children: ReactNode }) {
+/** The points each reason added to the player's expected points. */
+function Why({ bot, row }: { bot: BotInfo; row: SquadRow }) {
+  const t = useT();
+  const { locale } = useLocale();
+  const reasons = botReasons(bot, row.el);
+  const xp = bot.xp[row.el] ?? 0;
+  const signed = (n: number) => `${n < 0 ? '−' : '+'}${formatNumber(Math.abs(n), locale)}`;
   return (
-    <button type="button" className="icon-btn" aria-label={label} aria-disabled={!to || undefined} onClick={() => to && onGo(to.gw)}>
-      {children}
-    </button>
+    <section className="pd-fx" aria-labelledby="bot-why">
+      <h4 id="bot-why" className="pd-fx-h">
+        {t('bot.why')}
+      </h4>
+      {reasons ? (
+        <table className="pd-table">
+          <thead className="sr-only">
+            <tr>
+              <th scope="col">{t('bot.why_reason')}</th>
+              <th scope="col">{t('pd.col_pts')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {reasons.map(({ id, pts }) => (
+              <tr key={id}>
+                <th scope="row">{t(id === 'transfers' && pts < 0 ? 'bot.why_sold' : `bot.why_${id}`)}</th>
+                <td className="num">{signed(pts)}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">{t('bot.why_total')}</th>
+              <td className="num">{formatNumber(xp, locale)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      ) : (
+        <p className="pd-empty">{t('bot.why_none')}</p>
+      )}
+      {row.captain && <p className="pd-note">{t('bot.why_captain')}</p>}
+    </section>
+  );
+}
+
+function HowItWorks() {
+  const t = useT();
+  return (
+    <details className="bot-how">
+      <summary>{t('bot.how')}</summary>
+      <p>{t('bot.how_score')}</p>
+      <p className="bot-eq">{t('bot.how_score_eq')}</p>
+      <p>{t('bot.how_team')}</p>
+      <p className="bot-eq">{t('bot.how_team_eq')}</p>
+      <p>{t('bot.how_limits')}</p>
+    </details>
   );
 }

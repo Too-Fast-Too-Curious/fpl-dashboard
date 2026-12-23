@@ -59,6 +59,9 @@ _WEIGHTS = {
     MID: (0.613, (0.038, 0.787, 1.126, -0.339, 1.0, 0.925, 2.516, 1.55, -3.794)),
     FWD: (0.709, (0.019, 0.289, 0.0, -0.495, 1.708, 1.24, 2.55, 2.128, -2.854)),
 }
+# The inputs grouped into the reasons the dashboard shows (``why``).
+_REASONS = {"playing": ("avg", "mins", "last"), "attack": ("attack",),
+            "defence": ("cs", "conceded"), "owned": ("owned",), "transfers": ("trend", "sold")}
 _OUT = ("i", "s", "u", "n")
 _STARTS = 3  # greedy squads that go through the swap search
 
@@ -208,6 +211,29 @@ def expected_points(element, rows):
     return round(total * chance(element) / 100, 3)
 
 
+def why(element, rows):
+    """{reason: points it adds to or takes from ``expected_points``}, to one decimal.
+
+    The parts, "base" (the same for the whole position) included, add up to the rounded score.
+    """
+    base, weights = _WEIGHTS[element["element_type"]]
+    weight = dict(zip(FEATURES, weights))
+    parts = dict.fromkeys(("base", *_REASONS), 0.0)
+    for row in rows:
+        match = {"base": base, **{reason: sum(weight[k] * row[k] for k in keys)
+                                  for reason, keys in _REASONS.items()}}
+        if sum(match.values()) > 0:  # expected_points counts a match below zero as zero
+            for reason, points in match.items():
+                parts[reason] += points * chance(element) / 10  # tenths of a point
+    out = {reason: round(tenths) for reason, tenths in parts.items()}
+    # Rounding each part can miss the rounded total: correct the parts that rounded worst.
+    gap = round(round(expected_points(element, rows), 1) * 10) - sum(out.values())
+    step = 1 if gap > 0 else -1
+    for reason in sorted(parts, key=lambda r: step * (out[r] - parts[r]))[:abs(gap)]:
+        out[reason] += step
+    return {reason: tenths / 10 for reason, tenths in out.items()}
+
+
 def candidates(elements, fixtures, live_by_gw, gw, managers):
     """Players the bot may pick, best first."""
     out = []
@@ -216,7 +242,7 @@ def candidates(elements, fixtures, live_by_gw, gw, managers):
             continue
         out.append({"el": e["id"], "name": e["web_name"], "team": e["team"],
                     "pos": e["element_type"], "cost": e["now_cost"],
-                    "score": expected_points(e, rows)})
+                    "score": expected_points(e, rows), "why": why(e, rows)})
     return sorted(out, key=_order)
 
 

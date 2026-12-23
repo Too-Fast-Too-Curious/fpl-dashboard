@@ -131,6 +131,29 @@ class ScoreTest(unittest.TestCase):
                     if e["id"] == el else e for e in self.elements]
         self.assertAlmostEqual(self.scores(elements)[el], full * 0.75, places=2)
 
+    def test_reasons_add_up_to_the_score(self):
+        elements = [dict(e, status="d", chance_of_playing_next_round=75) if e["id"] % 5 == 0
+                    else e for e in self.elements]
+        # Each club plays twice in the GW.
+        double = self.fixtures + [dict(f, team_h=f["team_a"], team_a=f["team_h"])
+                                  for f in self.fixtures if f["event"] == GW]
+        for fixtures in (self.fixtures, double):
+            rows = b.candidates(elements, fixtures, self.live, GW, MANAGERS)
+            self.assertGreater(len(rows), 50)
+            for p in rows:
+                self.assertAlmostEqual(sum(p["why"].values()), round(p["score"], 1), places=6)
+
+    def test_selling_shows_in_the_transfers_reason(self):
+        def reason(elements):
+            return {p["el"]: p["why"] for p in b.candidates(
+                elements, self.fixtures, self.live, GW, MANAGERS)}
+        scores = self.scores()
+        el = max(scores, key=scores.get)
+        self.assertEqual(reason(self.elements)[el]["transfers"], 0)
+        elements = [dict(e, transfers_out_event=60000) if e["id"] == el else e
+                    for e in self.elements]
+        self.assertLess(reason(elements)[el]["transfers"], 0)
+
     def test_a_player_managers_sell_scores_less(self):
         before = self.scores()
         el = max(before, key=before.get)
