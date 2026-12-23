@@ -6,9 +6,9 @@ import { useGwFile, type GwFile } from '../lib/gwFile';
 import type { RankedRow } from '../lib/league';
 import { squadView, type SquadRow, type SquadView, type TransferRow } from '../lib/squad';
 import { armband, autosubMark, hasBench, headerScore, pointsText, shownPoints } from '../lib/squadSheet';
-import { clubFor, lookFor, type Supporters } from '../lib/supporters';
+import { lookFor, type Supporters } from '../lib/supporters';
 import { chipName } from '../lib/weekProgress';
-import { ClubShirt } from './ClubShirt';
+import { ManagerIcon } from './ManagerIcon';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PlImage } from './PlImage';
 import { PlayerPoints } from './PlayerPoints';
@@ -36,7 +36,6 @@ export function SquadSheet({ gw, row, supporters, onClose }: Props) {
   const file = useGwFile(gw, attempt);
   const view: SquadView | null = file.state === 'ready' && file.file ? squadView(file.file, row.id) : null;
   const state = file.state === 'ready' && !view ? 'missing' : file.state;
-  const club = clubFor(supporters, row.id);
   const score = headerScore(row, view);
 
   // Modal behaviour: inert background, scroll lock, focus in and back out, Escape, Tab trap.
@@ -138,7 +137,7 @@ export function SquadSheet({ gw, row, supporters, onClose }: Props) {
           <span />
         </div>
         <header className="sq-head">
-          {club ? <ClubShirt club={club} size={38} /> : <PlayerAvatar code={null} look={lookFor(supporters, row.id)} size={38} />}
+          <ManagerIcon id={row.id} supporters={supporters} size={38} />
           <div className="sq-who">
             <h2 id={titleId} className="sq-title">
               <span className="sq-team">{row.team_name}</span>

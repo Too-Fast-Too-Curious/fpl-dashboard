@@ -1,10 +1,10 @@
 import { Info } from 'lucide-react';
 import { useT } from '../i18n/I18nProvider';
 import { topOfWeek, type RankedRow } from '../lib/league';
-import { clubFor, lookFor, type Supporters } from '../lib/supporters';
+import { clubFor, type Supporters } from '../lib/supporters';
 import { chipName, type WeekProgress } from '../lib/weekProgress';
 import { ClubTag } from './ClubShirt';
-import { PlayerAvatar } from './PlayerAvatar';
+import { ManagerIcon } from './ManagerIcon';
 import { ShareButton } from './ShareButton';
 import { TopOfWeek } from './TopOfWeek';
 import { zoneText, ZONE_ORDER } from './zones';
@@ -71,7 +71,7 @@ export function WeekPanel({ gw, rows, live, finishedCount, supporters, onOpen, p
                       <span className="rank num" aria-label={t('week.rank_aria', { rank: r.rank })}>
                         {r.rank}
                       </span>
-                      <PlayerAvatar code={club?.code ?? null} look={lookFor(supporters, r.id)} />
+                      <ManagerIcon id={r.id} supporters={supporters} />
                       <span className="who">
                         <span className="team">{r.team_name}</span>
                         <span className="meta">

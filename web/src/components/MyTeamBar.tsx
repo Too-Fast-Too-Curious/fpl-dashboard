@@ -2,8 +2,8 @@ import { X } from 'lucide-react';
 import { useT } from '../i18n/I18nProvider';
 import { shortName } from '../lib/charts';
 import type { Manager } from '../lib/league';
-import { clubFor, lookFor, type Supporters } from '../lib/supporters';
-import { PlayerAvatar } from './PlayerAvatar';
+import type { Supporters } from '../lib/supporters';
+import { ManagerIcon } from './ManagerIcon';
 
 interface Props {
   managers: Manager[];
@@ -21,7 +21,7 @@ interface Props {
 }
 
 function Avatar({ id, supporters, size }: { id: number; supporters: Supporters; size: number }) {
-  return <PlayerAvatar code={clubFor(supporters, id)?.code ?? null} look={lookFor(supporters, id)} size={size} />;
+  return <ManagerIcon id={id} supporters={supporters} size={size} />;
 }
 
 export function MyTeamBar(p: Props) {

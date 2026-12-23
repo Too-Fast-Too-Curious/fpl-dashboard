@@ -9,6 +9,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Dashboard: each league manager has their own 3D portrait instead of the cartoon player, in the
+  weekly results, season table, charts and squad sheet (where it replaces the club shirt), and a large
+  one on the "Top of the week" card. Managers without a portrait keep the cartoon. Footballers keep
+  their Premier League photos.
+
+### Changed
+
 - Docs: the diagrams and README show the Cloudflare Worker, and how the bot team reaches LINE by push
   (reminder) and by pull (`/botpick`).
 
