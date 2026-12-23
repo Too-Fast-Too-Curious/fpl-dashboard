@@ -9,6 +9,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 from fpl import run as bot
 from fpl import line as real_line
@@ -780,6 +781,69 @@ class DeadlineReminderTest(unittest.TestCase):
         self.assertEqual(len(line.pushed), 1)
         season = json.loads((self.root / "data" / "season" / "fixtures.json").read_text())
         self.assertEqual(season["deadlines"]["16"], GW16_DEADLINE)
+
+    def save_bot_team(self, **bot_fields):
+        doc = json.loads((Path(__file__).parent / "fixtures" / "squad-doc.json").read_text(
+            encoding="utf-8"))
+        doc["bot"].update(bot_fields)
+        (self.root / "data" / "bot").mkdir(parents=True, exist_ok=True)
+        (self.root / "data" / "bot" / "16.json").write_text(json.dumps(doc), encoding="utf-8")
+
+    def test_reminder_carries_the_squad_card_in_one_push(self):
+        api = self.settled()
+        self.save_bot_team()
+        line = FakeLine()
+        self.run_main(api, line, now=IN_WINDOW)
+        self.assertEqual(len(line.requests), 1)
+        self.assertEqual([m["type"] for m in line.requests[0]], ["text", "flex"])
+        self.assertIn("GW16", line.requests[0][1]["altText"])
+        self.assertIn("อาจเปลี่ยนได้", line.pushed[0])
+        self.assertEqual(self.meta()["bot"]["pushes_this_month"], 1)
+
+    def test_rejected_squad_card_still_sends_the_reminder(self):
+        api = self.settled()
+        self.save_bot_team()
+        line = FakeLine(reject_card=True)
+        self.run_main(api, line, now=IN_WINDOW)
+        self.assertEqual([len(r) for r in line.requests], [2, 1])
+        self.assertEqual(len(line.pushed), 1)
+        self.assertEqual(self.meta()["bot"]["last_deadline_gw"], 16)
+
+    def test_reminder_without_squad_card(self):
+        cases = (({}, {"BOT_SQUAD_CARD": "off"}), ({}, {"BOT_LINE_FORMAT": "text"}),
+                 ({"deadline": "2026-12-19T17:00:00Z"}, {}),  # team saved for a moved deadline
+                 ({"xp": {}}, {}))                            # damaged file
+        for fields, env in cases:
+            with self.subTest(fields=fields, env=env):
+                api = self.settled()
+                (self.root / "data" / "meta.json").unlink(missing_ok=True)
+                self.save_bot_team(**fields)
+                line = FakeLine()
+                self.run_main(api, line, env=dict(self.env, **env), now=IN_WINDOW)
+                self.assertEqual([len(r) for r in line.requests], [1])
+
+    def test_bot_team_is_picked_before_the_reminder_and_only_once(self):
+        api = self.settled()
+        line = FakeLine()
+        sent_before = []
+
+        def pick_team(*args):
+            sent_before.append(len(line.requests))
+            self.save_bot_team()
+
+        with mock.patch.object(bot, "_bot_team", side_effect=pick_team):
+            self.run_main(api, line, now=IN_WINDOW)
+        self.assertEqual(sent_before, [0])
+        self.assertEqual(len(line.requests[0]), 2)
+
+    def test_dry_run_shows_the_squad_card_and_writes_nothing(self):
+        api = self.settled()
+        self.save_bot_team()
+        line = FakeLine()
+        out = self.run_main(api, line, env=dict(self.env, DRY_RUN="1"), now=IN_WINDOW)
+        self.assertEqual(line.requests, [])
+        self.assertIn("with the squad card: 🤖 บอทจัดทีม GW16", out)
+        self.assertFalse((self.root / "data" / "meta.json").exists())
 
     def test_quiet_hours_and_after_deadline_send_nothing(self):
         for now in (datetime(2026, 12, 19, 16, 7, tzinfo=timezone.utc),   # 23:07

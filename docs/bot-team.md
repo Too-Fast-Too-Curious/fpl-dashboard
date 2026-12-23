@@ -4,7 +4,8 @@
 and no chips. It uses fixed rules, so the same data always gives the same team. It needs no AI
 service. `fpl/botpicks.py` saves the team to `data/bot/{gw}.json` and the dashboard shows it in the
 Bot tab. The team is refreshed at most every 6 hours, and on every run in the last 5 hours before the
-deadline; then it is locked and gets its real points. LINE does not show it yet.
+deadline; then it is locked and gets its real points. LINE shows it with
+the deadline reminder and when someone types `/botpick`.
 
 GW2 to GW16 of 2026-27 are marked `simulated`: the algorithm was run afterwards, with only the data
 known before each deadline, but without the injury news of that time.

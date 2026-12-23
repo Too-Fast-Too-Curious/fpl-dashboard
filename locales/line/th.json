@@ -42,7 +42,13 @@
     "flex_alt_item": "{team} {net}",
     "flex_alt_sep": " · ",
     "flex_alt_final": "🏁 จบ GW{gw} แล้ว! 🏆 {top} | 💸 {bottom}",
-    "flex_alt_live": "⏱ GW{gw} ({finished}/{total} คู่) 🏆 {top} | 💸 {bottom}"
+    "flex_alt_live": "⏱ GW{gw} ({finished}/{total} คู่) 🏆 {top} | 💸 {bottom}",
+    "squad_title": "🤖 บอทจัดทีม GW{gw}",
+    "squad_points": "{pts} แต้ม",
+    "squad_bench": "ตัวสำรอง",
+    "squad_note": "ทีมบอทอาจเปลี่ยนได้จนถึงเดดไลน์",
+    "squad_button": "📊 ดูทีมบนเว็บ",
+    "squad_alt": "{title} · กัปตัน {captain} · คาดการณ์ {pts} แต้ม · เดดไลน์ {deadline}"
   },
   "pools": {
     "opener_final": [

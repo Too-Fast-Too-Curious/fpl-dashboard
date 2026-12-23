@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "gw": 16,
+  "updated_at": "2026-12-19T21:00:00+07:00",
+  "final": false,
+  "teams": {
+    "1": {
+      "short": "ARS",
+      "name": "Club 1",
+      "code": 901
+    },
+    "2": {
+      "short": "LEE",
+      "name": "Club 2",
+      "code": 902
+    },
+    "3": {
+      "short": "ZZZ",
+      "name": "Club 3",
+      "code": 903
+    }
+  },
+  "fixtures": [
+    {
+      "id": 1,
+      "ko": "2026-12-20T15:00:00Z",
+      "home": 1,
+      "away": 2,
+      "status": "pre"
+    },
+    {
+      "id": 2,
+      "ko": null,
+      "home": 2,
+      "away": 1,
+      "status": "pre"
+    }
+  ],
+  "players": [
+    {
+      "el": 1,
+      "name": "Player 1",
+      "team": 1,
+      "pos": 1
+    },
+    {
+      "el": 2,
+      "name": "Player 2",
+      "team": 2,
+      "pos": 2
+    },
+    {
+      "el": 3,
+      "name": "Player 3",
+      "team": 3,
+      "pos": 2
+    },
+    {
+      "el": 4,
+      "name": "Player 4",
+      "team": 1,
+      "pos": 2
+    },
+    {
+      "el": 5,
+      "name": "Player 5",
+      "team": 2,
+      "pos": 3
+    },
+    {
+      "el": 6,
+      "name": "Player 6",
+      "team": 3,
+      "pos": 3
+    },
+    {
+      "el": 7,
+      "name": "Player 7",
+      "team": 1,
+      "pos": 3
+    },
+    {
+      "el": 8,
+      "name": "Player 8",
+      "team": 2,
+      "pos": 3
+    },
+    {
+      "el": 9,
+      "name": "Player 9",
+      "team": 3,
+      "pos": 3
+    },
+    {
+      "el": 10,
+      "name": "Player 10",
+      "team": 1,
+      "pos": 4
+    },
+    {
+      "el": 11,
+      "name": "Player 11",
+      "team": 2,
+      "pos": 4
+    },
+    {
+      "el": 12,
+      "name": "Player 12",
+      "team": 3,
+      "pos": 1
+    },
+    {
+      "el": 13,
+      "name": "Player 13",
+      "team": 1,
+      "pos": 4
+    },
+    {
+      "el": 14,
+      "name": "Player 14",
+      "team": 2,
+      "pos": 2
+    },
+    {
+      "el": 15,
+      "name": "Player 15",
+      "team": 3,
+      "pos": 2
+    }
+  ],
+  "squads": {
+    "0": {
+      "picks": [
+        {
+          "el": 1,
+          "pos": 1,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 2,
+          "pos": 2,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 3,
+          "pos": 3,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 4,
+          "pos": 4,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 5,
+          "pos": 5,
+          "mult": 1,
+          "c": false,
+          "vc": true
+        },
+        {
+          "el": 6,
+          "pos": 6,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 7,
+          "pos": 7,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 8,
+          "pos": 8,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 9,
+          "pos": 9,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 10,
+          "pos": 10,
+          "mult": 2,
+          "c": true,
+          "vc": false
+        },
+        {
+          "el": 11,
+          "pos": 11,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 12,
+          "pos": 12,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 13,
+          "pos": 13,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 14,
+          "pos": 14,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 15,
+          "pos": 15,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        }
+      ]
+    }
+  },
+  "bot": {
+    "picked_at": "2026-12-19T21:00:00+07:00",
+    "deadline": "2026-12-19T18:30:00Z",
+    "formation": "3-5-2",
+    "cost": 998,
+    "predicted": 60,
+    "xp": {
+      "1": 3.0,
+      "2": 3.3,
+      "3": 3.6,
+      "4": 3.9,
+      "5": 4.2,
+      "6": 4.5,
+      "7": 4.8,
+      "8": 5.1,
+      "9": 5.4,
+      "10": 5.7,
+      "11": 6.0,
+      "12": 6.3,
+      "13": 6.6,
+      "14": 6.9,
+      "15": 7.2
+    }
+  }
+}

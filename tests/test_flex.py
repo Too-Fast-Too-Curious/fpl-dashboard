@@ -95,7 +95,9 @@ class CardTests(unittest.TestCase):
                          "team": "Hotel Rovers", "url": p.link, "rank": 1, "net": 9,
                          "hit": 4, "pts": 2, "top": "x", "bottom": "x", "other": "x", "gap": 1,
                          "date": "x", "wd": "x", "day": "x", "mon": "x", "time": "x"}
-                for tmpl in cat.strings.values():
+                for key, tmpl in cat.strings.items():
+                    if key.startswith("squad_"):  # the squad card, fpl/squadcard.py
+                        continue
                     allowed.add(tmpl.format_map(ChainMap(slots, cat.strings)))
                 for text in text_nodes(flex.render_card(p, cat)):
                     self.assertIn(text, allowed,

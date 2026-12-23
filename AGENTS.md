@@ -4,6 +4,8 @@
 
 - `fpl/`: bot (`python -m fpl`; entry logic in `fpl/run.py`; schedule gate `fpl/gate.py`).
 - `web/`: React + Vite + TypeScript dashboard.
+- `worker/`: Cloudflare Worker for the LINE webhook (`/botpick`); not deployed by the workflow. Its
+  card and `fpl/squadcard.py` must match (`tests/golden/squad-card.json`).
 - `data/`: published data written by the bot. `locales/`: bot message catalogs. `tests/`: Python tests.
 - `.github/workflows/update-and-deploy.yml`: the only workflow.
 
@@ -14,6 +16,7 @@ python3 -m unittest discover -s tests     # bot tests
 python3 -m fpl.gate                       # offline schedule gate
 FPL_LEAGUE_ID=<id> DRY_RUN=1 python3 -m fpl
 cd web && npm ci && npm test && npm run typecheck && npm run build
+cd worker && npm test                     # LINE Worker
 ```
 
 ## Rules

@@ -48,6 +48,10 @@ All times are Asia/Bangkok. Source: [docs/schedule.html](docs/schedule.html).
 
    State is saved only after LINE accepts a message, so nothing is sent twice.
 
+   The deadline reminder also carries the bot team for that gameweek as a squad card, in the same
+   push. The bot picks the team again just before sending. If there is no team or LINE rejects the
+   card, the reminder goes out as text only.
+
 A normal week: one live update on the morning after each match day (08:07), one final per
 gameweek, usually 15:07–16:07 the day after the last match, and one deadline reminder before the
 next gameweek. The final ends with the next gameweek's deadline when it is known and still ahead.
@@ -69,6 +73,7 @@ so a fresh or older state never sends reminders for past gameweeks. Manual dispa
 | `web/` | Dashboard source (see `web/README.md`) |
 | `fpl/` | Bot: API client, live scoring, banter, decisions, LINE push, export, schedule gate, bot team |
 | `data/` | Published data written by the bot and read by the dashboard (see [data/README.md](data/README.md)) |
+| `worker/` | Cloudflare Worker for the LINE webhook: `/botpick` and the ID collector |
 | `locales/` | Bot message catalogs (`locales/line/th.json`) |
 | `tests/` | Python unit tests (`python3 -m unittest discover -s tests`) |
 | `.github/workflows/` | `update-and-deploy.yml` |
@@ -139,7 +144,8 @@ format (2-space indent).
 ### Repository variables
 
 `FPL_LEAGUE_ID`, `DRY_RUN` (`1` = no LINE sends), `MONTHLY_PUSH_BUDGET` (default 200),
-`BOT_LINE_FORMAT` (`card` or `text`). The workflow passes these four. Each update is one push
+`BOT_LINE_FORMAT` (`card` or `text`), `BOT_SQUAD_CARD` (`off` = no bot team in the deadline
+reminder). The workflow passes these five. Each update is one push
 with a text message plus a compact card (`card`, the default). Unset, empty or unknown values
 mean `card`. Rollback without a code change: set `BOT_LINE_FORMAT` to `text` (text only, as
 before). A card rejected by LINE with HTTP 400 is retried once as text.
@@ -154,12 +160,21 @@ in it are shown by team name only. The ids must come from the same LINE provider
 are personal data: keep them in the secret only. If LINE rejects the tags with HTTP 400, the
 message is sent again without them. To turn tagging off, delete the secret.
 
-### LINE ID collector
+### LINE Worker (`/botpick` and ID collector)
 
-To tag people in the LINE group, the bot needs each manager's LINE user ID. A small
-Cloudflare Worker, `fpl-line`, collects them. Its code is in a separate Cloudflare Artifacts
-repository, `FPL_Line` (branch `main`), not here. The bot does not read them from Cloudflare: copy
-them by hand into the `LINE_MENTIONS` secret, matched to FPL manager ids.
+A small Cloudflare Worker, `fpl-line`, receives the LINE webhook. Its code is in `worker/`
+(`cd worker && npm test`; Node 24, no dependencies).
+
+- `/botpick` in the group: replies with the bot team for the next deadline, read from the published
+  `data/bot/`. It is the card of the deadline reminder; `fpl/squadcard.py` and
+  `worker/src/index.js` must give the same card (`tests/golden/squad-card.json`).
+- ID collector: to tag people in the LINE group, the bot needs each manager's LINE user ID. The bot
+  does not read them from Cloudflare: copy them by hand into the `LINE_MENTIONS` secret, matched to
+  FPL manager ids.
+
+The workflow does not deploy the Worker. To deploy, replace the code of `fpl-line` in the Cloudflare
+dashboard with `worker/src/index.js`. To roll back, pick the previous version under Deployments.
+Optional Worker secret `LINE_GROUP_ID`: ignore every other group.
 
 - In Cloudflare, set the Worker secrets `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN`
   (type Secret). Never commit them.
