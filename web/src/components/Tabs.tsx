@@ -1,10 +1,13 @@
 import { useRef, type KeyboardEvent } from 'react';
+import { Bot, CalendarDays, ChartLine, ListOrdered, Trophy, type LucideIcon } from 'lucide-react';
 import { useT, type StringKey } from '../i18n/I18nProvider';
 import type { Tab } from '../lib/useUrlState';
 
 export interface TabItem<T extends string> {
   id: T;
   label: string;
+  /** Shown instead of the label while the tab is not selected. The label stays the accessible name. */
+  icon?: LucideIcon;
 }
 
 interface TabListProps<T extends string> {
@@ -41,29 +44,30 @@ export function TabList<T extends string>({ items, value, onChange, label, idPre
           type="button"
           role="tab"
           id={`${idPrefix}tab-${it.id}`}
+          aria-label={it.label}
           aria-selected={value === it.id}
           aria-controls={`${idPrefix}panel-${it.id}`}
           tabIndex={value === it.id ? 0 : -1}
           onClick={() => onChange(it.id)}
           onKeyDown={(e) => onKeyDown(e, idx)}
         >
-          <span>{it.label}</span>
+          <span>{it.icon && value !== it.id ? <it.icon size={20} aria-hidden="true" /> : it.label}</span>
         </button>
       ))}
     </div>
   );
 }
 
-const ITEMS: { id: Tab; label: StringKey }[] = [
-  { id: 'week', label: 'tabs.week' },
-  { id: 'fixtures', label: 'tabs.fixtures' },
-  { id: 'season', label: 'tabs.season' },
-  { id: 'chart', label: 'tabs.chart' },
-  { id: 'bot', label: 'tabs.bot' },
+const ITEMS: { id: Tab; label: StringKey; icon: LucideIcon }[] = [
+  { id: 'week', label: 'tabs.week', icon: ListOrdered },
+  { id: 'fixtures', label: 'tabs.fixtures', icon: CalendarDays },
+  { id: 'season', label: 'tabs.season', icon: Trophy },
+  { id: 'chart', label: 'tabs.chart', icon: ChartLine },
+  { id: 'bot', label: 'tabs.bot', icon: Bot },
 ];
 
 export function Tabs({ value, onChange }: { value: Tab; onChange: (t: Tab) => void }) {
   const t = useT();
-  const items = ITEMS.map((i) => ({ id: i.id, label: t(i.label) }));
-  return <TabList items={items} value={value} onChange={onChange} label={t('tabs.label')} />;
+  const items = ITEMS.map((i) => ({ ...i, label: t(i.label) }));
+  return <TabList items={items} value={value} onChange={onChange} label={t('tabs.label')} className="icon-tabs" />;
 }

@@ -1,73 +1,75 @@
 .bot-panel {
-  min-width: 0; /* a grid item on desktop: let the GW buttons scroll instead of widening the page */
+  min-width: 0;
+  padding: 8px 4px 0;
+}
+
+.bot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .bot-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.bot-gws {
-  display: flex;
   gap: 6px;
-  margin: 10px 0;
-  padding: 2px 2px 6px;
-  overflow-x: auto;
-}
-
-.bot-gws button {
-  flex: none;
-  display: grid;
-  min-width: 58px;
-  min-height: var(--tap);
-  padding: 4px 8px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--muted);
+  margin: 0;
   color: var(--fg-muted);
-  font: inherit;
-  font-size: 0.75rem;
-  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
-.bot-gws button[aria-pressed='true'] {
-  background: var(--tab-on);
-  color: var(--tab-on-fg);
-}
-
-.bot-stats {
+.bot-gw {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  margin-left: -12px; /* the arrow's glyph lines up with the title */
+}
+
+.bot-gw b {
+  font-size: 1.5rem;
+}
+
+.bot-gw small {
+  color: var(--fg-muted);
+  font-size: 0.8125rem;
+}
+
+.bot-gw .icon-btn {
+  color: var(--fg);
+}
+
+.bot-gw .icon-btn[aria-disabled] {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.bot-score {
+  display: grid;
+  margin: 0;
+  text-align: right;
+}
+
+.bot-score b {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.bot-score span,
+.bot-facts,
+.bot-note {
+  color: var(--fg-muted);
+  font-size: 0.8125rem;
+}
+
+.bot-facts {
   margin: 0 0 10px;
 }
 
-.bot-stats > div {
-  flex: 1;
-  min-width: 68px;
-  padding: 8px;
-  border-radius: var(--radius-sm);
-  background: var(--muted);
-  text-align: center;
-}
-
-.bot-stats dt {
-  color: var(--fg-muted);
-  font-size: 0.75rem;
-}
-
-.bot-stats dd {
-  margin: 0;
-  font-weight: 700;
-}
-
-.bot-main dd {
-  font-size: 1.25rem;
-}
-
 .bot-note {
-  margin: 10px 2px 0;
-  color: var(--fg-muted);
-  font-size: 0.8125rem;
+  margin: 10px 0 0;
+}
+
+.bot-panel .lp-benchwrap {
+  background: none;
 }

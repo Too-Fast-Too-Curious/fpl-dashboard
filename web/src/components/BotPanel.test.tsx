@@ -48,7 +48,7 @@ const ui = (gw = 15) => (
 describe('BotPanel', () => {
   it('opens on the coming GW with expected points, the captain doubled', async () => {
     render(ui());
-    expect(await screen.findByText('£99.8m')).toBeTruthy();
+    expect(await screen.findByText(/£99\.8m/)).toBeTruthy();
     expect(screen.getByText('61.1')).toBeTruthy();
     expect(screen.getAllByText('11').length).toBeGreaterThan(0);
     expect(screen.getAllByText('5.5').length).toBeGreaterThan(5);
@@ -58,15 +58,19 @@ describe('BotPanel', () => {
 
   it('shows real points for a past GW and says it is a test on past data', async () => {
     render(ui());
-    fireEvent.click(await screen.findByRole('button', { name: /GW15/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Previous gameweek' }));
     expect(await screen.findByText('Points')).toBeTruthy();
     expect(screen.queryByText('5.5')).toBeNull();
     expect(screen.getByText(/Past-data test/)).toBeTruthy();
+    expect(screen.getByText(/Predicted 61\.1/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Previous gameweek' }).getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Next gameweek' }));
+    expect(await screen.findByText(/may change/)).toBeTruthy();
   });
 
   it('follows the GW stepper once it moves', async () => {
     const { rerender } = render(ui(14));
-    await screen.findByText('£99.8m');
+    await screen.findByText(/£99\.8m/);
     rerender(ui(15));
     expect(await screen.findByText(/Past-data test/)).toBeTruthy();
   });
@@ -81,7 +85,7 @@ describe('BotPanel', () => {
     expect(await screen.findByRole('alert')).toBeTruthy();
     responses = { 'bot/index.json': () => json(index), 'bot/16.json': () => json(file(16)) };
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('£99.8m')).toBeTruthy();
+    expect(await screen.findByText(/£99\.8m/)).toBeTruthy();
   });
 });
 

@@ -420,6 +420,14 @@ button {
   color: var(--tab-on-fg);
 }
 
+.icon-tabs button[aria-selected='true'] {
+  flex: 2.4;
+  white-space: nowrap;
+}
+.icon-tabs svg {
+  display: block;
+  margin: 0 auto;
+}
 .segmented.small {
   margin: 0;
 }

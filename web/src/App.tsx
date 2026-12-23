@@ -187,7 +187,10 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
             themePref={themePref}
             onTheme={onTheme}
           />
-          <GwStepper gw={gw} maxGw={stepperMax} live={live} onChange={(n) => setGw(n, stepperMax)} />
+          {/* The bot tab has its own arrows: the bot is one GW ahead of the league. */}
+          {(isDesktop || url.tab !== 'bot') && (
+            <GwStepper gw={gw} maxGw={stepperMax} live={live} onChange={(n) => setGw(n, stepperMax)} />
+          )}
         </>
       }
     >
