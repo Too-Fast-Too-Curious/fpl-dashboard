@@ -28,7 +28,7 @@ BOOTSTRAP = {"events": EVENTS, "elements": ELEMENTS, "teams": TEAMS, "total_play
 
 def team(captain=10):
     rows = [{"el": e["id"], "name": e["web_name"], "team": e["team"], "pos": e["element_type"],
-             "cost": 60, "score": 4.26} for e in ELEMENTS]
+             "cost": 60, "score": 4.26, "why": {"base": 0.3, "attack": 4.0}} for e in ELEMENTS]
     return {"gw": 7, "formation": "3-5-2", "cost": 900, "predicted": 51.1, "captain": captain,
             "vice": 9, "starters": rows[:11], "bench": rows[11:]}
 
@@ -75,6 +75,7 @@ class BotPicksTest(unittest.TestCase):
         self.assertEqual((doc["bot"]["cost"], doc["bot"]["predicted"], doc["final"]),
                          (900, 51.1, False))
         self.assertEqual(doc["bot"]["xp"]["10"], 4.3)
+        self.assertEqual(doc["bot"]["why"]["10"], {"base": 0.3, "attack": 4.0})
         squad = doc["squads"]["0"]
         self.assertEqual((squad["chip"], squad["hit"], len(squad["picks"])), (None, 0, 15))
         self.assertEqual([p["mult"] for p in squad["picks"]],
@@ -87,6 +88,15 @@ class BotPicksTest(unittest.TestCase):
         self.refresh(now=DEADLINE - timedelta(hours=2))
         self.assertEqual(self.refresh(now=DEADLINE - timedelta(hours=1), picked=team(1)), 7)
         self.assertTrue(botpicks.read(self.root, 7)["squads"]["0"]["picks"][0]["c"])
+
+    def test_picks_saved_without_reasons_are_refreshed_at_once(self):
+        self.refresh()
+        file = botpicks.path(self.root, 7)
+        doc = json.loads(file.read_text(encoding="utf-8"))
+        del doc["bot"]["why"]
+        file.write_text(json.dumps(doc), encoding="utf-8")
+        self.assertEqual(self.refresh(), 7)
+        self.assertIsNone(self.refresh())
 
     def test_never_changes_after_the_deadline(self):
         self.refresh()

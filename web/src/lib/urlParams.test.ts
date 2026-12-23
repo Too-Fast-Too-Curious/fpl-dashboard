@@ -93,7 +93,13 @@ describe('future GW rules', () => {
   });
   it('does not touch gw otherwise', () => {
     expect(tabChange('week', 15, 15)).toEqual({ tab: 'week' });
-    expect(tabChange('fixtures', 20, 15)).toEqual({ tab: 'fixtures' });
+  });
+  it('the fixtures and bot tabs share a future GW', () => {
+    expect(gwCeiling(15, 'bot', 16)).toBe(16);
+    expect(tabChange('fixtures', 16, 15)).toEqual({ tab: 'fixtures', gw: 16 });
+    expect(tabChange('bot', 16, 15)).toEqual({ tab: 'bot', gw: 16 });
+    expect(gwStep(16, 15, 15, false, 'bot')).toEqual({ gw: 16, tab: 'bot', day: null });
+    expect(gwStep(16, 15, 15, true, 'bot')).toEqual({ gw: 16, tab: 'fixtures', day: null });
   });
 });
 

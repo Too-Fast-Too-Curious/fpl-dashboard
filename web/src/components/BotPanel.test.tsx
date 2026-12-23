@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
+import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../i18n/I18nProvider';
-import { loadBotIndex, parseBotIndex, pickBotGw } from '../lib/botPicks';
+import { loadBotIndex, parseBotIndex, useBotIndex } from '../lib/botPicks';
 import type { Supporters } from '../lib/supporters';
 import { gwSample } from '../lib/testdata/gwSample';
 import { BotPanel } from './BotPanel';
@@ -14,6 +15,7 @@ const index = { schema_version: 1, gws: [row(16, false), row(15, true)] };
 const base = Object.values(gwSample.squads)[0]!;
 // The bot never plays a chip: a normal captain, not the sample's Triple Captain.
 const squad = { ...base, picks: base.picks.map((p) => ({ ...p, mult: Math.min(p.mult, 2) })) };
+const CAPTAIN = squad.picks.find((p) => p.c)!;
 const file = (gw: number) => ({
   ...gwSample,
   gw,
@@ -21,6 +23,7 @@ const file = (gw: number) => ({
   bot: {
     picked_at: '', deadline: '2030-01-01T11:00:00Z', formation: '3-5-2', cost: 998, predicted: 61.1,
     xp: Object.fromEntries(squad.picks.map((p) => [p.el, 5.5])), simulated: gw === 15,
+    ...(gw === 16 && { why: { [CAPTAIN.el]: { base: 0.7, playing: 2.1, attack: 3.4, defence: -0.7, transfers: 0 } } }),
   },
 });
 const json = (b: unknown) => new Response(JSON.stringify(b), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -39,14 +42,27 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-const ui = (gw = 15) => (
+function Panel({ gw }: { gw: number }) {
+  const [attempt, setAttempt] = useState(0);
+  const index = useBotIndex(true, String(attempt));
+  return (
+    <BotPanel
+      gw={gw}
+      index={index}
+      supporters={{ byManager: new Map() } as Supporters}
+      loadKey={String(attempt)}
+      onRetry={() => setAttempt((n) => n + 1)}
+    />
+  );
+}
+const ui = (gw = 16) => (
   <I18nProvider>
-    <BotPanel gw={gw} supporters={{ byManager: new Map() } as Supporters} reloadKey={0} />
+    <Panel gw={gw} />
   </I18nProvider>
 );
 
 describe('BotPanel', () => {
-  it('opens on the coming GW with expected points, the captain doubled', async () => {
+  it('shows the coming GW with expected points, the captain doubled', async () => {
     render(ui());
     expect(await screen.findByText(/£99\.8m/)).toBeTruthy();
     expect(screen.getByText('61.1')).toBeTruthy();
@@ -57,28 +73,39 @@ describe('BotPanel', () => {
   });
 
   it('shows real points for a past GW and says it is a test on past data', async () => {
-    render(ui());
-    fireEvent.click(await screen.findByRole('button', { name: 'Previous gameweek' }));
+    render(ui(15));
     expect(await screen.findByText('Points')).toBeTruthy();
     expect(screen.queryByText('5.5')).toBeNull();
     expect(screen.getByText(/Past-data test/)).toBeTruthy();
     expect(screen.getByText(/Predicted 61\.1/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Previous gameweek' }).getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: 'Next gameweek' }));
-    expect(await screen.findByText(/may change/)).toBeTruthy();
   });
 
-  it('follows the GW stepper once it moves', async () => {
-    const { rerender } = render(ui(14));
+  it('tells why a player was picked, biggest reason first and the base last', async () => {
+    const { rerender } = render(ui());
     await screen.findByText(/£99\.8m/);
+    const open = () => fireEvent.click(document.querySelector(`.bot-panel [data-pd-el="${CAPTAIN.el}"]`)!);
+    open();
+    const why = screen.getByRole('region', { name: 'Why the bot picked them' });
+    expect([...why.querySelectorAll('tbody td')].map((c) => c.textContent)).toEqual(['+3.4', '+2.1', '−0.7', '+0.7']);
+    expect(why.querySelector('tfoot td')!.textContent).toBe('5.5');
+    expect(why.textContent).toContain('count twice');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     rerender(ui(15));
-    expect(await screen.findByText(/Past-data test/)).toBeTruthy();
+    await screen.findByText(/Past-data test/);
+    open();
+    expect(screen.getByText(/No reasons were saved/)).toBeTruthy();
+  });
+
+  it('says so for a GW without a bot team instead of showing another GW', async () => {
+    render(ui(1));
+    expect(await screen.findByText(/no team for this gameweek/)).toBeTruthy();
+    expect(document.querySelector('.lp')).toBeNull();
   });
 
   it('says so when there is no team, and offers a retry after an error', async () => {
     responses = {};
     const { unmount } = render(ui());
-    expect(await screen.findByText(/has not picked/)).toBeTruthy();
+    expect(await screen.findByText(/no team for this gameweek/)).toBeTruthy();
     unmount();
     responses = { 'bot/index.json': () => new Response('', { status: 500 }) };
     render(ui());
@@ -95,9 +122,5 @@ describe('bot index', () => {
     expect(parseBotIndex({ schema_version: 1, gws: [{}] })).toEqual([]);
     const html = async () => new Response('<html>', { status: 200, headers: { 'content-type': 'text/html' } });
     expect((await loadBotIndex(undefined, html as typeof fetch)).state).toBe('missing');
-  });
-  it('falls back to the newest GW', () => {
-    expect(pickBotGw(index.gws, 3)?.gw).toBe(16);
-    expect(pickBotGw([], 3)).toBeNull();
   });
 });

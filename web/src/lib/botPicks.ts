@@ -18,8 +18,14 @@ export interface BotGw {
   simulated: boolean;
 }
 
+/** The groups of inputs in fpl/botteam.py. */
+export const BOT_REASONS = ['base', 'playing', 'attack', 'defence', 'owned', 'transfers'] as const;
+export type BotReason = (typeof BOT_REASONS)[number];
+
 /** The `bot` part of data/bot/{gw}.json; the rest has the shape of a GW file. */
 export interface BotInfo {
+  /** Points each reason adds to the player's `xp`, by element id. Missing in the first files. */
+  why?: Record<string, Partial<Record<BotReason, number>>>;
   picked_at: string;
   deadline: string;
   formation: string;
@@ -44,15 +50,19 @@ export function botInfo(file: GwFile): BotInfo | null {
   return bot && typeof bot.xp === 'object' && bot.xp !== null ? bot : null;
 }
 
-/** The GW to show: the one asked for when the bot has it, else the newest. */
-export function pickBotGw(gws: readonly BotGw[], wanted: number | null): BotGw | null {
-  return gws.find((g) => g.gw === wanted) ?? gws[0] ?? null;
+/** The player's reasons, most points first and the shared base last; null when the file has none. */
+export function botReasons(bot: BotInfo, el: number): { id: BotReason; pts: number }[] | null {
+  const why = bot.why?.[el];
+  if (!why) return null;
+  return BOT_REASONS.map((id) => ({ id, pts: why[id] ?? 0 }))
+    .filter((r) => r.pts !== 0)
+    .sort((a, b) => Number(a.id === 'base') - Number(b.id === 'base') || b.pts - a.pts);
 }
 
-type IndexState = { state: 'loading' | 'missing' | 'error' } | { state: 'ready'; gws: BotGw[] };
+export type BotIndexState = { state: 'loading' | 'missing' | 'error' } | { state: 'ready'; gws: BotGw[] };
 
 /** Never throws. No file, or an empty one, is 'missing'. */
-export async function loadBotIndex(signal?: AbortSignal, fetchImpl: typeof fetch = fetch): Promise<IndexState> {
+export async function loadBotIndex(signal?: AbortSignal, fetchImpl: typeof fetch = fetch): Promise<BotIndexState> {
   try {
     const res = await fetchImpl(dataUrl('data/bot/index.json'), { signal, cache: 'no-cache' });
     if (res.status === 404) return { state: 'missing' };
@@ -67,16 +77,17 @@ export async function loadBotIndex(signal?: AbortSignal, fetchImpl: typeof fetch
   }
 }
 
-/** `key` is only a retry token: change it to load again. */
-export function useBotIndex(key: string): IndexState {
-  const [done, setDone] = useState<{ key: string; result: IndexState } | null>(null);
+/** Loads nothing until `enabled`. `key` is only a retry token: change it to load again. */
+export function useBotIndex(enabled: boolean, key: string): BotIndexState {
+  const [done, setDone] = useState<{ key: string; result: BotIndexState } | null>(null);
   useEffect(() => {
+    if (!enabled) return;
     const ctrl = new AbortController();
     void loadBotIndex(ctrl.signal).then((result) => {
       if (!ctrl.signal.aborted) setDone({ key, result });
     });
     return () => ctrl.abort();
-  }, [key]);
+  }, [enabled, key]);
   // Keep the old list while a reload runs, so the panel does not flash.
   return done ? done.result : { state: 'loading' };
 }

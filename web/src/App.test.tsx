@@ -167,14 +167,35 @@ describe('App squad sheet history', () => {
   });
 });
 
-describe('GW arrows on the bot tab', () => {
-  it('hides the page arrows on mobile, where the bot has its own, and keeps them on desktop', async () => {
-    await mount('?tab=bot', false);
-    expect(document.querySelector('.stepper')).toBeNull();
-    fireEvent.click(document.getElementById('tab-week')!);
-    expect(document.querySelector('.stepper')).not.toBeNull();
+describe('GW shared with the bot tab', () => {
+  const botRow = (gw: number) => ({ gw, deadline: '2030-01-01T11:00:00Z', predicted: 60, points: 0, final: false, started: false, simulated: false });
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+      String(url).includes('data/bot/index.json') ? json({ schema_version: 1, gws: [botRow(16), botRow(15)] }) : route(String(url))));
+  });
+  const tab = (id: string) => fireEvent.click(document.getElementById(`tab-${id}`)!);
+
+  it('keeps the GW between tabs and lets the header arrows reach the next bot team', async () => {
+    await mount('?gw=14', false);
+    tab('bot');
+    expect(gwLabel()).toBe('GW14');
+    fireEvent.click(next());
+    await waitFor(() => expect(next().getAttribute('aria-disabled')).toBeNull());
+    fireEvent.click(next());
+    expect([gwLabel(), params().get('tab')]).toEqual(['GW16', 'bot']);
+    expect(next().getAttribute('aria-disabled')).toBe('true');
+    tab('fixtures');
+    expect(gwLabel()).toBe('GW16');
+    tab('week');
+    expect(gwLabel()).toBe('GW15');
+  });
+
+  it('opens the LINE link on the next GW, on phones and next to the fixtures on desktop', async () => {
+    await mount('?gw=16&tab=bot', false);
+    expect(gwLabel()).toBe('GW16');
     cleanup();
-    await mount('?tab=bot', true);
-    expect(document.querySelector('.stepper')).not.toBeNull();
+    await mount('?gw=16&tab=bot', true);
+    expect(await screen.findByRole('heading', { name: /บอทจัดทีม GW16/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /ฟิกซ์เจอร์ GW 16/ })).toBeTruthy();
   });
 });

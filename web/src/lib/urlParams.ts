@@ -21,26 +21,29 @@ export function parseDayParam(v: string | null): string | null {
   return v !== null && /^(all|tbd|\d{4}-\d{2}-\d{2})$/.test(v) ? v : null;
 }
 
+const hasFuture = (tab: Tab) => tab === 'fixtures' || tab === 'bot';
+
 /**
- * Highest GW the URL may name. Past the current GW only the fixtures tab is valid, up to the last GW of the
- * season calendar (`null` = unavailable, `'loading'` = not known yet).
+ * Highest GW the URL may name. Past the current GW only the fixtures and bot tabs are valid, up to `last`: the
+ * last GW of the season calendar or of the bot's teams (`null` = unavailable, `'loading'` = not known yet).
  */
-export function gwCeiling(currentMax: number, tab: Tab, seasonLast: number | null | 'loading'): number {
-  if (tab !== 'fixtures' || seasonLast === null) return currentMax;
-  return Math.max(currentMax, seasonLast === 'loading' ? FPL_MAX_GW : seasonLast);
+export function gwCeiling(currentMax: number, tab: Tab, last: number | null | 'loading'): number {
+  if (!hasFuture(tab) || last === null) return currentMax;
+  return Math.max(currentMax, last === 'loading' ? FPL_MAX_GW : last);
 }
 
-/** URL update for a tab switch: leaving the fixtures tab from a future GW clamps to the current GW. */
+/** URL update for a tab switch: the GW is shared, but a future GW clamps to the current one on tabs without it. */
 export function tabChange(tab: Tab, gw: number, currentMax: number): UrlUpdate {
-  return tab !== 'fixtures' && gw > currentMax ? { tab, gw: currentMax } : { tab };
+  if (gw <= currentMax) return { tab };
+  return { tab, gw: hasFuture(tab) ? gw : currentMax };
 }
 
 /**
- * URL update for a GW step from `from` to `next`. A future GW exists only on the fixtures tab. On desktop the tab
+ * URL update for a GW step from `from` to `next`. A future GW exists only on the fixtures and bot tabs. On desktop the tab
  * param only marks the future layout, so stepping back from the future removes it again.
  */
-export function gwStep(next: number, from: number, currentMax: number, isDesktop: boolean): UrlUpdate {
-  if (next > currentMax) return { gw: next, tab: 'fixtures', day: null };
+export function gwStep(next: number, from: number, currentMax: number, isDesktop: boolean, tab: Tab = 'week'): UrlUpdate {
+  if (next > currentMax) return { gw: next, tab: !isDesktop && tab === 'bot' ? 'bot' : 'fixtures', day: null };
   if (isDesktop && from > currentMax) return { gw: next, tab: null, day: null };
   return { gw: next, day: null };
 }
