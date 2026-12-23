@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from fpl import api as fpl_api
-from fpl import banter, decide, export, flex, i18n, stats
+from fpl import banter, botpicks, decide, export, flex, i18n, stats
 from fpl import deadline as fpl_deadline
 from fpl import line as fpl_line
 from fpl import live as fpl_live
@@ -352,6 +352,23 @@ def _send(line, token, target, bp, catalog, fmt, user_ids=None):
                 raise
 
 
+# ---- bot team --------------------------------------------------------------
+
+def _bot_team(root, api, bootstrap, all_fixtures, gw, fixtures, now, clock):
+    """Save the bot's own team and its points. An extra: a failure never stops the run."""
+    try:
+        elements = {e["id"]: e for e in bootstrap["elements"]}
+        teams = {t["id"]: t for t in bootstrap["teams"]}
+        if botpicks.add_points(root, api, gw, fixtures, elements, teams, _iso(now)):
+            log("Updated the bot team's points for GW%d" % gw)
+        picked = botpicks.refresh(root, api, bootstrap, all_fixtures, clock, _iso(now))
+        if picked:
+            log("Saved the bot team for GW%d" % picked)
+        botpicks.write_index(root)
+    except Exception as exc:  # type only: no message, like main()
+        log("Bot team skipped (%s)" % type(exc).__name__)
+
+
 # ---- main ------------------------------------------------------------------
 
 def _utc_now():
@@ -421,13 +438,14 @@ def _run(env, api, line, root, now, clock, sent):
     # The calendar is fetched once, before the early exit: kickoffs move and the
     # schedule gate reads them, so a changed calendar alone makes the run proceed.
     season = _season(events)
+    all_fixtures = api.all_fixtures()
     season_fixtures = {"schema_version": export.SCHEMA_VERSION, "season": season,
                        "fixtures": [
                            {"id": f["id"], "gw": f["event"], "ko": f.get("kickoff_time"),
                             "home": f["team_h"], "away": f["team_a"],
                             "fdr_home": f.get("team_h_difficulty"),
                             "fdr_away": f.get("team_a_difficulty")}
-                           for f in api.all_fixtures() if f.get("event") is not None],
+                           for f in all_fixtures if f.get("event") is not None],
                        # FPL transfer deadlines by GW, for the gate's reminder window.
                        "deadlines": _deadlines(events)}
     sf_path = root / "data" / "season" / "fixtures.json"
@@ -435,6 +453,7 @@ def _run(env, api, line, root, now, clock, sent):
     if (not dry and not plans and not calendar_changed
             and _nothing_new(root, gw, fixtures)):
         log("Nothing new; exiting early")
+        _bot_team(root, api, bootstrap, all_fixtures, gw, fixtures, now, clock)
         return
 
     standings = api.standings(league_id)
@@ -629,4 +648,5 @@ def _run(env, api, line, root, now, clock, sent):
                               season_fixtures=season_fixtures, gw_files=gw_files,
                               finalized_gws=finalized)
     log("Exported %d changed file(s)" % len(paths))
+    _bot_team(root, api, bootstrap, all_fixtures, gw, fixtures, now, clock)
 

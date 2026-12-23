@@ -133,9 +133,10 @@ export async function loadGwFile(
   gw: number,
   signal?: AbortSignal,
   fetchImpl: typeof fetch = fetch,
+  dir = 'data/gw',
 ): Promise<GwFileResult> {
   try {
-    const res = await fetchImpl(dataUrl(`data/gw/${gw}.json`), { signal, cache: 'no-cache' });
+    const res = await fetchImpl(dataUrl(`${dir}/${gw}.json`), { signal, cache: 'no-cache' });
     if (res.status === 404) return { state: 'missing' };
     if (!res.ok) return { state: 'error' };
     // vite dev/preview serve index.html with 200 for a missing file

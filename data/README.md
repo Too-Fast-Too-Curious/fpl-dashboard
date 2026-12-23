@@ -11,6 +11,7 @@ data/
   season/teams.json
   season/fixtures.json
   gw/{n}.json        # one file per gameweek
+  bot/{n}.json       # the bot team per gameweek, and index.json
 ```
 
 - `league.json`: league name, `max_gw`, `last_*` markers and each manager's per-GW `raw`/`hit`/`net`/`total` (plus optional fields, written only when known: `captain` = `{"el": <element id>, "points": <base GW points>}` and `tb` = `[captain pts, vice-captain pts, goals]`, the GW tie-break triple, base points without multiplier and goals by players who counted). Ranking order for a GW: net, then `tb` in that order (higher first; missing `tb` counts as `[0,0,0]`), then raw (smaller hit), then manager id. Until FPL confirms a GW (`finished` and `data_checked`, the same condition as the final message), its `raw`/`hit`/`net` come from the live standings in `gw/{n}.json` (FPL's own history lags during matches and gets the automatic substitutions only later) and `total` moves by the same difference; once confirmed, FPL history is used as is. Written by `fpl/export.py` (`write_league`); read by the web app. Formerly the root `data.json`.
@@ -24,6 +25,7 @@ data/
   `stripes`, live in `web/src/components/kits.ts`, not in this file.
 - `season/teams.json`: Premier League team ids, short names and codes. Written by the bot; read by the web app.
 - `season/fixtures.json`: season fixture list with kickoff times and difficulty, plus `deadlines`: FPL transfer deadline per GW as `{"<gw>": "<ISO UTC time>"}` (only GWs FPL gives a deadline for). Written by the bot (refreshed on the morning run); read by the web app (fixtures) and the schedule gate (kickoffs and deadlines).
+- `bot/{n}.json`: the team picked by the algorithm (`docs/bot-team.md`), in the shape of `gw/{n}.json` with one squad under manager id `0`, plus `bot`: `picked_at`, `deadline`, `formation`, `cost` (tenths of a million), `predicted`, `xp` and `costs` by element id, and `simulated: true` for gameweeks run on past data. Picks change only before the deadline; frozen once `final: true`. `bot/index.json` lists the gameweeks, newest first. Written by `fpl/botpicks.py`; read by the web app.
 - `gw/{n}.json`: one gameweek: fixtures, live rows, squads, transfers. Written by the bot; frozen once `final: true`; read by the web app.
   Each `players[]` row may carry `exp`, the points breakdown per fixture from the FPL live `explain`:
   `[{"fx": <fixture id>, "s": [[identifier, value, points], ...]}]`, e.g.

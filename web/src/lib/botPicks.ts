@@ -1,0 +1,95 @@
+import { useEffect, useState } from 'react';
+import { loadGwFile, type GwFile, type GwFileState } from './gwFile';
+import { dataUrl } from './paths';
+
+/** The bot team files (data/bot, written by fpl/botpicks.py) hold one squad under this manager id. */
+export const BOT_ID = 0;
+
+/** One row of data/bot/index.json, newest GW first. */
+export interface BotGw {
+  gw: number;
+  /** ISO UTC time. */
+  deadline: string;
+  predicted: number;
+  points: number;
+  final: boolean;
+  started: boolean;
+  /** The algorithm was run on past data: the bot did not exist yet. */
+  simulated: boolean;
+}
+
+/** The `bot` part of data/bot/{gw}.json; the rest has the shape of a GW file. */
+export interface BotInfo {
+  picked_at: string;
+  deadline: string;
+  formation: string;
+  /** Tenths of a million. */
+  cost: number;
+  predicted: number;
+  /** Expected points by element id. */
+  xp: Record<string, number>;
+  simulated?: boolean;
+}
+export type BotFile = GwFile & { bot: BotInfo };
+
+export function parseBotIndex(json: unknown): BotGw[] | null {
+  if (typeof json !== 'object' || json === null) return null;
+  const { schema_version: version, gws } = json as Record<string, unknown>;
+  if (version !== 1 || !Array.isArray(gws)) return null;
+  return (gws as BotGw[]).filter((g) => typeof g?.gw === 'number' && typeof g.deadline === 'string');
+}
+
+export function botInfo(file: GwFile): BotInfo | null {
+  const bot = (file as Partial<BotFile>).bot;
+  return bot && typeof bot.xp === 'object' && bot.xp !== null ? bot : null;
+}
+
+/** The GW to show: the one asked for when the bot has it, else the newest. */
+export function pickBotGw(gws: readonly BotGw[], wanted: number | null): BotGw | null {
+  return gws.find((g) => g.gw === wanted) ?? gws[0] ?? null;
+}
+
+type IndexState = { state: 'loading' | 'missing' | 'error' } | { state: 'ready'; gws: BotGw[] };
+
+/** Never throws. No file, or an empty one, is 'missing'. */
+export async function loadBotIndex(signal?: AbortSignal, fetchImpl: typeof fetch = fetch): Promise<IndexState> {
+  try {
+    const res = await fetchImpl(dataUrl('data/bot/index.json'), { signal, cache: 'no-cache' });
+    if (res.status === 404) return { state: 'missing' };
+    if (!res.ok) return { state: 'error' };
+    // vite dev/preview serve index.html with 200 for a missing file
+    if (!/json/i.test(res.headers?.get('content-type') ?? 'application/json')) return { state: 'missing' };
+    const gws = parseBotIndex(await res.json());
+    if (!gws) return { state: 'error' };
+    return gws.length ? { state: 'ready', gws } : { state: 'missing' };
+  } catch {
+    return { state: 'error' };
+  }
+}
+
+/** `key` is only a retry token: change it to load again. */
+export function useBotIndex(key: string): IndexState {
+  const [done, setDone] = useState<{ key: string; result: IndexState } | null>(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    void loadBotIndex(ctrl.signal).then((result) => {
+      if (!ctrl.signal.aborted) setDone({ key, result });
+    });
+    return () => ctrl.abort();
+  }, [key]);
+  // Keep the old list while a reload runs, so the panel does not flash.
+  return done ? done.result : { state: 'loading' };
+}
+
+export function useBotFile(gw: number | null, key: string): { state: GwFileState; file?: GwFile } {
+  const [done, setDone] = useState<{ gw: number; key: string; state: GwFileState; file?: GwFile } | null>(null);
+  useEffect(() => {
+    if (gw === null) return;
+    const ctrl = new AbortController();
+    void loadGwFile(gw, ctrl.signal, fetch, 'data/bot').then((r) => {
+      if (!ctrl.signal.aborted) setDone({ gw, key, ...r });
+    });
+    return () => ctrl.abort();
+  }, [gw, key]);
+  return done && done.gw === gw && (done.key === key || done.state === 'ready') ? done : { state: 'loading' };
+}
