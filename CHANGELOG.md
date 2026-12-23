@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Manager profile: tap a manager's picture to see the large portrait, season points, badges, coffee record,
+  personal records and a bar for every gameweek. Swipe or use the arrows to change manager; `?p=<id>` links to it.
+
 ## [1.6.3] - 2026-12-24
 
 ### Changed

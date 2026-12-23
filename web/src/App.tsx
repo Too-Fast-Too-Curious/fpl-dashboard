@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode, type TouchEvent } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { clampGw, completedGw, formGuide, isLiveGw, rankGameweek, seasonSummary, type LeagueData } from './lib/league';
 import { funFacts } from './lib/funFacts';
+import { buildProfiles } from './lib/profile';
 import { useLocale, useT } from './i18n/I18nProvider';
 import { formatUpdated } from './i18n/format';
 import type { Supporters } from './lib/supporters';
@@ -10,11 +11,13 @@ import { useLeagueData } from './lib/useLeagueData';
 import { useMediaQuery } from './lib/useMediaQuery';
 import { useSeasonCalendar } from './lib/fixturesSeason';
 import { gwCeiling, gwStep, shouldDropManager, tabChange } from './lib/urlParams';
+import { useSwipe } from './lib/useSwipe';
 import { useUrlState, type Tab } from './lib/useUrlState';
 import { FixturesTab } from './components/FixturesTab';
 import { GwStepper } from './components/GwStepper';
 import { Header } from './components/Header';
 import { APP_VERSION, RELEASE_URL } from './lib/version';
+import { ProfileSheet } from './components/ProfileSheet';
 import { SquadSheet } from './components/SquadSheet';
 import { SeasonPanel } from './components/SeasonPanel';
 import { FunFacts } from './components/FunFacts';
@@ -122,6 +125,7 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
   const season = useMemo(() => seasonSummary(data), [data]);
   const form = useMemo(() => formGuide(data), [data]);
   const facts = useMemo(() => funFacts(data), [data]);
+  const profiles = useMemo(() => buildProfiles(data), [data]);
   const liveForSeason = data.max_gw > doneGw ? doneGw + 1 : null;
   // The week table shows how many players have kicked off and the chip from the GW file;
   // refetched whenever the league data is reloaded.
@@ -137,6 +141,8 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
   };
   const swipe = useSwipe((dir) => setGw(gw + dir, data.max_gw));
 
+  const openProfile = (id: number) => setUrl({ p: id });
+
   const week = (
     <WeekPanel
       gw={gw}
@@ -145,6 +151,7 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
       finishedCount={finishedCount}
       supporters={supporters}
       onOpen={(id) => setUrl({ m: id })}
+      onProfile={openProfile}
       progress={progress}
       leagueName={data.league_name}
     />
@@ -164,7 +171,7 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
   );
   const seasonPanel = (
     <>
-      <SeasonPanel rows={season} completedGw={doneGw} liveGw={liveForSeason} form={form} supporters={supporters} />
+      <SeasonPanel rows={season} completedGw={doneGw} liveGw={liveForSeason} form={form} supporters={supporters} onProfile={openProfile} />
       <FunFacts facts={facts} completedGw={doneGw} />
     </>
   );
@@ -183,6 +190,8 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
   }, [url.m, managerIds, dropManager]);
 
   const sheetRow = url.m === null ? undefined : weekRows.find((r) => r.id === url.m);
+
+  const showProfile = !sheetRow && url.p !== null && managerIds.includes(url.p);
 
   const panels: Record<Tab, ReactNode> = { week, fixtures: fixturesPanel, season: seasonPanel, chart, bot: botPanel };
 
@@ -239,26 +248,17 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
         </>
       )}
       {sheetRow && <SquadSheet key={sheetRow.id} gw={dataGw} row={sheetRow} supporters={supporters} onClose={closeSheet} />}
+      {showProfile && (
+        <ProfileSheet
+          profiles={profiles}
+          id={url.p!}
+          gw={dataGw}
+          supporters={supporters}
+          onChange={(id) => setUrl({ p: id }, true)}
+          onSquad={(id) => setUrl({ p: null, m: id })}
+          onClose={closeSheet}
+        />
+      )}
     </Shell>
   );
-}
-
-/** Horizontal swipe: left = next GW, right = previous GW. Ignores mostly-vertical gestures. */
-function useSwipe(onSwipe: (dir: 1 | -1) => void) {
-  const start = useRef<{ x: number; y: number } | null>(null);
-  return {
-    onTouchStart: (e: TouchEvent) => {
-      const t = e.touches[0];
-      start.current = t ? { x: t.clientX, y: t.clientY } : null;
-    },
-    onTouchEnd: (e: TouchEvent) => {
-      const s = start.current;
-      const t = e.changedTouches[0];
-      start.current = null;
-      if (!s || !t) return;
-      const dx = t.clientX - s.x;
-      const dy = t.clientY - s.y;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) onSwipe(dx < 0 ? 1 : -1);
-    },
-  };
 }

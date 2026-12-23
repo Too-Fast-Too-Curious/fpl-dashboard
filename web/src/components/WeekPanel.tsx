@@ -5,6 +5,7 @@ import { clubFor, type Supporters } from '../lib/supporters';
 import { chipName, type WeekProgress } from '../lib/weekProgress';
 import { ClubTag } from './ClubShirt';
 import { ManagerIcon } from './ManagerIcon';
+import { ProfileButton } from './ProfileButton';
 import { ShareButton } from './ShareButton';
 import { TopOfWeek } from './TopOfWeek';
 import { zoneText, ZONE_ORDER } from './zones';
@@ -17,17 +18,19 @@ interface Props {
   supporters: Supporters;
   /** Open the squad sheet for a manager. */
   onOpen: (managerId: number) => void;
+  /** Open a manager's profile. */
+  onProfile: (managerId: number) => void;
   /** From the GW file: players who have kicked off and the chip, per manager id; null until it loads. */
   progress?: ReadonlyMap<number, WeekProgress> | null;
   /** League name for the shareable image; without it the share button is not shown. */
   leagueName?: string;
 }
 
-export function WeekPanel({ gw, rows, live, finishedCount, supporters, onOpen, progress, leagueName }: Props) {
+export function WeekPanel({ gw, rows, live, finishedCount, supporters, onOpen, onProfile, progress, leagueName }: Props) {
   const t = useT();
   return (
     <section className="panel" aria-labelledby="week-heading">
-      <TopOfWeek gw={gw} top={topOfWeek(rows)} live={live} supporters={supporters} />
+      <TopOfWeek gw={gw} top={topOfWeek(rows)} live={live} supporters={supporters} onProfile={onProfile} />
       <div className="week-title-row">
         <h2 id="week-heading" className="panel-title">
           {t('week.title', { gw })} <span className="card-sub">{t('week.sort_note')}</span>
@@ -108,6 +111,7 @@ export function WeekPanel({ gw, rows, live, finishedCount, supporters, onOpen, p
                         {r.net}
                       </span>
                     </button>
+                    <ProfileButton id={r.id} team={r.team_name} onProfile={onProfile} />
                   </li>
                 );
               })}

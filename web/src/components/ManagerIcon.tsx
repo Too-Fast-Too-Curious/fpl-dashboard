@@ -19,7 +19,7 @@ export function ManagerIcon({ id, supporters, size = 42 }: Props) {
 }
 
 /**
- * Large portrait for the "Top of the week" card: a coffee-drinking loop over its first frame, which is
+ * Large portrait for the "Top of the week" card and the profile: a coffee-drinking loop over its first frame, which is
  * small and shows while the loop downloads. Under prefers-reduced-motion only the first frame. An animated WebP, not a video, because phones can block video autoplay
  * (for example iOS Low Power Mode).
  */

@@ -3,6 +3,7 @@ import { useT } from '../i18n/I18nProvider';
 import type { RankedRow } from '../lib/league';
 import { clubFor, type Supporters } from '../lib/supporters';
 import { ManagerFull } from './ManagerIcon';
+import { ProfileButton } from './ProfileButton';
 
 interface Props {
   gw: number;
@@ -10,10 +11,12 @@ interface Props {
   top: RankedRow[];
   live: boolean;
   supporters: Supporters;
+  /** Open a manager's profile. */
+  onProfile: (managerId: number) => void;
 }
 
 /** "Top of the week" card: rank-1 manager of the selected GW with a large moving portrait. */
-export function TopOfWeek({ gw, top, live, supporters }: Props) {
+export function TopOfWeek({ gw, top, live, supporters, onProfile }: Props) {
   const t = useT();
   const first = top[0];
   if (!first) return null;
@@ -45,6 +48,7 @@ export function TopOfWeek({ gw, top, live, supporters }: Props) {
       </p>
       {/* key: a cartoon without a portrait replays its cheer when the GW changes */}
       <ManagerFull key={gw} id={first.id} supporters={supporters} />
+      <ProfileButton id={first.id} team={first.team_name} onProfile={onProfile} />
     </section>
   );
 }
