@@ -6,6 +6,7 @@ from itertools import combinations
 from fpl import botteam as b
 
 GW = 7
+MANAGERS = 1000000
 
 
 def _league(seed=1, per_club=12, clubs=20):
@@ -20,14 +21,16 @@ def _league(seed=1, per_club=12, clubs=20):
                 "id": len(elements) + 1, "web_name": "Player %d" % (len(elements) + 1),
                 "team": team, "element_type": pos, "status": "a",
                 "chance_of_playing_next_round": None,
-                "now_cost": 40 + int(quality * (20 if pos < 3 else 90)), "_q": quality})
+                "now_cost": 40 + int(quality * (20 if pos < 3 else 90)), "_q": quality,
+                "selected_by_percent": "%.1f" % (quality * 30),
+                "transfers_in_event": 100, "transfers_out_event": 100})
     fixtures = []
     for gw in range(1, GW + 1):
         order = list(range(1, clubs + 1))
         rnd.shuffle(order)
         fixtures += [{"event": gw, "team_h": order[i], "team_a": order[i + 1]}
                      for i in range(0, clubs, 2)]
-    live = {gw: {e["id"]: _stats(e, rnd) for e in elements} for gw in range(1, GW)}
+    live = {gw: {e["id"]: _stats(e, rnd) for e in elements} for gw in range(1, GW, MANAGERS)}
     for e in elements:
         del e["_q"]
     return elements, fixtures, live
@@ -51,22 +54,22 @@ class PickTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.elements, cls.fixtures, cls.live = _league()
-        cls.team = b.pick(cls.elements, cls.fixtures, cls.live, GW)
+        cls.team = b.pick(cls.elements, cls.fixtures, cls.live, GW, MANAGERS)
 
     def pool(self, **kw):
         """Ids the bot may choose from."""
         return {p["el"] for p in b.candidates(kw.get("elements", self.elements),
                                               kw.get("fixtures", self.fixtures),
-                                              kw.get("live", self.live), GW)}
+                                              kw.get("live", self.live), GW, MANAGERS)}
 
     def pick(self, **kw):
         return b.pick(kw.get("elements", self.elements), kw.get("fixtures", self.fixtures),
-                      kw.get("live", self.live), GW)
+                      kw.get("live", self.live), GW, MANAGERS)
 
     def test_team_is_legal_for_many_leagues(self):
         for seed in range(2, 5):
             with self.subTest(seed=seed):
-                team = b.pick(*_league(seed), GW)
+                team = b.pick(*_league(seed), GW, MANAGERS)
                 self.assertEqual(b.broken_rules(team), [])
                 squad = team["starters"] + team["bench"]
                 self.assertLessEqual(team["cost"], 1000)
@@ -106,8 +109,8 @@ class PickTest(unittest.TestCase):
     def test_results_of_the_gw_itself_are_ignored(self):
         live = dict(self.live)
         live[GW] = {e["id"]: {"minutes": 90, "total_points": 99} for e in self.elements}
-        self.assertEqual(b.candidates(self.elements, self.fixtures, live, GW),
-                         b.candidates(self.elements, self.fixtures, self.live, GW))
+        self.assertEqual(b.candidates(self.elements, self.fixtures, live, GW, MANAGERS),
+                         b.candidates(self.elements, self.fixtures, self.live, GW, MANAGERS))
 
     def test_no_legal_team(self):
         self.assertIsNone(self.pick(elements=self.elements[:40]))
@@ -120,13 +123,25 @@ class ScoreTest(unittest.TestCase):
 
     def scores(self, elements=None, fixtures=None):
         return {p["el"]: p["score"] for p in b.candidates(
-            elements or self.elements, fixtures or self.fixtures, self.live, GW)}
+            elements or self.elements, fixtures or self.fixtures, self.live, GW, MANAGERS)}
 
     def test_75_percent_chance_scales_the_score(self):
         el, full = next((k, v) for k, v in self.scores().items() if v > 2)
         elements = [dict(e, status="d", chance_of_playing_next_round=75)
                     if e["id"] == el else e for e in self.elements]
         self.assertAlmostEqual(self.scores(elements)[el], full * 0.75, places=2)
+
+    def test_a_player_managers_sell_scores_less(self):
+        before = self.scores()
+        el = max(before, key=before.get)
+        elements = [dict(e, transfers_out_event=60000) if e["id"] == el else e
+                    for e in self.elements]
+        self.assertLess(self.scores(elements)[el], before[el])
+
+    def test_missing_crowd_numbers_do_not_break_the_pick(self):
+        elements = [{k: v for k, v in e.items() if "transfers" not in k and "selected" not in k}
+                    for e in self.elements]
+        self.assertEqual(len(self.scores(elements)), len(self.scores()))
 
     def test_double_gameweek_scores_more(self):
         first = next(f for f in self.fixtures if f["event"] == GW)
@@ -163,7 +178,7 @@ class SquadTest(unittest.TestCase):
                 self.assertEqual(squad and b._value(squad), best)
 
     def test_broken_rules_names_each_problem(self):
-        team = b.pick(*_league(), GW)
+        team = b.pick(*_league(), GW, MANAGERS)
         self.assertEqual(b.broken_rules(team), [])
 
         def broken(change):

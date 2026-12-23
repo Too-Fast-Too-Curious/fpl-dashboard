@@ -21,6 +21,10 @@ Each player gets a score per match from what was known before the deadline:
 | `cs` | Chance of a clean sheet |
 | `conceded` | Goals the opponent is expected to score |
 | `mins`, `last` | Minutes played recently and in the last gameweek |
+| `owned` | How many FPL managers own the player |
+| `trend`, `sold` | Whether managers are buying or selling the player this gameweek |
+
+Managers sell injured players, so the transfer inputs also carry team news.
 
 The score is multiplied by FPL's chance of playing. Players who are injured, suspended or at 50% or
 less are left out, and so are players whose club has no match.
@@ -30,27 +34,33 @@ less are left out, and so are players whose club has no match.
 Average points a week, with automatic substitutions and the vice-captain rule. The first version
 scored players by form (80%) and season average (20%), adjusted for fixture difficulty.
 
-| Season | Weeks | First version | Current |
-| --- | --- | --- | --- |
-| 2022-23 | 36 | 63.3 | 64.1 |
-| 2023-24 | 37 | 57.8 | 62.7 |
-| 2024-25 | 37 | 61.6 | 66.2 |
-| 2025-26 (not used to choose inputs) | 37 | 55.5 | 61.2 |
-| 2026-27 GW2-10 (not used to choose inputs) | 9 | 56.0 | 60.2 |
+| Season | Weeks | First version | Without transfers | Current |
+| --- | --- | --- | --- | --- |
+| 2022-23 | 36 | 63.3 | 64.1 | 65.4 |
+| 2023-24 | 37 | 57.8 | 62.7 | 63.5 |
+| 2024-25 | 37 | 61.6 | 66.2 | 67.4 |
+| 2025-26 | 37 | 55.5 | 61.2 | 62.5 |
+| 2026-27 GW2-16 (not used to choose inputs) | 15 | not run | 60.3 | 59.8 |
 
-On the two seasons kept aside, the gain is 5.5 points a week (standard error 2.2). For every row,
-the weights were fitted on other seasons only. The weights in the code are fitted on all five.
+Over the four full seasons the current version scores 5.2 points a week more than the first
+(standard error 1.3). In each row the weights were fitted on other seasons only; the weights in the
+code are fitted on the four full seasons. FPL's average manager scored 53.9 a week in 2026-27
+GW2-16.
+
+Tried and not used, because they did not help reliably: last season's statistics, player price and
+recent form. A tree-based machine-learning model scored about the same as the current version.
 
 Limits:
 
 - Past injury news is not in the data, so the backtest picks some players who were injured.
+- Transfers in the backtest are final counts; the bot will see them a few hours before the deadline.
 - FPL's `ep_next` is not used, because its saved past values may include information from after the
   matches.
 - One week varies far more than the gain, so the bot will still lose often.
 - GW1 gives no team: there are no minutes to work from.
 
-Against an exact solver on 12 past gameweeks, the squad search found the best squad in most weeks
-and was never more than 0.15 expected points short.
+Google OR-Tools, an exact solver, found the same squad or one at most 0.4 expected points better on
+GW2-16 of 2026-27 (checked before the transfer inputs were added). Better predictions matter more than a better search.
 
-Data: [vaastav/Fantasy-Premier-League](https://github.com/vaastav/Fantasy-Premier-League) (MIT). It
-is not copied into this repository.
+Data: [vaastav/Fantasy-Premier-League](https://github.com/vaastav/Fantasy-Premier-League) (MIT)
+and the FPL API for 2026-27 GW2-16. It is not copied into this repository.

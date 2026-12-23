@@ -2,7 +2,8 @@
 
 The same input always gives the same team. ``elements`` and ``fixtures`` are FPL API rows
 (``bootstrap-static`` and all of the season's ``fixtures/``); ``live_by_gw`` is
-``{gw: {element id: stats}}`` from ``event/{gw}/live`` for the finished GWs.
+``{gw: {element id: stats}}`` from ``event/{gw}/live`` for the finished GWs; ``managers`` is
+``total_players`` from ``bootstrap-static``.
 
 Player score (points expected per match, added up over the GW's matches): a straight-line
 formula per position (``_WEIGHTS``) over inputs known before the deadline:
@@ -12,6 +13,9 @@ formula per position (``_WEIGHTS``) over inputs known before the deadline:
 - ``cs``: clean-sheet points times the chance of a clean sheet, times ``mins``
 - ``conceded``: goals the opponent is expected to score, times ``mins``
 - ``mins`` / ``last``: share of the minutes played recently / in the last GW
+- ``owned``: square root of the share of FPL managers who own the player
+- ``trend`` / ``sold``: transfers in minus out this GW per owner (capped) / the selling part
+  only, times ``mins``. Managers sell injured players, so this carries team news.
 The weights were fitted on past seasons (method and results in docs/bot-team.md). FPL's own
 ``ep_next`` is not used: its past values were not saved before the deadline, so it could not
 be tested. The score is then multiplied by the chance of playing.
@@ -47,13 +51,13 @@ _HOME = 0.1        # home teams score this share more, away teams this share les
 _TEAM_GWS = 14     # GWs that count for a club's strength
 _TEAM_PRIOR = 5    # matches of an average club mixed in, so early results do not dominate
 _MEAN_GOALS = 1.4  # before any match is played
-FEATURES = ("avg", "attack", "cs", "conceded", "mins", "last")
-# {position: (base, weights in FEATURES order)}, fitted on 2022-23 to 2026-27 GW10.
+FEATURES = ("avg", "attack", "cs", "conceded", "mins", "last", "owned", "trend", "sold")
+# {position: (base, weights in FEATURES order)}, fitted on 2022-23 to 2025-26.
 _WEIGHTS = {
-    GK: (0.161, (0.069, 0.0, 0.209, -0.523, 1.577, 1.712)),
-    DEF: (0.553, (0.219, 1.098, -0.303, -1.317, 2.254, 1.151)),
-    MID: (0.743, (0.228, 0.972, 1.521, -0.368, 0.028, 1.236)),
-    FWD: (0.914, (0.286, 0.559, 0.0, -0.734, 0.664, 1.712)),
+    GK: (0.029, (-0.106, 0.0, 0.29, -0.378, 1.854, 1.385, 1.857, 2.516, -2.784)),
+    DEF: (0.468, (0.039, 0.788, -0.382, -1.313, 3.091, 0.803, 1.88, 1.965, -5.021)),
+    MID: (0.613, (0.038, 0.787, 1.126, -0.339, 1.0, 0.925, 2.516, 1.55, -3.794)),
+    FWD: (0.709, (0.019, 0.289, 0.0, -0.495, 1.708, 1.24, 2.55, 2.128, -2.854)),
 }
 _OUT = ("i", "s", "u", "n")
 _STARTS = 3  # greedy squads that go through the swap search
@@ -149,7 +153,16 @@ def _player_history(element, live_by_gw, matches):
             "xa": sum(v * w for v, w in zip(xa, weights)) * per_90}
 
 
-def features(elements, fixtures, live_by_gw, gw):
+def _crowd(element, managers):
+    """(owned, trend, sold) from FPL's ownership and this GW's transfers."""
+    owners = _num(element.get("selected_by_percent")) / 100
+    net = _num(element.get("transfers_in_event")) - _num(element.get("transfers_out_event"))
+    # 0.2% extra owners, so a handful of transfers of an unknown player means little.
+    change = net / managers / (owners + 0.002) if managers else 0.0
+    return math.sqrt(owners), max(-0.3, min(change, 0.3)), max(0.0, min(-change, 0.5))
+
+
+def features(elements, fixtures, live_by_gw, gw, managers):
     """[(element, [one dict of ``FEATURES`` per match in ``gw``])] for players with minutes."""
     live_by_gw = {g: rows for g, rows in live_by_gw.items() if g < gw}
     matches = _matches(fixtures, live_by_gw)
@@ -167,6 +180,7 @@ def features(elements, fixtures, live_by_gw, gw):
         if past is None:
             continue
         pos, mins, rows = e["element_type"], past["mins"], []
+        owned, trend, sold = _crowd(e, managers)
         for rival, side in games[e["team"]]:
             against = (mean * attack.get(rival, 1.0) * defence.get(e["team"], 1.0)
                        * (1 - side * _HOME))
@@ -178,6 +192,9 @@ def features(elements, fixtures, live_by_gw, gw):
                 "conceded": against * mins,
                 "mins": mins,
                 "last": past["last"],
+                "owned": owned,
+                "trend": trend,
+                "sold": sold * mins,
             })
         out.append((e, rows))
     return out
@@ -191,10 +208,10 @@ def expected_points(element, rows):
     return round(total * chance(element) / 100, 3)
 
 
-def candidates(elements, fixtures, live_by_gw, gw):
+def candidates(elements, fixtures, live_by_gw, gw, managers):
     """Players the bot may pick, best first."""
     out = []
-    for e, rows in features(elements, fixtures, live_by_gw, gw):
+    for e, rows in features(elements, fixtures, live_by_gw, gw, managers):
         if chance(e) < MIN_CHANCE or e.get("removed") or e.get("can_select") is False:
             continue
         out.append({"el": e["id"], "name": e["web_name"], "team": e["team"],
@@ -368,9 +385,9 @@ def broken_rules(team):
     return [name for name, ok in checks.items() if not ok]
 
 
-def pick(elements, fixtures, live_by_gw, gw):
+def pick(elements, fixtures, live_by_gw, gw, managers):
     """The bot's team for ``gw``, or None when no legal team can be made."""
-    squad = best_squad(candidates(elements, fixtures, live_by_gw, gw))
+    squad = best_squad(candidates(elements, fixtures, live_by_gw, gw, managers))
     if squad is None:
         return None
     starters, bench = lineup(squad)
