@@ -1,0 +1,1163 @@
+{
+  "type": "flex",
+  "altText": "🤖 บอทจัดทีม GW16 · กัปตัน Player 10 · คาดการณ์ 60.0 แต้ม · เดดไลน์ อา. 20 ธ.ค. 01:30",
+  "contents": {
+    "type": "bubble",
+    "size": "giga",
+    "header": {
+      "type": "box",
+      "layout": "vertical",
+      "contents": [
+        {
+          "type": "box",
+          "layout": "horizontal",
+          "contents": [
+            {
+              "type": "text",
+              "text": "🤖 บอทจัดทีม GW16",
+              "size": "md",
+              "color": "#FFFFFF",
+              "weight": "bold",
+              "flex": 1
+            },
+            {
+              "type": "text",
+              "text": "60.0 แต้ม",
+              "size": "md",
+              "color": "#FACC15",
+              "weight": "bold",
+              "flex": 0
+            }
+          ],
+          "alignItems": "center"
+        },
+        {
+          "type": "text",
+          "text": "⏰ อา. 20 ธ.ค. 01:30 · 3-5-2 · £99.8m",
+          "size": "xs",
+          "color": "#CBD5E1",
+          "margin": "xs"
+        }
+      ],
+      "backgroundColor": "#0B1F33",
+      "paddingAll": "12px"
+    },
+    "body": {
+      "type": "box",
+      "layout": "vertical",
+      "contents": [
+        {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "contents": [
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "ARS",
+                              "size": "xxs",
+                              "color": "#FFFFFF",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#EF0107",
+                          "borderWidth": "1px",
+                          "borderColor": "#FFFFFF"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 1",
+                      "size": "xxs",
+                      "color": "#FFFFFF",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "LEE (H), LEE (A)",
+                      "size": "xxs",
+                      "color": "#CDE8D6",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "3.0",
+                      "size": "xxs",
+                      "color": "#FACC15",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "contents": [
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "LEE",
+                              "size": "xxs",
+                              "color": "#1D428A",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#FFFFFF",
+                          "borderWidth": "1px",
+                          "borderColor": "#FFFFFF"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 2",
+                      "size": "xxs",
+                      "color": "#FFFFFF",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "ARS (A), ARS (H)",
+                      "size": "xxs",
+                      "color": "#CDE8D6",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "3.3",
+                      "size": "xxs",
+                      "color": "#FACC15",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "ZZZ",
+                              "size": "xxs",
+                              "color": "#FFFFFF",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#6B7280",
+                          "borderWidth": "1px",
+                          "borderColor": "#FFFFFF"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 3",
+                      "size": "xxs",
+                      "color": "#FFFFFF",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "-",
+                      "size": "xxs",
+                      "color": "#CDE8D6",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "3.6",
+                      "size": "xxs",
+                      "color": "#FACC15",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "ARS",
+                              "size": "xxs",
+                              "color": "#FFFFFF",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#EF0107",
+                          "borderWidth": "1px",
+                          "borderColor": "#FFFFFF"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 4",
+                      "size": "xxs",
+                      "color": "#FFFFFF",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "LEE (H), LEE (A)",
+                      "size": "xxs",
+                      "color": "#CDE8D6",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "3.9",
+                      "size": "xxs",
+                      "color": "#FACC15",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "contents": [
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "LEE",
+                              "size": "xxs",
+                              "color": "#1D428A",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#FFFFFF",
+                          "borderWidth": "1px",
+                          "borderColor": "#FFFFFF"
+                        },
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "V",
+                              "size": "xxs",
+                              "color": "#111111",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "position": "absolute",
+                          "offsetTop": "0px",
+                          "offsetEnd": "0px",
+                          "width": "16px",
+                          "height": "16px",
+                          "cornerRadius": "8px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#CBD5E1"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 5",
+                      "size": "xxs",
+                      "color": "#FFFFFF",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "ARS (A), ARS (H)",
+                      "size": "xxs",
+                      "color": "#CDE8D6",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "4.2",
+                      "size": "xxs",
+                      "color": "#FACC15",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "ZZZ",
+                              "size": "xxs",
+                              "color": "#FFFFFF",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#6B7280",
+                          "borderWidth": "1px",
+                          "borderColor": "#FFFFFF"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 6",
+                      "size": "xxs",
+                      "color": "#FFFFFF",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "-",
+                      "size": "xxs",
+                      "color": "#CDE8D6",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "4.5",
+                      "size": "xxs",
+                      "color": "#FACC15",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "ARS",
+                              "size": "xxs",
+                              "color": "#FFFFFF",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#EF0107",
+                          "borderWidth": "1px",
+                          "borderColor": "#FFFFFF"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 7",
+                      "size": "xxs",
+                      "color": "#FFFFFF",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "LEE (H), LEE (A)",
+                      "size": "xxs",
+                      "color": "#CDE8D6",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "4.8",
+                      "size": "xxs",
+                      "color": "#FACC15",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "LEE",
+                              "size": "xxs",
+                              "color": "#1D428A",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#FFFFFF",
+                          "borderWidth": "1px",
+                          "borderColor": "#FFFFFF"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 8",
+                      "size": "xxs",
+                      "color": "#FFFFFF",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "ARS (A), ARS (H)",
+                      "size": "xxs",
+                      "color": "#CDE8D6",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "5.1",
+                      "size": "xxs",
+                      "color": "#FACC15",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "ZZZ",
+                              "size": "xxs",
+                              "color": "#FFFFFF",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#6B7280",
+                          "borderWidth": "1px",
+                          "borderColor": "#FFFFFF"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 9",
+                      "size": "xxs",
+                      "color": "#FFFFFF",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "-",
+                      "size": "xxs",
+                      "color": "#CDE8D6",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "5.4",
+                      "size": "xxs",
+                      "color": "#FACC15",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "contents": [
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "ARS",
+                              "size": "xxs",
+                              "color": "#FFFFFF",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#EF0107",
+                          "borderWidth": "1px",
+                          "borderColor": "#FFFFFF"
+                        },
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "C",
+                              "size": "xxs",
+                              "color": "#111111",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "position": "absolute",
+                          "offsetTop": "0px",
+                          "offsetEnd": "0px",
+                          "width": "16px",
+                          "height": "16px",
+                          "cornerRadius": "8px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#FACC15"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 10",
+                      "size": "xxs",
+                      "color": "#FFFFFF",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "LEE (H), LEE (A)",
+                      "size": "xxs",
+                      "color": "#CDE8D6",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "5.7 ×2",
+                      "size": "xxs",
+                      "color": "#FACC15",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "LEE",
+                              "size": "xxs",
+                              "color": "#1D428A",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#FFFFFF",
+                          "borderWidth": "1px",
+                          "borderColor": "#FFFFFF"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 11",
+                      "size": "xxs",
+                      "color": "#FFFFFF",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "ARS (A), ARS (H)",
+                      "size": "xxs",
+                      "color": "#CDE8D6",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "6.0",
+                      "size": "xxs",
+                      "color": "#FACC15",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                }
+              ]
+            }
+          ],
+          "backgroundColor": "#0C6334",
+          "paddingAll": "6px",
+          "paddingTop": "8px",
+          "paddingBottom": "10px",
+          "spacing": "md"
+        },
+        {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "text",
+              "text": "ตัวสำรอง",
+              "size": "xxs",
+              "color": "#6B7280",
+              "weight": "bold",
+              "align": "center"
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "contents": [
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "ZZZ",
+                              "size": "xxs",
+                              "color": "#FFFFFF",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#6B7280",
+                          "borderWidth": "1px",
+                          "borderColor": "#9CA3AF"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 12",
+                      "size": "xxs",
+                      "color": "#111827",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "-",
+                      "size": "xxs",
+                      "color": "#6B7280",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "6.3",
+                      "size": "xxs",
+                      "color": "#111827",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "ARS",
+                              "size": "xxs",
+                              "color": "#FFFFFF",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#EF0107",
+                          "borderWidth": "1px",
+                          "borderColor": "#9CA3AF"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 13",
+                      "size": "xxs",
+                      "color": "#111827",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "LEE (H), LEE (A)",
+                      "size": "xxs",
+                      "color": "#6B7280",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "6.6",
+                      "size": "xxs",
+                      "color": "#111827",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "LEE",
+                              "size": "xxs",
+                              "color": "#1D428A",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#FFFFFF",
+                          "borderWidth": "1px",
+                          "borderColor": "#9CA3AF"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 14",
+                      "size": "xxs",
+                      "color": "#111827",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "ARS (A), ARS (H)",
+                      "size": "xxs",
+                      "color": "#6B7280",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "6.9",
+                      "size": "xxs",
+                      "color": "#111827",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                },
+                {
+                  "type": "box",
+                  "layout": "vertical",
+                  "contents": [
+                    {
+                      "type": "box",
+                      "layout": "vertical",
+                      "contents": [
+                        {
+                          "type": "box",
+                          "layout": "vertical",
+                          "contents": [
+                            {
+                              "type": "text",
+                              "text": "ZZZ",
+                              "size": "xxs",
+                              "color": "#FFFFFF",
+                              "align": "center",
+                              "adjustMode": "shrink-to-fit",
+                              "weight": "bold"
+                            }
+                          ],
+                          "width": "36px",
+                          "height": "26px",
+                          "cornerRadius": "7px",
+                          "justifyContent": "center",
+                          "backgroundColor": "#6B7280",
+                          "borderWidth": "1px",
+                          "borderColor": "#9CA3AF"
+                        }
+                      ],
+                      "width": "50px",
+                      "paddingTop": "4px",
+                      "alignItems": "center"
+                    },
+                    {
+                      "type": "text",
+                      "text": "Player 15",
+                      "size": "xxs",
+                      "color": "#111827",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "text",
+                      "text": "-",
+                      "size": "xxs",
+                      "color": "#6B7280",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit"
+                    },
+                    {
+                      "type": "text",
+                      "text": "7.2",
+                      "size": "xxs",
+                      "color": "#111827",
+                      "align": "center",
+                      "adjustMode": "shrink-to-fit",
+                      "weight": "bold"
+                    }
+                  ],
+                  "flex": 1,
+                  "alignItems": "center"
+                }
+              ]
+            }
+          ],
+          "backgroundColor": "#F4F5F7",
+          "paddingAll": "6px",
+          "paddingTop": "8px"
+        }
+      ],
+      "paddingAll": "0px"
+    },
+    "footer": {
+      "type": "box",
+      "layout": "vertical",
+      "contents": [
+        {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            {
+              "type": "text",
+              "text": "📊 ดูทีมบนเว็บ",
+              "size": "sm",
+              "color": "#FFFFFF",
+              "weight": "bold",
+              "align": "center"
+            }
+          ],
+          "backgroundColor": "#0B1F33",
+          "cornerRadius": "8px",
+          "paddingAll": "8px",
+          "action": {
+            "type": "uri",
+            "label": "📊 ดูทีมบนเว็บ",
+            "uri": "https://too-fast-too-curious.github.io/fpl-dashboard/?gw=16&tab=bot&openExternalBrowser=1"
+          }
+        }
+      ],
+      "backgroundColor": "#F4F5F7",
+      "paddingAll": "10px",
+      "paddingTop": "4px"
+    }
+  }
+}
