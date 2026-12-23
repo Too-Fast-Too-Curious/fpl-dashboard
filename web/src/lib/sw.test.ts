@@ -16,11 +16,12 @@ interface Helpers {
   cacheable: (res: unknown) => boolean;
   assetUrls: (html: string, scope: string) => string[];
   isDataKey: (key: string, scope: string) => boolean;
+  keepKey: (key: string, scope: string, code: string) => boolean;
 }
 
 const body = /\/\* helpers:start \*\/([\s\S]*?)\/\* helpers:end \*\//.exec(source)?.[1] ?? '';
 const helpers = new Function(
-  `${body}; return { FALLBACK_HEADER, cacheName, versionFrom, route, cacheable, assetUrls, isDataKey };`,
+  `${body}; return { FALLBACK_HEADER, cacheName, versionFrom, route, cacheable, assetUrls, isDataKey, keepKey };`,
 )() as Helpers;
 
 const ORIGIN = 'https://example.test';
@@ -119,5 +120,15 @@ describe('service worker helpers', () => {
     expect(helpers.isDataKey(`${SCOPE}data/gw/3.json`, SCOPE)).toBe(true);
     expect(helpers.isDataKey(`${SCOPE}assets/index-AbC123.js`, SCOPE)).toBe(false);
     expect(helpers.isDataKey(`${ORIGIN}/other-site/data/league.json`, SCOPE)).toBe(false);
+  });
+
+  it('keeps data and the pictures the new build still uses when the version changes', () => {
+    const code = 'const a="/fpl-dashboard/assets/101-coffee-AbC123.webp";';
+    const keep = (path: string) => helpers.keepKey(path, SCOPE, code);
+    expect(keep(`${SCOPE}data/gw/3.json`)).toBe(true);
+    expect(keep(`${SCOPE}assets/101-coffee-AbC123.webp`)).toBe(true);
+    expect(keep(`${SCOPE}assets/101-coffee-Old999.webp`)).toBe(false);
+    expect(keep(`${SCOPE}assets/index-AbC123.js`)).toBe(false);
+    expect(keep(`${ORIGIN}/other-site/assets/101-coffee-AbC123.webp`)).toBe(false);
   });
 });

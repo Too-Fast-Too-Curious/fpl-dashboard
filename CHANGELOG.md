@@ -7,6 +7,14 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.6.3] - 2026-12-24
+
+### Changed
+
+- "Top of the week" card: the still portrait shows at once while the coffee animation downloads.
+- After an update, the app keeps the saved portraits and animations that did not change instead of
+  downloading them again.
+
 ## [1.6.2] - 2026-12-24
 
 ### Fixed
@@ -243,7 +251,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.2...HEAD
+[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.3...HEAD
+[1.6.3]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.2...v1.6.3
 [1.6.2]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.5.0...v1.6.0

@@ -41,6 +41,11 @@ describe('ManagerIcon', () => {
     expect(container.querySelector('img')!.getAttribute('src')).toContain(`${ids[0]}-coffee`);
   });
 
+  it('shows the still portrait behind the animation while it downloads', () => {
+    const img = render(<ManagerFull id={ids[0]!} supporters={NONE} />).container.querySelector('img')!;
+    expect(img.style.backgroundImage).toContain(`${ids[0]}-full`);
+  });
+
   it('shows only the still portrait under prefers-reduced-motion', () => {
     stubReducedMotion(true);
     const { container } = render(<ManagerFull id={ids[0]!} supporters={NONE} />);
