@@ -1823,10 +1823,10 @@
           ]
         },
         "17": {
-          "raw": 13,
+          "raw": 15,
           "hit": 0,
-          "net": 13,
-          "total": 883,
+          "net": 15,
+          "total": 885,
           "captain": {
             "el": 40,
             "points": 0
