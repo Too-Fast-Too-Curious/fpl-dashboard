@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-27T05:03:14+07:00",
+  "updated_at": "2026-12-27T06:07:57+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -173,12 +173,12 @@
       ],
       "bonus": [
         [
-          545,
+          551,
           3
         ],
         [
-          551,
-          3
+          545,
+          2
         ],
         [
           539,
@@ -326,16 +326,16 @@
       ],
       "bonus": [
         [
+          642,
+          2
+        ],
+        [
           368,
           3
         ],
         [
           372,
           2
-        ],
-        [
-          369,
-          1
         ]
       ]
     },
@@ -706,18 +706,18 @@
             ],
             [
               "defensive_contribution",
-              11,
+              12,
               2
             ]
           ]
         }
       ],
       "st": {
-        "bps": 11,
-        "defensive_contribution": 11,
-        "expected_goals": 0.17,
+        "bps": 12,
+        "defensive_contribution": 12,
+        "expected_goals": 0.21,
         "expected_assists": 0.03,
-        "expected_goals_conceded": 1.0
+        "expected_goals_conceded": 1.04
       }
     },
     {
@@ -750,9 +750,9 @@
       "st": {
         "bps": -2,
         "defensive_contribution": 1,
-        "expected_goals": 0.68,
+        "expected_goals": 0.65,
         "expected_assists": 0.01,
-        "expected_goals_conceded": 1.0
+        "expected_goals_conceded": 1.04
       }
     },
     {
@@ -815,9 +815,9 @@
       ],
       "st": {
         "bps": 9,
-        "defensive_contribution": 6,
+        "defensive_contribution": 7,
         "expected_assists": 0.01,
-        "expected_goals_conceded": 1.32
+        "expected_goals_conceded": 1.56
       }
     },
     {
@@ -848,7 +848,7 @@
       "st": {
         "bps": 5,
         "defensive_contribution": 1,
-        "expected_goals": 0.06,
+        "expected_goals": 0.05,
         "expected_assists": 0.11,
         "expected_goals_conceded": 0.03
       }
