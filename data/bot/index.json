@@ -4,7 +4,7 @@
     {
       "gw": 18,
       "deadline": "2026-12-29T18:00:00Z",
-      "predicted": 60.4,
+      "predicted": 62.3,
       "points": 0,
       "final": false,
       "started": false,
@@ -154,5 +154,351 @@
       "started": true,
       "simulated": true
     }
-  ]
+  ],
+  "models": {
+    "A": [
+      {
+        "gw": 18,
+        "deadline": "2026-12-29T18:00:00Z",
+        "predicted": 60.9,
+        "points": 0,
+        "final": false,
+        "started": false,
+        "simulated": false,
+        "folder": "a"
+      },
+      {
+        "gw": 17,
+        "deadline": "2026-12-26T11:00:00Z",
+        "predicted": 61.4,
+        "points": 2,
+        "final": false,
+        "started": true,
+        "simulated": false,
+        "folder": ""
+      },
+      {
+        "gw": 16,
+        "deadline": "2026-12-19T11:00:00Z",
+        "predicted": 66.2,
+        "points": 86,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      },
+      {
+        "gw": 15,
+        "deadline": "2026-12-12T13:30:00Z",
+        "predicted": 62.5,
+        "points": 44,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      },
+      {
+        "gw": 14,
+        "deadline": "2026-12-05T11:00:00Z",
+        "predicted": 61.9,
+        "points": 44,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      },
+      {
+        "gw": 13,
+        "deadline": "2026-12-01T18:30:00Z",
+        "predicted": 62.5,
+        "points": 61,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      },
+      {
+        "gw": 12,
+        "deadline": "2026-11-27T18:30:00Z",
+        "predicted": 63.2,
+        "points": 67,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      },
+      {
+        "gw": 11,
+        "deadline": "2026-11-21T11:00:00Z",
+        "predicted": 64.0,
+        "points": 42,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      },
+      {
+        "gw": 10,
+        "deadline": "2026-11-06T18:30:00Z",
+        "predicted": 62.3,
+        "points": 70,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      },
+      {
+        "gw": 9,
+        "deadline": "2026-10-31T11:00:00Z",
+        "predicted": 60.6,
+        "points": 73,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      },
+      {
+        "gw": 8,
+        "deadline": "2026-10-23T17:30:00Z",
+        "predicted": 62.3,
+        "points": 48,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      },
+      {
+        "gw": 7,
+        "deadline": "2026-10-17T10:00:00Z",
+        "predicted": 62.5,
+        "points": 63,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      },
+      {
+        "gw": 6,
+        "deadline": "2026-10-10T10:00:00Z",
+        "predicted": 62.8,
+        "points": 64,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      },
+      {
+        "gw": 5,
+        "deadline": "2026-09-18T17:30:00Z",
+        "predicted": 62.5,
+        "points": 49,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      },
+      {
+        "gw": 4,
+        "deadline": "2026-09-12T12:30:00Z",
+        "predicted": 61.1,
+        "points": 79,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      },
+      {
+        "gw": 3,
+        "deadline": "2026-09-04T17:30:00Z",
+        "predicted": 64.0,
+        "points": 33,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      },
+      {
+        "gw": 2,
+        "deadline": "2026-08-28T17:30:00Z",
+        "predicted": 59.4,
+        "points": 74,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": ""
+      }
+    ],
+    "B": [
+      {
+        "gw": 18,
+        "deadline": "2026-12-29T18:00:00Z",
+        "predicted": 62.3,
+        "points": 0,
+        "final": false,
+        "started": false,
+        "simulated": false,
+        "folder": ""
+      },
+      {
+        "gw": 17,
+        "deadline": "2026-12-26T11:00:00Z",
+        "predicted": 62.7,
+        "points": 2,
+        "final": false,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 16,
+        "deadline": "2026-12-19T11:00:00Z",
+        "predicted": 68.6,
+        "points": 85,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 15,
+        "deadline": "2026-12-12T13:30:00Z",
+        "predicted": 62.5,
+        "points": 39,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 14,
+        "deadline": "2026-12-05T11:00:00Z",
+        "predicted": 64.9,
+        "points": 42,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 13,
+        "deadline": "2026-12-01T18:30:00Z",
+        "predicted": 64.9,
+        "points": 53,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 12,
+        "deadline": "2026-11-27T18:30:00Z",
+        "predicted": 63.5,
+        "points": 60,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 11,
+        "deadline": "2026-11-21T11:00:00Z",
+        "predicted": 65.7,
+        "points": 44,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 10,
+        "deadline": "2026-11-06T18:30:00Z",
+        "predicted": 64.9,
+        "points": 72,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 9,
+        "deadline": "2026-10-31T11:00:00Z",
+        "predicted": 61.2,
+        "points": 71,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 8,
+        "deadline": "2026-10-23T17:30:00Z",
+        "predicted": 62.4,
+        "points": 66,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 7,
+        "deadline": "2026-10-17T10:00:00Z",
+        "predicted": 64.2,
+        "points": 71,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 6,
+        "deadline": "2026-10-10T10:00:00Z",
+        "predicted": 63.4,
+        "points": 51,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 5,
+        "deadline": "2026-09-18T17:30:00Z",
+        "predicted": 63.3,
+        "points": 33,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 4,
+        "deadline": "2026-09-12T12:30:00Z",
+        "predicted": 67.4,
+        "points": 80,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 3,
+        "deadline": "2026-09-04T17:30:00Z",
+        "predicted": 67.7,
+        "points": 43,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      },
+      {
+        "gw": 2,
+        "deadline": "2026-08-28T17:30:00Z",
+        "predicted": 63.8,
+        "points": 68,
+        "final": true,
+        "started": true,
+        "simulated": true,
+        "folder": "b"
+      }
+    ]
+  }
 }
