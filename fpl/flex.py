@@ -1,7 +1,8 @@
 """LINE Flex card (design C, light skin) built from a MessagePlan. Pure, no I/O.
 
 Every visible string comes from the locale Catalog, a team name or number in the
-plan. Team names are only placed in ``text`` nodes; the only ``uri`` is plan.link.
+plan. Team names are only placed in ``text`` nodes; the only ``uri`` is plan.link and
+the only image is plan.portrait.
 Layout and colours follow the dashboard tokens (web/src/styles.css, light skin).
 Limits (LINE Messaging API): bubble <= 30 KB, altText <= 1,500 chars.
 """
@@ -15,7 +16,8 @@ ALT_MAX = 1500
 NAVY, PAGE, CARD, BORDER = "#0B1F33", "#F4F5F7", "#FFFFFF", "#E5E7EB"
 FG, MUTED, SUB = "#111827", "#6B7280", "#CBD5E1"
 YELLOW, LIVE_RED, NOTE_BG = "#FACC15", "#DC2626", "#FEF7DA"
-HERO_BG, HERO_FG = "#0C6334", "#111111"
+HERO_BG, HERO_FG = "#0C6334", "#111111"  # the portraits in web/public/line fade into HERO_BG
+PORTRAIT_SIZE = "140px"
 ZONES = {  # zone -> (label colour, rule colour, rank block colour)
     "free": ("#15803D", "#A6D8BA", "#16A34A"),
     "even": ("#4B5563", "#D5D8DE", "#9CA3AF"),
@@ -107,8 +109,11 @@ def _footer(plan, catalog):
 
 
 def _hero(plan, catalog, row):
+    """Rank-1 block, like the dashboard's "Top of the week". With a portrait the block has a
+    fixed height, the picture fills its right side and the name may wrap to two lines."""
     _, team, net = row
-    return {
+    name = _text(team.upper(), "lg", "#FFFFFF", "bold", style="italic", margin="sm")
+    hero = {
         "type": "box", "layout": "vertical", "backgroundColor": HERO_BG,
         "cornerRadius": "14px", "paddingAll": "12px", "spacing": "xs",
         "contents": [
@@ -119,11 +124,24 @@ def _hero(plan, catalog, row):
                  "contents": [_text(_s(catalog, "flex_hero_tag", gw=plan.gw), "xxs",
                                     HERO_FG, "bold", style="italic", flex=0)]},
                 {"type": "filler"}]},
-            _text(team.upper(), "lg", "#FFFFFF", "bold", style="italic", margin="sm"),
+            name,
             {"type": "text", "wrap": False, "color": "#FFFFFF", "contents": [
                 {"type": "span", "text": str(net), "size": "xxl", "weight": "bold"},
                 {"type": "span", "text": _s(catalog, "flex_pts"), "size": "xs",
                  "weight": "bold"}]}]}
+    if plan.portrait:
+        longest = max(map(len, team.split()), default=0)  # a smaller size keeps words whole
+        name.update(wrap=True, maxLines=2,
+                    size="lg" if longest <= 8 else "md" if longest <= 11 else "sm")
+        hero.update(height=PORTRAIT_SIZE, paddingEnd="96px", justifyContent="center")
+        # First, so the text is drawn over the faded left edge of the picture.
+        hero["contents"].insert(0, {
+            "type": "box", "layout": "vertical", "position": "absolute",
+            "offsetTop": "0px", "offsetEnd": "0px",
+            "width": PORTRAIT_SIZE, "height": PORTRAIT_SIZE,
+            "contents": [{"type": "image", "url": plan.portrait, "size": "full",
+                          "aspectRatio": "1:1", "aspectMode": "cover"}]})
+    return hero
 
 
 def _zone_header(catalog, zone):

@@ -233,7 +233,15 @@ def _final_events(league, gw, names, ranked):
     return ev
 
 
-def _final_message(plan, league, fixtures, catalog, state, base_url, notes=None):
+def _portrait_url(root, base_url, manager_id):
+    """Published portrait of a manager for the LINE card, or "" when there is none."""
+    name = "%d.jpg" % manager_id
+    if not (Path(root) / "web" / "public" / "line" / name).is_file():
+        return ""
+    return "%s/line/%s" % (base_url.rstrip("/"), name)
+
+
+def _final_message(plan, league, fixtures, catalog, state, base_url, notes=None, root="."):
     gw = plan["gw"]
     names = _name(league)
     ranked = [{"id": r["id"], "team": names[r["id"]], "net": r["net"], "raw": r["raw"]}
@@ -243,6 +251,8 @@ def _final_message(plan, league, fixtures, catalog, state, base_url, notes=None)
     seed = gw * 100 + decide.finished_count(fixtures)
     bp = banter.build_plan("final", gw, ranked, events, state.recent_template_ids,
                            seed, base_url, catalog)
+    if ranked:
+        bp.portrait = _portrait_url(root, base_url, ranked[0]["id"])
     return bp, banter.used_template_ids(bp)
 
 
@@ -541,7 +551,7 @@ def _run(env, api, line, root, now, clock, sent):
             if plan["gw"] not in fixtures_cache:
                 fixtures_cache[plan["gw"]] = api.fixtures(plan["gw"])
             bp, ids = _final_message(plan, league, fixtures_cache[plan["gw"]],
-                                     catalog, state, base_url, notes)
+                                     catalog, state, base_url, notes, root)
         elif plan["kind"] == "deadline":
             bp, ids = _deadline_message(plan, catalog, state, base_url, clock())
             card = _squad_card(env, fmt, root, plan, catalog, base_url)

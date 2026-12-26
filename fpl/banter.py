@@ -63,6 +63,7 @@ class MessagePlan:
     lines: list = field(default_factory=list)  # (priority, template_id, slots)
     link: str = ""
     progress: tuple = (0, 0)  # (finished, total) fixtures; live only
+    portrait: str = ""  # image URL of the rank-1 manager for the card; final only
 
 
 def sanitize_name(s) -> str:

@@ -175,6 +175,10 @@ with a text message plus a compact card (`card`, the default). Unset, empty or u
 mean `card`. Rollback without a code change: set `BOT_LINE_FORMAT` to `text` (text only, as
 before). A card rejected by LINE with HTTP 400 is retried once as text.
 
+The final card shows the winner's portrait from `web/public/line/<manager id>.jpg`: a 420x420 JPEG
+of one frame of `web/src/assets/managers/<manager id>-coffee.webp` with the cup up (LINE cannot
+show WebP), whose left 30% fades into the block colour `#0C6334`. A manager without that file gets the card without a picture.
+
 ### Repository secrets
 
 `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_TARGET_ID`. Never commit their values.
