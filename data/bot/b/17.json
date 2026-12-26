@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-26T23:54:36+07:00",
+  "updated_at": "2026-12-27T00:00:03+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -193,7 +193,7 @@
       "away": 5,
       "home_score": 0,
       "away_score": 4,
-      "status": "live",
+      "status": "ft_provisional",
       "minutes": 90,
       "goals": [
         [
@@ -563,10 +563,10 @@
       ],
       "st": {
         "bps": 12,
-        "defensive_contribution": 7,
+        "defensive_contribution": 9,
         "expected_goals": 0.6,
         "expected_assists": 0.09,
-        "expected_goals_conceded": 0.08
+        "expected_goals_conceded": 0.27
       }
     },
     {
@@ -651,7 +651,7 @@
         "defensive_contribution": 11,
         "expected_goals": 0.17,
         "expected_assists": 0.03,
-        "expected_goals_conceded": 0.92
+        "expected_goals_conceded": 1.0
       }
     },
     {
@@ -686,7 +686,7 @@
         "defensive_contribution": 1,
         "expected_goals": 0.68,
         "expected_assists": 0.01,
-        "expected_goals_conceded": 0.92
+        "expected_goals_conceded": 1.0
       }
     },
     {
@@ -848,7 +848,7 @@
       "st": {
         "bps": 34,
         "saves": 3,
-        "expected_goals_conceded": 1.2
+        "expected_goals_conceded": 1.22
       }
     },
     {
@@ -879,10 +879,10 @@
         }
       ],
       "st": {
-        "bps": 10,
+        "bps": 11,
         "defensive_contribution": 5,
         "expected_assists": 0.02,
-        "expected_goals_conceded": 1.07
+        "expected_goals_conceded": 1.1
       }
     }
   ],
@@ -1005,7 +1005,7 @@
     }
   },
   "live": {
-    "finished_fixtures": 3,
+    "finished_fixtures": 4,
     "total_fixtures": 10,
     "provisional": true,
     "standings": [
