@@ -24,6 +24,11 @@ describe('ManagerIcon', () => {
     expect(files.filter((f) => f.includes('-full')).sort()).toEqual(ids.map((id) => `${id}-full.webp`).sort());
   });
 
+  it('has a JPEG for the LINE card, which cannot show WebP, for every portrait', () => {
+    const line = Object.keys(import.meta.glob('../../public/line/*.jpg')).map((p) => p.split('/').pop()!);
+    expect(line.sort()).toEqual(ids.map((id) => `${id}.jpg`).sort());
+  });
+
   it('shows the portrait at the requested size, hidden from screen readers', () => {
     const img = render(<ManagerIcon id={ids[0]!} supporters={NONE} size={28} />).container.querySelector('img')!;
     expect(img.getAttribute('src')).toContain(String(ids[0]));

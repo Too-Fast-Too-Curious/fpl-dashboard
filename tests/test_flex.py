@@ -119,6 +119,29 @@ class CardTests(unittest.TestCase):
         self.assertEqual(set(uris(card)), {p.link})
         self.assertNotIn("\n", "".join(text_nodes(card)))
 
+    def test_final_hero_shows_the_portrait(self):
+        cat = i18n.load("th")
+        p = plan("final", cat)
+        plain = flex.render_card(p, cat)
+        self.assertNotIn('"image"', json.dumps(plain))  # no portrait: the block as before
+        p.portrait = URL + "/line/1.jpg"
+        card = flex.render_card(p, cat)
+        picture = card["body"]["contents"][0]["contents"][0]["contents"][0]
+        self.assertEqual((picture["type"], picture["url"]), ("image", p.portrait))
+        self.assertEqual(json.dumps(card).count('"image"'), 1)
+        self.assertEqual(list(text_nodes(card)), list(text_nodes(plain)))
+        self.assertLess(size_bytes(card), 30 * 1024)
+
+    def test_long_names_get_a_smaller_size_beside_the_portrait(self):
+        cat = i18n.load("th")
+        for team, size in (("Bravo FC", "lg"), ("Wanderers FC", "md"), ("N" * 20, "sm")):
+            rows = ranked()
+            rows[0]["team"] = team
+            p = plan("final", cat, rows)
+            p.portrait = URL + "/line/1.jpg"
+            name = flex.render_card(p, cat)["body"]["contents"][0]["contents"][2]
+            self.assertEqual((name["text"], name["size"]), (team.upper(), size))
+
     def test_small_league_has_no_empty_middle(self):
         cat = i18n.load("th")
         card = flex.render_card(plan("final", cat, ranked()[:5]), cat)

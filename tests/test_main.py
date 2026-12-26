@@ -400,6 +400,23 @@ class MainTest(unittest.TestCase):
         self.assertEqual([m["type"] for m in line.requests[0]], ["text", "flex"])
         self.assertEqual(self.meta()["bot"]["pushes_this_month"], 1)
 
+    def test_final_card_has_the_winners_portrait(self):
+        folder = self.root / "web" / "public" / "line"
+        folder.mkdir(parents=True)
+        for manager in MANAGERS:
+            (folder / ("%d.jpg" % manager)).write_bytes(b"x")
+        line = FakeLine()
+        self.final_run(line)
+        league = json.loads((self.root / "data" / "league.json").read_text(encoding="utf-8"))
+        winner = bot.stats.rank_gw(league, 15)[0]["id"]
+        self.assertIn('"url": "%s/line/%d.jpg"' % (bot.DASHBOARD_URL, winner),
+                      json.dumps(line.requests[0][1]))
+
+    def test_final_card_without_a_portrait_file_has_no_image(self):
+        line = FakeLine()
+        self.final_run(line)
+        self.assertNotIn('"image"', json.dumps(line.requests[0][1]))
+
     def test_card_400_falls_back_to_text_once(self):
         line = FakeLine(reject_card=True)
         out = self.final_run(line)
