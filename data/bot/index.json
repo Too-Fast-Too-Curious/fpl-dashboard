@@ -14,9 +14,9 @@
       "gw": 17,
       "deadline": "2026-12-26T11:00:00Z",
       "predicted": 61.4,
-      "points": 0,
+      "points": 1,
       "final": false,
-      "started": false,
+      "started": true,
       "simulated": false
     },
     {
