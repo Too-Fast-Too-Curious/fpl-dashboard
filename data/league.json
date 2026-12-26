@@ -2,8 +2,8 @@
   "league_name": "Coffee Cup",
   "max_gw": 17,
   "last_notified_gw": 16,
-  "last_live_gw": 16,
-  "last_live_finished_count": 0,
+  "last_live_gw": 17,
+  "last_live_finished_count": 1,
   "managers": [
     {
       "id": 4841479,
@@ -513,10 +513,10 @@
           ]
         },
         "17": {
-          "raw": 2,
+          "raw": 7,
           "hit": 0,
-          "net": 2,
-          "total": 960,
+          "net": 7,
+          "total": 965,
           "captain": {
             "el": 52,
             "points": 0

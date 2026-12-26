@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-26T21:21:11+07:00",
+  "updated_at": "2026-12-26T21:26:49+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -113,7 +113,7 @@
       "away": 13,
       "home_score": 2,
       "away_score": 0,
-      "status": "live",
+      "status": "ft_provisional",
       "minutes": 90,
       "goals": [
         [
@@ -1247,7 +1247,7 @@
         "defensive_contribution": 12,
         "expected_goals": 0.13,
         "expected_assists": 0.07,
-        "expected_goals_conceded": 1.59
+        "expected_goals_conceded": 1.66
       }
     },
     {
@@ -1286,7 +1286,7 @@
         "defensive_contribution": 6,
         "expected_goals": 0.02,
         "expected_assists": 0.01,
-        "expected_goals_conceded": 1.59
+        "expected_goals_conceded": 1.66
       }
     },
     {
@@ -1325,7 +1325,7 @@
         "defensive_contribution": 3,
         "expected_goals": 0.08,
         "expected_assists": 0.02,
-        "expected_goals_conceded": 1.59
+        "expected_goals_conceded": 1.66
       }
     },
     {
@@ -2100,7 +2100,12 @@
           68
         ]
       },
-      "autosubs": []
+      "autosubs": [
+        {
+          "out": 52,
+          "in": 330
+        }
+      ]
     },
     "2575232": {
       "picks": [
@@ -2826,7 +2831,7 @@
     }
   },
   "live": {
-    "finished_fixtures": 0,
+    "finished_fixtures": 1,
     "total_fixtures": 10,
     "provisional": true,
     "standings": [
@@ -2855,6 +2860,18 @@
         ]
       },
       {
+        "id": 2480809,
+        "raw": 7,
+        "hit": 0,
+        "net": 7,
+        "captain_points": 4,
+        "tb": [
+          0,
+          2,
+          0
+        ]
+      },
+      {
         "id": 8145626,
         "raw": 5,
         "hit": 0,
@@ -2875,18 +2892,6 @@
         "tb": [
           0,
           0,
-          0
-        ]
-      },
-      {
-        "id": 2480809,
-        "raw": 2,
-        "hit": 0,
-        "net": 2,
-        "captain_points": 0,
-        "tb": [
-          0,
-          2,
           0
         ]
       },
