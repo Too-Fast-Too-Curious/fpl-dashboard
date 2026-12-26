@@ -161,6 +161,33 @@ class ScoreTest(unittest.TestCase):
                     for e in self.elements]
         self.assertLess(self.scores(elements)[el], before[el])
 
+    def test_defensive_actions_add_their_points(self):
+        def candidates(per_match):
+            live = {gw: {el: dict(s, defensive_contribution=per_match) for el, s in rows.items()}
+                    for gw, rows in self.live.items()}
+            return {p["el"]: p for p in b.candidates(self.elements, self.fixtures, live, GW,
+                                                     MANAGERS)}
+        none, ten, twelve = candidates(0), candidates(10), candidates(12)
+        for el, p in none.items():
+            gains = [ten[el]["why"]["actions"] - p["why"]["actions"],
+                     twelve[el]["why"]["actions"] - p["why"]["actions"]]
+            if p["pos"] == b.GK:
+                self.assertEqual(gains, [0, 0])
+            elif p["pos"] == b.DEF:  # needs 10
+                self.assertGreater(ten[el]["score"], p["score"])
+            else:  # needs 12
+                self.assertEqual(ten[el]["score"], p["score"])
+                self.assertGreater(twelve[el]["score"], p["score"])
+
+    def test_defensive_actions_never_pay_more_than_the_rule(self):
+        defender = {"element_type": b.DEF}
+        row = {"minutes": 90, "defensive_contribution": 40}
+        self.assertLess(b._actions_chance(defender, [(1, row)] * 30), 1)
+        self.assertGreater(b._actions_chance(defender, [(1, row)] * 30), 0.9)
+        one = b._actions_chance(defender, [(1, dict(row, minutes=180))])
+        two = b._actions_chance(defender, [(2, dict(row, minutes=180))])
+        self.assertGreater(two, one)  # two matches can both pay
+
     def test_missing_crowd_numbers_do_not_break_the_pick(self):
         elements = [{k: v for k, v in e.items() if "transfers" not in k and "selected" not in k}
                     for e in self.elements]

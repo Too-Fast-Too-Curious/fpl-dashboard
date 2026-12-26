@@ -19,7 +19,7 @@ export interface BotGw {
 }
 
 /** The groups of inputs in fpl/botteam.py. */
-export const BOT_REASONS = ['base', 'playing', 'attack', 'defence', 'owned', 'transfers'] as const;
+export const BOT_REASONS = ['base', 'playing', 'attack', 'defence', 'actions', 'owned', 'transfers'] as const;
 export type BotReason = (typeof BOT_REASONS)[number];
 
 /** The `bot` part of data/bot/{gw}.json; the rest has the shape of a GW file. */

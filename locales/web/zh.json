@@ -65,6 +65,7 @@
     "bot.why_playing": "出场稳定且持续得分",
     "bot.why_attack": "本场进球和助攻的机会",
     "bot.why_defence": "对手可能打进的球",
+    "bot.why_actions": "抢断和解围带来的得分",
     "bot.why_owned": "很多经理都拥有他",
     "bot.why_transfers": "本周经理们正在买入",
     "bot.why_sold": "本周经理们正在卖出",

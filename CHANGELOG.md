@@ -7,6 +7,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Bot team: expected points now include the 2 points for defensive contributions (tackles,
+  clearances, recoveries), which the bot used to under-estimate for defenders. The dashboard shows
+  them as their own reason.
+
 ## [1.7.1] - 2026-12-24
 
 ### Added
