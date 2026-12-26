@@ -1,8 +1,8 @@
 """Expected goals per match from bookmaker odds, for the bot team. Pure, no I/O.
 
 ``texts`` are the files of ``fpl.api.match_odds`` (football-data.co.uk). That data is for private,
-non-commercial use: it is read only when the bot picks a team, and the odds are never saved to
-``data/``.
+non-commercial use: it is read only when the bot picks a team. The prices are never saved to
+``data/``; the dashboard gets the goals and chances worked out from them (``summary``).
 """
 import csv
 import io
@@ -60,6 +60,24 @@ def goals(home, draw, away, over, under):
         else:
             step /= 2
     return math.exp(best[0]), math.exp(best[1])
+
+
+def _results(home, away):
+    """Chances of (home win, draw, away win) for two expected goals."""
+    h, a = _poisson(home), _poisson(away)
+    return (sum(p * sum(a[:i]) for i, p in enumerate(h)), sum(p * q for p, q in zip(h, a)),
+            sum(p * sum(h[:i]) for i, p in enumerate(a)))
+
+
+def summary(home, away):
+    """What the dashboard shows for a match: expected goals to one decimal, and the chances of a
+    home win, draw and away win in whole percent that add up to 100."""
+    chances = _results(home, away)
+    exact = [100 * c / sum(chances) for c in chances]
+    out = [int(c) for c in exact]
+    for i in sorted(range(3), key=lambda i: out[i] - exact[i])[:100 - sum(out)]:
+        out[i] += 1
+    return {"goals": [round(home, 1), round(away, 1)], "chances": out}
 
 
 def by_fixture(texts, fixtures, teams):

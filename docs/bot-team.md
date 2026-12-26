@@ -57,8 +57,9 @@ read or one match has no odds, the whole gameweek uses the formula without them.
 
 The source is [football-data.co.uk](https://football-data.co.uk/data.php), which is free for private
 individuals and not for commercial or data-training products that use bots. This project is personal
-and non-profit. Keep it that way or change the source: the odds are read only when a team is picked
-and are never saved here. Its odds are collected on Friday and Tuesday afternoons, so a team picked
+and non-profit. Keep it that way or change the source: the odds are read only when a team is picked,
+and the prices are never saved here. The dashboard shows the chance of each result and the expected
+goals worked out from them (`bot.matches`). Its odds are collected on Friday and Tuesday afternoons, so a team picked
 earlier has none yet.
 
 ### Other inputs

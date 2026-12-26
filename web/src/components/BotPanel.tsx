@@ -5,6 +5,7 @@ import { formatNumber, formatUpdated } from '../i18n/format';
 import { BOT_ID, BOT_MODELS, botInfo, botReasons, useBotFile, type BotIndexState, type BotInfo, type BotModel } from '../lib/botPicks';
 import { squadView, type SquadRow } from '../lib/squad';
 import { pointsText } from '../lib/squadSheet';
+import type { GwFile } from '../lib/gwFile';
 import type { Supporters } from '../lib/supporters';
 import { LineupPitch, type CardValue } from './LineupPitch';
 import { PlayerDetailDialog } from './PlayerDetail';
@@ -106,6 +107,7 @@ export function BotPanel({ gw, index, supporters, loadKey, onRetry }: Props) {
                 ? t('bot.may_change', { time: formatUpdated(new Date(bot.deadline), locale) })
                 : t('bot.locked')}
           </p>
+          {bot.model === 'B' && <MatchOdds file={file} bot={bot} />}
           <HowItWorks />
           {detail && (
             <PlayerDetailDialog
@@ -162,6 +164,56 @@ function Why({ bot, row }: { bot: BotInfo; row: SquadRow }) {
         <p className="pd-empty">{t('bot.why_none')}</p>
       )}
       {row.captain && <p className="pd-note">{t('bot.why_captain')}</p>}
+    </section>
+  );
+}
+
+/** What the bookmakers expect from each match of the GW. */
+function MatchOdds({ file, bot }: { file: GwFile; bot: BotInfo }) {
+  const t = useT();
+  const rows = file.fixtures.flatMap((f) => {
+    const odds = bot.matches?.[f.id];
+    return odds ? [{ f, odds }] : [];
+  });
+  const name = (team: number) => file.teams[team]?.short ?? '';
+  return (
+    <section className="bot-odds" aria-labelledby="bot-odds">
+      <h3 id="bot-odds">{t('bot.odds')}</h3>
+      {rows.length === 0 ? (
+        <p className="bot-note">{t('bot.odds_none')}</p>
+      ) : (
+        <>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{t('bot.odds_match')}</th>
+                <th scope="col">{t('bot.odds_home')}</th>
+                <th scope="col">{t('bot.odds_draw')}</th>
+                <th scope="col">{t('bot.odds_away')}</th>
+                <th scope="col">{t('bot.odds_goals')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ f, odds }) => (
+                <tr key={f.id}>
+                  <th scope="row">
+                    {name(f.home)} – {name(f.away)}
+                  </th>
+                  {odds.chances.map((c, i) => (
+                    <td key={i} className={c === Math.max(...odds.chances) ? 'num bot-odds-top' : 'num'}>
+                      {c}%
+                    </td>
+                  ))}
+                  <td className="num">
+                    {odds.goals.map((n) => n.toFixed(1)).join(' – ')}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="bot-note">{t('bot.odds_note')}</p>
+        </>
+      )}
     </section>
   );
 }

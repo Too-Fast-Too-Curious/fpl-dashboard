@@ -11,7 +11,7 @@ data/bot/a/ has model A since then, data/bot/b/ has model B run afterwards on th
 
 The file has the shape of data/gw/{n}.json with one squad, manager id 0, so the web app reads both
 the same way. ``bot`` holds the rest: ``picked_at``, ``deadline``, ``formation``, ``cost`` (tenths
-of a million), ``predicted`` and per-player ``xp`` (expected points), ``why`` (the points each
+of a million), ``matches`` ({fixture id: ``odds.summary``}, only when odds were used), ``predicted`` and per-player ``xp`` (expected points), ``why`` (the points each
 reason adds to it, see ``botteam.why``; not in the first files) and ``costs``.
 ``odds`` is true when bookmaker odds were used (fpl/odds.py); without odds for every match of the GW
 the bot uses its formula without them.
@@ -163,6 +163,8 @@ def refresh(root, api, bootstrap, all_fixtures, clock, stamp, log=lambda message
                "xp": {str(p["el"]): round(p["score"], 1) for p in squad},
                "why": {str(p["el"]): p["why"] for p in squad},
                "costs": {str(p["el"]): p["cost"] for p in squad}}
+        if bot["odds"]:
+            bot["matches"] = {str(f["id"]): odds.summary(*goals[f["id"]]) for f in coming}
         doc = _file(gw, _picks_response(team), coming, by_id, teams, {}, bot, stamp)
         export.write_if_changed(path(root, gw, folder), doc)
         if model == MODEL:

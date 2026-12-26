@@ -117,6 +117,25 @@ describe('BotPanel', () => {
     expect(screen.getByRole('combobox', { name: 'Model' })).toBeTruthy();
   });
 
+  it('shows the match odds for model B, or says there are none yet', async () => {
+    const fx = gwSample.fixtures[0]!;
+    const withBot = (extra: object) => () => json({ ...file(16), bot: { ...file(16).bot, ...extra } });
+    responses['bot/16.json'] = withBot({ model: 'B', matches: { [fx.id]: { goals: [1.8, 0.9], chances: [58, 23, 19] } } });
+    const { unmount } = render(ui());
+    const region = await screen.findByRole('region', { name: 'Match odds' });
+    expect([...region.querySelectorAll('tbody td')].map((c) => c.textContent)).toEqual(['58%', '23%', '19%', '1.8 – 0.9']);
+    expect(region.querySelector('.bot-odds-top')!.textContent).toBe('58%');
+    unmount();
+    responses['bot/16.json'] = withBot({ model: 'B' });
+    render(ui());
+    expect(await screen.findByText(/Not every match has odds yet/)).toBeTruthy();
+    cleanup();
+    responses['bot/16.json'] = withBot({ model: 'A' });
+    render(ui());
+    await screen.findByText(/£99\.8m/);
+    expect(screen.queryByRole('region', { name: 'Match odds' })).toBeNull();
+  });
+
   it('has no dropdown when the index knows only one model', async () => {
     render(ui());
     await screen.findByText(/£99\.8m/);

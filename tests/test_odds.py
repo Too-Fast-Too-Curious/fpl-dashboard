@@ -32,6 +32,15 @@ class OddsTest(unittest.TestCase):
             for x, y in zip(found, expected):
                 self.assertAlmostEqual(x, y, delta=0.02)
 
+    def test_summary_for_the_dashboard(self):
+        for goals in ((1.8, 0.9), (1.0, 1.0), (0.31, 3.17)):
+            out = odds.summary(*goals)
+            self.assertEqual(sum(out["chances"]), 100)
+            self.assertEqual(out["goals"], [round(g, 1) for g in goals])
+        home, draw, away = odds.summary(1.8, 0.9)["chances"]
+        self.assertGreater(home, 50)
+        self.assertGreater(draw, away)
+
     def test_matches_get_their_fixture_id(self):
         texts = [_file("E0,,Tottenham,Arsenal,3,3.4,2.3,1.8,2", "E1,,Everton,Arsenal,2,3,4,2,1.8"),
                  _file("E0,,Arsenal,Everton,1.4,4.5,8,1.9,1.9", "E0,,Everton,Tottenham,2,,4,2,2")]

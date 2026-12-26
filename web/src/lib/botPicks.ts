@@ -42,6 +42,16 @@ export interface BotInfo {
   /** Expected points by element id. */
   xp: Record<string, number>;
   simulated?: boolean;
+  /** Missing in files from before there were two models: those are model A. */
+  model?: BotModel;
+  /** By fixture id, worked out from bookmaker odds; missing when no odds were used. */
+  matches?: Record<string, BotMatch>;
+}
+export interface BotMatch {
+  /** Expected goals: home, away. */
+  goals: [number, number];
+  /** Percent, adding up to 100: home win, draw, away win. */
+  chances: [number, number, number];
 }
 export type BotFile = GwFile & { bot: BotInfo };
 

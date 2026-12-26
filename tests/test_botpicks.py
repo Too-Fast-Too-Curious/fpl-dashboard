@@ -140,9 +140,11 @@ class BotPicksTest(unittest.TestCase):
             botpicks.path(self.root, 7).unlink(missing_ok=True)
             self.assertEqual(self.refresh(api=api), 7)
             api.match_odds.assert_called_once_with(2026)
-            return len(self.pick.call_args.args[5]), botpicks.read(self.root, 7)["bot"]["odds"]
-        self.assertEqual(refresh([(1, 2), (3, 4), (5, 6)]), (3, True))
-        self.assertEqual(refresh([(1, 2), (3, 4)]), (2, False))
+            self.assertNotIn("matches", botpicks.read(self.root, 7, "a")["bot"])
+            info = botpicks.read(self.root, 7)["bot"]
+            return len(self.pick.call_args.args[5]), info["odds"], sorted(info.get("matches", {}))
+        self.assertEqual(refresh([(1, 2), (3, 4), (5, 6)]), (3, True, ["1", "2", "3"]))
+        self.assertEqual(refresh([(1, 2), (3, 4)]), (2, False, []))
 
     def test_picks_without_odds_when_the_download_fails(self):
         api = Api()

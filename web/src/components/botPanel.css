@@ -72,6 +72,46 @@
   background: none;
 }
 
+.bot-odds {
+  margin-top: 18px;
+}
+
+.bot-odds h3 {
+  margin: 0 0 6px;
+  font-size: 0.9375rem;
+}
+
+.bot-odds table {
+  width: 100%;
+  max-width: 36rem;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.bot-odds th,
+.bot-odds td {
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.bot-odds th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.bot-odds thead th {
+  color: var(--fg-muted);
+  white-space: normal;
+}
+
+.bot-odds tbody th,
+.bot-odds .bot-odds-top {
+  font-weight: 700;
+}
+
 .bot-how {
   margin-top: 6px;
   font-size: 0.8125rem;

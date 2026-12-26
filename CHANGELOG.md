@@ -7,6 +7,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Bot tab: match odds under model B, as the chance of each result and the expected goals.
+
 ### Changed
 
 - The bot log says how many matches have bookmaker odds, or that the download failed.
