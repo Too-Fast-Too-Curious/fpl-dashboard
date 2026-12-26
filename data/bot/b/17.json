@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-26T22:50:35+07:00",
+  "updated_at": "2026-12-26T23:01:28+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -165,6 +165,10 @@
       ],
       "bonus": [
         [
+          230,
+          1
+        ],
+        [
           551,
           3
         ],
@@ -236,10 +240,6 @@
         ],
         [
           98,
-          2
-        ],
-        [
-          102,
           2
         ]
       ]
@@ -567,7 +567,7 @@
       "team": 9,
       "pos": 2,
       "code": 480455,
-      "pts": 1,
+      "pts": 2,
       "min": 45,
       "owners": [
         0
@@ -581,6 +581,11 @@
             [
               "minutes",
               45,
+              1
+            ],
+            [
+              "bonus",
+              1,
               1
             ]
           ]
@@ -803,7 +808,7 @@
       ],
       "st": {
         "bps": 6,
-        "defensive_contribution": 4,
+        "defensive_contribution": 3,
         "expected_assists": 0.01,
         "expected_goals_conceded": 0.68
       }
@@ -934,9 +939,9 @@
     "standings": [
       {
         "id": 0,
-        "raw": 6,
+        "raw": 7,
         "hit": 0,
-        "net": 6,
+        "net": 7,
         "captain_points": 2,
         "tb": [
           1,
