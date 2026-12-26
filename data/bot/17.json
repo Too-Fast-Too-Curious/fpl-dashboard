@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-27T01:51:53+07:00",
+  "updated_at": "2026-12-27T01:57:11+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -303,7 +303,7 @@
       "home_score": 1,
       "away_score": 1,
       "status": "live",
-      "minutes": 62,
+      "minutes": 67,
       "goals": [
         [
           277,
@@ -660,7 +660,7 @@
       "st": {
         "bps": 6,
         "defensive_contribution": 3,
-        "expected_goals": 0.08,
+        "expected_goals": 0.06,
         "expected_assists": 0.02,
         "expected_goals_conceded": 1.66
       }
@@ -672,7 +672,7 @@
       "pos": 2,
       "code": 606702,
       "pts": 2,
-      "min": 62,
+      "min": 67,
       "owners": [
         0
       ],
@@ -686,7 +686,7 @@
           "s": [
             [
               "minutes",
-              62,
+              67,
               2
             ]
           ]
@@ -696,7 +696,7 @@
         "bps": 10,
         "defensive_contribution": 5,
         "expected_assists": 0.01,
-        "expected_goals_conceded": 0.79
+        "expected_goals_conceded": 1.28
       }
     },
     {
