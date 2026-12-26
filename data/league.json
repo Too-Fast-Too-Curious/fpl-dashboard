@@ -251,10 +251,10 @@
           ]
         },
         "17": {
-          "raw": 6,
+          "raw": 7,
           "hit": 0,
-          "net": 6,
-          "total": 1037,
+          "net": 7,
+          "total": 1038,
           "captain": {
             "el": 411,
             "points": 0
@@ -513,10 +513,10 @@
           ]
         },
         "17": {
-          "raw": 9,
+          "raw": 10,
           "hit": 0,
-          "net": 9,
-          "total": 967,
+          "net": 10,
+          "total": 968,
           "captain": {
             "el": 52,
             "points": 0
@@ -775,10 +775,10 @@
           ]
         },
         "17": {
-          "raw": 4,
+          "raw": 5,
           "hit": 0,
-          "net": 4,
-          "total": 953,
+          "net": 5,
+          "total": 954,
           "captain": {
             "el": 379,
             "points": 0
@@ -1037,10 +1037,10 @@
           ]
         },
         "17": {
-          "raw": 9,
+          "raw": 10,
           "hit": 0,
-          "net": 9,
-          "total": 943,
+          "net": 10,
+          "total": 944,
           "captain": {
             "el": 411,
             "points": 0
@@ -1823,10 +1823,10 @@
           ]
         },
         "17": {
-          "raw": 15,
+          "raw": 16,
           "hit": 0,
-          "net": 15,
-          "total": 885,
+          "net": 16,
+          "total": 886,
           "captain": {
             "el": 40,
             "points": 0
@@ -2085,17 +2085,17 @@
           ]
         },
         "17": {
-          "raw": 5,
+          "raw": 6,
           "hit": 0,
-          "net": 5,
-          "total": 879,
+          "net": 6,
+          "total": 880,
           "captain": {
             "el": 411,
             "points": 0
           },
           "tb": [
             0,
-            1,
+            2,
             0
           ]
         }
