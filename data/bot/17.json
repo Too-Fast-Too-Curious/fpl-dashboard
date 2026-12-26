@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-27T03:29:59+07:00",
+  "updated_at": "2026-12-27T03:35:18+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -347,7 +347,7 @@
       "home_score": 0,
       "away_score": 1,
       "status": "live",
-      "minutes": 27,
+      "minutes": 33,
       "goals": [
         [
           411,
@@ -762,7 +762,7 @@
       "pos": 4,
       "code": 223094,
       "pts": 8,
-      "min": 27,
+      "min": 33,
       "owners": [
         0
       ],
@@ -776,7 +776,7 @@
           "s": [
             [
               "minutes",
-              27,
+              33,
               1
             ],
             [
@@ -795,7 +795,7 @@
       "st": {
         "bps": 34,
         "expected_goals": 0.58,
-        "expected_goals_conceded": 0.15
+        "expected_goals_conceded": 0.43
       }
     },
     {
@@ -804,8 +804,8 @@
       "team": 17,
       "pos": 3,
       "code": 201666,
-      "pts": 1,
-      "min": 27,
+      "pts": 2,
+      "min": 33,
       "owners": [
         0
       ],
@@ -817,14 +817,19 @@
           "s": [
             [
               "minutes",
-              27,
+              33,
+              1
+            ],
+            [
+              "bonus",
+              1,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 8,
+        "bps": 12,
         "defensive_contribution": 3,
         "expected_goals": 0.02,
         "expected_assists": 0.38,
@@ -1091,9 +1096,9 @@
     "standings": [
       {
         "id": 0,
-        "raw": 46,
+        "raw": 47,
         "hit": 0,
-        "net": 46,
+        "net": 47,
         "captain_points": 16,
         "tb": [
           8,
