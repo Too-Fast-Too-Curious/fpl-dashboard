@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-26T23:01:28+07:00",
+  "updated_at": "2026-12-26T23:06:51+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -150,7 +150,7 @@
       "home_score": 0,
       "away_score": 1,
       "status": "live",
-      "minutes": 45,
+      "minutes": 46,
       "goals": [
         [
           551,
@@ -190,7 +190,7 @@
       "home_score": 0,
       "away_score": 1,
       "status": "live",
-      "minutes": 45,
+      "minutes": 46,
       "goals": [
         [
           123,
@@ -454,7 +454,7 @@
         "bps": 5,
         "defensive_contribution": 2,
         "expected_assists": 0.09,
-        "expected_goals_conceded": 0.6
+        "expected_goals_conceded": 0.86
       }
     },
     {
@@ -464,7 +464,7 @@
       "pos": 2,
       "code": 465730,
       "pts": 1,
-      "min": 45,
+      "min": 46,
       "owners": [
         0
       ],
@@ -476,7 +476,7 @@
           "s": [
             [
               "minutes",
-              45,
+              46,
               1
             ]
           ]
@@ -484,7 +484,7 @@
       ],
       "st": {
         "bps": 6,
-        "expected_assists": 0.54
+        "expected_assists": 0.46
       }
     },
     {
@@ -494,7 +494,7 @@
       "pos": 3,
       "code": 60307,
       "pts": 1,
-      "min": 45,
+      "min": 46,
       "owners": [
         0
       ],
@@ -506,7 +506,7 @@
           "s": [
             [
               "minutes",
-              45,
+              46,
               1
             ]
           ]
@@ -525,7 +525,7 @@
       "pos": 4,
       "code": 586309,
       "pts": 1,
-      "min": 45,
+      "min": 46,
       "owners": [
         0
       ],
@@ -539,7 +539,7 @@
           "s": [
             [
               "minutes",
-              45,
+              46,
               1
             ]
           ]
@@ -737,7 +737,7 @@
       "pos": 2,
       "code": 610799,
       "pts": 2,
-      "min": 45,
+      "min": 46,
       "owners": [
         0
       ],
@@ -749,7 +749,7 @@
           "s": [
             [
               "minutes",
-              45,
+              46,
               1
             ],
             [
@@ -773,7 +773,7 @@
       "pos": 2,
       "code": 487676,
       "pts": 1,
-      "min": 45,
+      "min": 46,
       "owners": [
         0
       ],
@@ -785,7 +785,7 @@
           "s": [
             [
               "minutes",
-              45,
+              46,
               1
             ]
           ]
