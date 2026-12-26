@@ -7,6 +7,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-26
+
+### Added
+
+- LINE final card: the green top block shows the gameweek winner with a coffee, like the dashboard.
+
 ## [1.8.1] - 2026-12-26
 
 ### Added
@@ -293,7 +299,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.1...HEAD
+[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.2...HEAD
+[1.8.2]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.7.0...v1.7.1
