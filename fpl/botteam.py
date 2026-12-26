@@ -12,11 +12,20 @@ formula per position (``_WEIGHTS``) over inputs known before the deadline:
   much the opponent concedes (home advantage included)
 - ``cs``: clean-sheet points times the chance of a clean sheet, times ``mins``
 - ``conceded``: goals the opponent is expected to score, times ``mins``
+- ``actions``: the 2 points for enough tackles, clearances and (not for DEF) recoveries, times
+  the chance of getting there, times ``mins``. FPL pays them since 2025-26.
 - ``mins`` / ``last``: share of the minutes played recently / in the last GW
 - ``owned``: square root of the share of FPL managers who own the player
 - ``trend`` / ``sold``: transfers in minus out this GW per owner (capped) / the selling part
   only, times ``mins``. Managers sell injured players, so this carries team news.
-The weights were fitted on past seasons (method and results in docs/bot-team.md). FPL's own
+With bookmaker odds for every match of the GW (``goals``, from fpl/odds.py), ``attack``, ``cs``
+and ``conceded`` use the goals the bookmakers expect instead of the clubs' past results, and one
+input is added, with its own weights (``_ODDS_WEIGHTS``):
+- ``goals``: goals the player's club is expected to score, times ``mins``
+There are two models, and the dashboard shows both: "B" is all of the above; "A" is the older one,
+without ``actions`` and odds, with its own weights (``_OLD_WEIGHTS``).
+The weights were fitted on past seasons without the points for ``actions``, which is already
+in points and so has weight 1 (method and results in docs/bot-team.md). FPL's own
 ``ep_next`` is not used: its past values were not saved before the deadline, so it could not
 be tested. The score is then multiplied by the chance of playing.
 - Left out: injured, suspended or gone players, a chance of playing of 50% or less, players
@@ -47,21 +56,43 @@ BENCH_WEIGHT = 0.1
 _GOAL = {GK: 10, DEF: 6, MID: 5, FWD: 4}
 _ASSIST = 3
 _CLEAN_SHEET = {GK: 4, DEF: 4, MID: 1, FWD: 0}
+_ACTIONS = 2  # points for reaching _ACTIONS_NEEDED defensive contributions in a match
+_ACTIONS_NEEDED = {DEF: 10, MID: 12, FWD: 12}
+_ACTIONS_PRIOR = {DEF: 0.26, MID: 0.17, FWD: 0.01}  # share of 90 minutes that got there, 2025-26
+_ACTIONS_PRIOR_GAMES = 4  # matches of an average player mixed in
 _HOME = 0.1        # home teams score this share more, away teams this share less
 _TEAM_GWS = 14     # GWs that count for a club's strength
 _TEAM_PRIOR = 5    # matches of an average club mixed in, so early results do not dominate
 _MEAN_GOALS = 1.4  # before any match is played
-FEATURES = ("avg", "attack", "cs", "conceded", "mins", "last", "owned", "trend", "sold")
+FEATURES = ("avg", "attack", "cs", "conceded", "mins", "last", "owned", "trend", "sold",
+            "actions")
 # {position: (base, weights in FEATURES order)}, fitted on 2022-23 to 2025-26.
 _WEIGHTS = {
-    GK: (0.029, (-0.106, 0.0, 0.29, -0.378, 1.854, 1.385, 1.857, 2.516, -2.784)),
-    DEF: (0.468, (0.039, 0.788, -0.382, -1.313, 3.091, 0.803, 1.88, 1.965, -5.021)),
-    MID: (0.613, (0.038, 0.787, 1.126, -0.339, 1.0, 0.925, 2.516, 1.55, -3.794)),
-    FWD: (0.709, (0.019, 0.289, 0.0, -0.495, 1.708, 1.24, 2.55, 2.128, -2.854)),
+    GK: (0.038, (-0.092, 0.0, 0.151, -0.554, 2.167, 1.443, 1.722, 2.282, -2.205, 0.0)),
+    DEF: (0.422, (-0.102, 0.972, -0.303, -1.344, 3.29, 0.744, 2.283, 1.777, -5.028, 1.0)),
+    MID: (0.599, (-0.029, 0.865, 2.1, -0.124, 0.461, 0.899, 2.824, 1.424, -3.074, 1.0)),
+    FWD: (0.677, (-0.022, 0.22, 0.0, -0.484, 1.857, 1.25, 2.832, 1.753, -2.848, 1.0)),
 }
+# Model A: the version before ``actions`` and odds, kept to compare with. Do not refit.
+_OLD_WEIGHTS = {
+    GK: (0.029, (-0.106, 0.0, 0.29, -0.378, 1.854, 1.385, 1.857, 2.516, -2.784, 0.0)),
+    DEF: (0.468, (0.039, 0.788, -0.382, -1.313, 3.091, 0.803, 1.88, 1.965, -5.021, 0.0)),
+    MID: (0.613, (0.038, 0.787, 1.126, -0.339, 1.0, 0.925, 2.516, 1.55, -3.794, 0.0)),
+    FWD: (0.709, (0.019, 0.289, 0.0, -0.495, 1.708, 1.24, 2.55, 2.128, -2.854, 0.0)),
+}
+ODDS_FEATURES = FEATURES + ("goals",)
+# The same fit with the inputs from bookmaker odds, in ODDS_FEATURES order.
+_ODDS_WEIGHTS = {
+    GK: (0.049, (-0.048, 0.0, 0.383, -0.442, 1.972, 1.482, 1.412, 2.053, -1.347, 0.0, -0.157)),
+    DEF: (0.424, (-0.069, 0.521, 0.879, -0.581, 1.385, 0.77, 1.668, 1.264, -4.838, 1.0, -0.091)),
+    MID: (0.591, (0.009, 0.599, 1.998, -0.163, 0.748, 0.907, 2.895, 1.447, -2.577, 1.0, -0.036)),
+    FWD: (0.689, (0.003, -0.04, 0.0, -0.249, 0.661, 1.273, 2.206, 1.569, -2.684, 1.0, 0.909)),
+}
+_ODDS_PRIOR = 3  # matches of an average club mixed into a club's usual expected goals
 # The inputs grouped into the reasons the dashboard shows (``why``).
-_REASONS = {"playing": ("avg", "mins", "last"), "attack": ("attack",),
-            "defence": ("cs", "conceded"), "owned": ("owned",), "transfers": ("trend", "sold")}
+_REASONS = {"playing": ("avg", "mins", "last"), "attack": ("attack", "goals"),
+            "defence": ("cs", "conceded"), "actions": ("actions",),
+            "owned": ("owned",), "transfers": ("trend", "sold")}
 _OUT = ("i", "s", "u", "n")
 _STARTS = 3  # greedy squads that go through the swap search
 
@@ -129,15 +160,28 @@ def _recent(values, half_life):
     return sum(v * w for v, w in zip(values, weights)) / sum(weights)
 
 
+def _actions_chance(element, rows):
+    """Chance of the defensive contribution points in a full match. ``rows`` holds
+    (matches, stats) per GW; a GW with two matches only has their total."""
+    needed = _ACTIONS_NEEDED.get(element["element_type"])
+    if needed is None:
+        return 0.0
+    hits = sum(min(n, _num(stats.get("defensive_contribution")) // needed) for n, stats in rows)
+    full = sum(min(_num(stats.get("minutes")) / 90, n) for n, stats in rows)
+    prior = _ACTIONS_PRIOR[element["element_type"]] * _ACTIONS_PRIOR_GAMES
+    return min((hits + prior) / (full + _ACTIONS_PRIOR_GAMES), 1.0)
+
+
 def _player_history(element, live_by_gw, matches):
     """Season summary before the GW, or None without recent minutes."""
-    share, minutes, xg, xa = [], [], [], []
+    share, minutes, xg, xa, rows = [], [], [], [], []
     points = appearances = 0
     for gw in sorted(live_by_gw):
         n = matches[gw].get(element["team"], 0)
         stats = live_by_gw[gw].get(element["id"])
         if not n or stats is None:
             continue
+        rows.append((n, stats))
         mins = _num(stats.get("minutes"))
         share.append(min(mins / (90 * n), 1.0))
         minutes.append(mins)
@@ -152,6 +196,7 @@ def _player_history(element, live_by_gw, matches):
     # 180 extra minutes without a chance, so one good cameo does not look like a star.
     per_90 = 90 / (sum(m * w for m, w in zip(minutes, weights)) + 180)
     return {"avg": points / appearances, "mins": _recent(share[-6:], 2), "last": share[-1],
+            "actions": _actions_chance(element, rows),
             "xg": sum(v * w for v, w in zip(xg, weights)) * per_90,
             "xa": sum(v * w for v, w in zip(xa, weights)) * per_90}
 
@@ -165,16 +210,38 @@ def _crowd(element, managers):
     return math.sqrt(owners), max(-0.3, min(change, 0.3)), max(0.0, min(-change, 0.5))
 
 
-def features(elements, fixtures, live_by_gw, gw, managers):
-    """[(element, [one dict of ``FEATURES`` per match in ``gw``])] for players with minutes."""
+def _usual_goals(fixtures, goals, gw):
+    """{team id: goals the bookmakers expected from it per match in the GWs before ``gw``}."""
+    by_gw = {}
+    for f in fixtures:
+        if f.get("event") and f["event"] < gw and f.get("id") in goals:
+            for team, scored in zip((f["team_h"], f["team_a"]), goals[f["id"]]):
+                by_gw.setdefault(team, {}).setdefault(f["event"], []).append(scored)
+    return {team: (sum(sum(v) / len(v) for v in gws.values()) + _ODDS_PRIOR * _MEAN_GOALS)
+            / (len(gws) + _ODDS_PRIOR) for team, gws in by_gw.items()}
+
+
+def has_odds(fixtures, goals, gw):
+    """True when every match of ``gw`` has expected goals from odds."""
+    ids = [f.get("id") for f in fixtures if f.get("event") == gw]
+    return bool(goals and ids) and all(i in goals for i in ids)
+
+
+def features(elements, fixtures, live_by_gw, gw, managers, goals=None):
+    """[(element, [one dict per match in ``gw``])] for players with minutes. The dicts have the
+    ``ODDS_FEATURES`` when ``goals`` ({fixture id: (home, away)}) has every match, else the
+    ``FEATURES``."""
     live_by_gw = {g: rows for g, rows in live_by_gw.items() if g < gw}
     matches = _matches(fixtures, live_by_gw)
     attack, defence, mean = _strengths(elements, live_by_gw, matches)
+    odds = has_odds(fixtures, goals, gw)
+    usual = _usual_goals(fixtures, goals, gw) if odds else {}
     games = {}
     for f in fixtures:
         if f.get("event") == gw:
-            games.setdefault(f["team_h"], []).append((f["team_a"], 1))
-            games.setdefault(f["team_a"], []).append((f["team_h"], -1))
+            home, away = goals[f["id"]] if odds else (None, None)
+            games.setdefault(f["team_h"], []).append((f["team_a"], 1, home, away))
+            games.setdefault(f["team_a"], []).append((f["team_h"], -1, away, home))
     out = []
     for e in elements:
         if e["team"] not in games or e.get("element_type") not in SQUAD:
@@ -184,13 +251,17 @@ def features(elements, fixtures, live_by_gw, gw, managers):
             continue
         pos, mins, rows = e["element_type"], past["mins"], []
         owned, trend, sold = _crowd(e, managers)
-        for rival, side in games[e["team"]]:
-            against = (mean * attack.get(rival, 1.0) * defence.get(e["team"], 1.0)
-                       * (1 - side * _HOME))
+        for rival, side, scored, against in games[e["team"]]:
+            if odds:
+                ease = scored / usual.get(e["team"], _MEAN_GOALS)
+            else:
+                ease = defence.get(rival, 1.0) * (1 + side * _HOME)
+                against = (mean * attack.get(rival, 1.0) * defence.get(e["team"], 1.0)
+                           * (1 - side * _HOME))
             chances = 0.0 if pos == GK else past["xg"] * _GOAL[pos] + past["xa"] * _ASSIST
             rows.append({
                 "avg": past["avg"] * mins,
-                "attack": chances * mins * defence.get(rival, 1.0) * (1 + side * _HOME),
+                "attack": chances * mins * ease,
                 "cs": math.exp(-against) * _CLEAN_SHEET[pos] * mins,
                 "conceded": against * mins,
                 "mins": mins,
@@ -198,51 +269,62 @@ def features(elements, fixtures, live_by_gw, gw, managers):
                 "owned": owned,
                 "trend": trend,
                 "sold": sold * mins,
+                "actions": past["actions"] * _ACTIONS * mins,
             })
+            if odds:
+                rows[-1]["goals"] = scored * mins
         out.append((e, rows))
     return out
 
 
-def expected_points(element, rows):
+def _formula(element, rows, model):
+    """(base, {input: weight}) for the inputs in ``rows``."""
+    odds = bool(rows) and "goals" in rows[0]
+    table = _OLD_WEIGHTS if model == "A" else _ODDS_WEIGHTS if odds else _WEIGHTS
+    base, weights = table[element["element_type"]]
+    return base, dict(zip(ODDS_FEATURES if odds else FEATURES, weights))
+
+
+def expected_points(element, rows, model="B"):
     """Points the bot expects from a player over the matches in ``rows``."""
-    base, weights = _WEIGHTS[element["element_type"]]
-    total = sum(max(base + sum(w * row[k] for k, w in zip(FEATURES, weights)), 0.0)
+    base, weight = _formula(element, rows, model)
+    total = sum(max(base + sum(w * row[k] for k, w in weight.items()), 0.0)
                 for row in rows)
     return round(total * chance(element) / 100, 3)
 
 
-def why(element, rows):
+def why(element, rows, model="B"):
     """{reason: points it adds to or takes from ``expected_points``}, to one decimal.
 
     The parts, "base" (the same for the whole position) included, add up to the rounded score.
     """
-    base, weights = _WEIGHTS[element["element_type"]]
-    weight = dict(zip(FEATURES, weights))
+    base, weight = _formula(element, rows, model)
     parts = dict.fromkeys(("base", *_REASONS), 0.0)
     for row in rows:
-        match = {"base": base, **{reason: sum(weight[k] * row[k] for k in keys)
+        match = {"base": base, **{reason: sum(weight[k] * row[k] for k in keys if k in row)
                                   for reason, keys in _REASONS.items()}}
         if sum(match.values()) > 0:  # expected_points counts a match below zero as zero
             for reason, points in match.items():
                 parts[reason] += points * chance(element) / 10  # tenths of a point
     out = {reason: round(tenths) for reason, tenths in parts.items()}
     # Rounding each part can miss the rounded total: correct the parts that rounded worst.
-    gap = round(round(expected_points(element, rows), 1) * 10) - sum(out.values())
+    gap = round(round(expected_points(element, rows, model), 1) * 10) - sum(out.values())
     step = 1 if gap > 0 else -1
     for reason in sorted(parts, key=lambda r: step * (out[r] - parts[r]))[:abs(gap)]:
         out[reason] += step
     return {reason: tenths / 10 for reason, tenths in out.items()}
 
 
-def candidates(elements, fixtures, live_by_gw, gw, managers):
-    """Players the bot may pick, best first."""
+def candidates(elements, fixtures, live_by_gw, gw, managers, goals=None, model="B"):
+    """Players the bot may pick, best first. Model A ignores ``goals``."""
+    goals = None if model == "A" else goals
     out = []
-    for e, rows in features(elements, fixtures, live_by_gw, gw, managers):
+    for e, rows in features(elements, fixtures, live_by_gw, gw, managers, goals):
         if chance(e) < MIN_CHANCE or e.get("removed") or e.get("can_select") is False:
             continue
         out.append({"el": e["id"], "name": e["web_name"], "team": e["team"],
                     "pos": e["element_type"], "cost": e["now_cost"],
-                    "score": expected_points(e, rows), "why": why(e, rows)})
+                    "score": expected_points(e, rows, model), "why": why(e, rows, model)})
     return sorted(out, key=_order)
 
 
@@ -411,9 +493,9 @@ def broken_rules(team):
     return [name for name, ok in checks.items() if not ok]
 
 
-def pick(elements, fixtures, live_by_gw, gw, managers):
+def pick(elements, fixtures, live_by_gw, gw, managers, goals=None, model="B"):
     """The bot's team for ``gw``, or None when no legal team can be made."""
-    squad = best_squad(candidates(elements, fixtures, live_by_gw, gw, managers))
+    squad = best_squad(candidates(elements, fixtures, live_by_gw, gw, managers, goals, model))
     if squad is None:
         return None
     starters, bench = lineup(squad)

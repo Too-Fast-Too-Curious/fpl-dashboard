@@ -161,6 +161,76 @@ class ScoreTest(unittest.TestCase):
                     for e in self.elements]
         self.assertLess(self.scores(elements)[el], before[el])
 
+    def test_defensive_actions_add_their_points(self):
+        def candidates(per_match):
+            live = {gw: {el: dict(s, defensive_contribution=per_match) for el, s in rows.items()}
+                    for gw, rows in self.live.items()}
+            return {p["el"]: p for p in b.candidates(self.elements, self.fixtures, live, GW,
+                                                     MANAGERS)}
+        none, ten, twelve = candidates(0), candidates(10), candidates(12)
+        for el, p in none.items():
+            gains = [ten[el]["why"]["actions"] - p["why"]["actions"],
+                     twelve[el]["why"]["actions"] - p["why"]["actions"]]
+            if p["pos"] == b.GK:
+                self.assertEqual(gains, [0, 0])
+            elif p["pos"] == b.DEF:  # needs 10
+                self.assertGreater(ten[el]["score"], p["score"])
+            else:  # needs 12
+                self.assertEqual(ten[el]["score"], p["score"])
+                self.assertGreater(twelve[el]["score"], p["score"])
+
+    def test_defensive_actions_never_pay_more_than_the_rule(self):
+        defender = {"element_type": b.DEF}
+        row = {"minutes": 90, "defensive_contribution": 40}
+        self.assertLess(b._actions_chance(defender, [(1, row)] * 30), 1)
+        self.assertGreater(b._actions_chance(defender, [(1, row)] * 30), 0.9)
+        one = b._actions_chance(defender, [(1, dict(row, minutes=180))])
+        two = b._actions_chance(defender, [(2, dict(row, minutes=180))])
+        self.assertGreater(two, one)  # two matches can both pay
+
+    def test_odds_replace_the_estimate_from_past_results(self):
+        fixtures = [dict(f, id=i) for i, f in enumerate(self.fixtures)]
+        coming = [f for f in fixtures if f["event"] == GW]
+        easy, hard = coming[0]["team_h"], coming[0]["team_a"]
+        goals = {f["id"]: (1.4, 1.4) for f in fixtures}
+        goals[coming[0]["id"]] = (3.0, 0.4)
+
+        def rows(goals):
+            return {p["el"]: p for p in b.candidates(self.elements, fixtures, self.live, GW,
+                                                     MANAGERS, goals)}
+        even, uneven = rows({**goals, coming[0]["id"]: (1.4, 1.4)}), rows(goals)
+        up = {p["team"] for el, p in even.items() if uneven[el]["score"] > p["score"]}
+        down = {p["team"] for el, p in even.items() if uneven[el]["score"] < p["score"]}
+        self.assertEqual((up, down), ({easy}, {hard}))
+        for p in uneven.values():  # the same reasons, still adding up
+            self.assertEqual(set(p["why"]), {"base", *b._REASONS})
+            self.assertAlmostEqual(sum(p["why"].values()), round(p["score"], 1), places=6)
+        self.assertEqual(b.broken_rules(b.pick(self.elements, fixtures, self.live, GW, MANAGERS,
+                                               goals)), [])
+
+    def test_one_match_without_odds_means_no_odds_at_all(self):
+        fixtures = [dict(f, id=i) for i, f in enumerate(self.fixtures)]
+        goals = {f["id"]: (2.0, 1.0) for f in fixtures}
+        del goals[next(f["id"] for f in fixtures if f["event"] == GW)]
+        self.assertFalse(b.has_odds(fixtures, goals, GW))
+        plain = b.candidates(self.elements, fixtures, self.live, GW, MANAGERS)
+        for some in (goals, {}, None):
+            self.assertEqual(b.candidates(self.elements, fixtures, self.live, GW, MANAGERS, some),
+                             plain)
+
+    def test_model_a_ignores_odds_and_defensive_actions(self):
+        fixtures = [dict(f, id=i) for i, f in enumerate(self.fixtures)]
+        goals = {f["id"]: (3.0, 0.4) for f in fixtures}
+        busy = {gw: {el: dict(s, defensive_contribution=20) for el, s in rows.items()}
+                for gw, rows in self.live.items()}
+
+        def rows(live, goals, model):
+            return b.candidates(self.elements, fixtures, live, GW, MANAGERS, goals, model)
+        self.assertEqual(rows(busy, goals, "A"), rows(self.live, None, "A"))
+        self.assertNotEqual(rows(busy, goals, "B"), rows(self.live, None, "B"))
+        for p in rows(self.live, None, "A"):
+            self.assertAlmostEqual(sum(p["why"].values()), round(p["score"], 1), places=6)
+
     def test_missing_crowd_numbers_do_not_break_the_pick(self):
         elements = [{k: v for k, v in e.items() if "transfers" not in k and "selected" not in k}
                     for e in self.elements]

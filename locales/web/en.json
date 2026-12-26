@@ -65,6 +65,7 @@
     "bot.why_playing": "Plays regularly and scores points",
     "bot.why_attack": "Chance of goals and assists in this match",
     "bot.why_defence": "Goals the opponent may score",
+    "bot.why_actions": "Points for tackles and clearances",
     "bot.why_owned": "Many managers own them",
     "bot.why_transfers": "Managers are buying this week",
     "bot.why_sold": "Managers are selling this week",
@@ -78,6 +79,10 @@
     "bot.how_score_eq": "Expected points = (starting value + each reason × its weight) × chance of playing",
     "bot.how_team": "2. It then looks for the 15 players with the highest total, within £100m and at most 3 from one club.",
     "bot.how_team_eq": "Team score = starting 11 + captain again + 10% of the bench",
+    "bot.model": "Model",
+    "bot.model_A": "Model A (old)",
+    "bot.model_B": "Model B (new, used in LINE)",
+    "bot.how_models": "There are two models. A uses past results. B also counts the points for tackles and clearances, and uses bookmaker odds when every match has them. LINE sends the team of model B.",
     "bot.how_limits": "Football is hard to predict: a good pick can still score low.",
 
     "stepper.group": "Choose gameweek",

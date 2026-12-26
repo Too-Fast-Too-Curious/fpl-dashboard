@@ -7,6 +7,20 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Bot tab: a dropdown to compare model A (the old formula) with model B (the new one). LINE sends
+  the team of model B from GW18.
+
+### Changed
+
+- Bot team: expected points now include the 2 points for defensive contributions (tackles,
+  clearances, recoveries), which the bot used to under-estimate for defenders. The dashboard shows
+  them as their own reason.
+- Bot team: expected points now use bookmaker odds (football-data.co.uk) for clean sheets, goals
+  conceded and attack when every match of the gameweek has them, and the formula without odds
+  otherwise. The dashboard shows the same reasons as before.
+
 ## [1.7.1] - 2026-12-24
 
 ### Added

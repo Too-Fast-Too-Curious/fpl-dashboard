@@ -98,6 +98,59 @@ class BotPicksTest(unittest.TestCase):
         self.assertEqual(self.refresh(), 7)
         self.assertIsNone(self.refresh())
 
+    def test_saves_both_models_and_line_reads_model_b(self):
+        rows = {"A": team(1), "B": team(10)}
+        with mock.patch.object(botpicks.botteam, "pick",
+                               side_effect=lambda *a: rows[a[6]]):
+            botpicks.refresh(self.root, Api(), BOOTSTRAP, matches(False), lambda: NOW, STAMP)
+        found = {}
+        for folder in ("", "a"):
+            doc = botpicks.read(self.root, 7, folder)
+            captain = next(p["el"] for p in doc["squads"]["0"]["picks"] if p["c"])
+            found[folder] = (doc["bot"]["model"], captain)
+        self.assertEqual(found, {"": ("B", 10), "a": ("A", 1)})
+        self.assertTrue(self.points())
+        self.assertGreater(*(botpicks.read(self.root, 7, f)["live"]["standings"][0]["net"]
+                             for f in ("", "a")))
+        botpicks.write_index(self.root)
+        index = json.loads((self.root / "data" / "bot" / "index.json").read_text("utf-8"))
+        self.assertEqual([r["gw"] for r in index["gws"]], [7])
+        self.assertEqual({m: [(r["gw"], r["folder"]) for r in rows]
+                          for m, rows in index["models"].items()}, {"A": [(7, "a")], "B": [(7, "")]})
+
+    def test_a_team_of_the_older_model_is_picked_again_or_listed_as_model_a(self):
+        self.refresh()
+        file = botpicks.path(self.root, 7)
+        doc = json.loads(file.read_text(encoding="utf-8"))
+        del doc["bot"]["model"]
+        file.write_text(json.dumps(doc), encoding="utf-8")
+        botpicks.path(self.root, 7, "a").unlink()
+        botpicks.write_index(self.root)
+        index = json.loads((self.root / "data" / "bot" / "index.json").read_text("utf-8"))
+        self.assertEqual([len(index["models"][m]) for m in "AB"], [1, 0])
+        self.assertEqual(self.refresh(), 7)
+        self.assertEqual(botpicks.read(self.root, 7)["bot"]["model"], "B")
+
+    def test_uses_odds_only_when_every_match_has_them(self):
+        def refresh(rows):
+            api = Api()
+            api.match_odds = mock.Mock(return_value=[
+                "Div,HomeTeam,AwayTeam,AvgH,AvgD,AvgA,Avg>2.5,Avg<2.5\n"
+                + "".join("E0,Club %d,Club %d,2,3.5,4,1.9,1.9\n" % r for r in rows)])
+            botpicks.path(self.root, 7).unlink(missing_ok=True)
+            self.assertEqual(self.refresh(api=api), 7)
+            api.match_odds.assert_called_once_with(2026)
+            return len(self.pick.call_args.args[5]), botpicks.read(self.root, 7)["bot"]["odds"]
+        self.assertEqual(refresh([(1, 2), (3, 4), (5, 6)]), (3, True))
+        self.assertEqual(refresh([(1, 2), (3, 4)]), (2, False))
+
+    def test_picks_without_odds_when_the_download_fails(self):
+        api = Api()
+        api.match_odds = mock.Mock(side_effect=OSError("down"))
+        self.assertEqual(self.refresh(api=api), 7)
+        self.assertEqual(self.pick.call_args.args[5], {})
+        self.assertFalse(botpicks.read(self.root, 7)["bot"]["odds"])
+
     def test_never_changes_after_the_deadline(self):
         self.refresh()
         before = botpicks.path(self.root, 7).read_bytes()

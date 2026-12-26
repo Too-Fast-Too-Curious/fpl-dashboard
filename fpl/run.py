@@ -365,7 +365,8 @@ def _bot_team(root, api, bootstrap, all_fixtures, gw, fixtures, now, clock):
             log("Updated the bot team's points for GW%d" % gw)
         picked = botpicks.refresh(root, api, bootstrap, all_fixtures, clock, _iso(now))
         if picked:
-            log("Saved the bot team for GW%d" % picked)
+            used = "with" if botpicks.read(root, picked)["bot"]["odds"] else "without"
+            log("Saved the bot team for GW%d (%s bookmaker odds)" % (picked, used))
         botpicks.write_index(root)
     except Exception as exc:  # type only: no message, like main()
         log("Bot team skipped (%s)" % type(exc).__name__)

@@ -16,10 +16,17 @@ export interface BotGw {
   started: boolean;
   /** The algorithm was run on past data: the bot did not exist yet. */
   simulated: boolean;
+  /** Subfolder of data/bot that holds the model's file; empty for the team LINE uses. */
+  folder?: string;
 }
 
+/** B is the one LINE sends; A is the older formula, kept to compare with. */
+export type BotModel = 'A' | 'B';
+export const BOT_MODELS: BotModel[] = ['A', 'B'];
+export type BotModels = Record<BotModel, BotGw[]>;
+
 /** The groups of inputs in fpl/botteam.py. */
-export const BOT_REASONS = ['base', 'playing', 'attack', 'defence', 'owned', 'transfers'] as const;
+export const BOT_REASONS = ['base', 'playing', 'attack', 'defence', 'actions', 'owned', 'transfers'] as const;
 export type BotReason = (typeof BOT_REASONS)[number];
 
 /** The `bot` part of data/bot/{gw}.json; the rest has the shape of a GW file. */
@@ -45,6 +52,14 @@ export function parseBotIndex(json: unknown): BotGw[] | null {
   return (gws as BotGw[]).filter((g) => typeof g?.gw === 'number' && typeof g.deadline === 'string');
 }
 
+/** The teams of both models; null in an index from before there were two. */
+export function parseBotModels(json: unknown): BotModels | null {
+  const models = (json as { models?: unknown }).models as Partial<Record<BotModel, unknown>> | undefined;
+  const rows = (model: BotModel) => parseBotIndex({ schema_version: 1, gws: models?.[model] });
+  const [a, b] = [rows('A'), rows('B')];
+  return a && b ? { A: a, B: b } : null;
+}
+
 export function botInfo(file: GwFile): BotInfo | null {
   const bot = (file as Partial<BotFile>).bot;
   return bot && typeof bot.xp === 'object' && bot.xp !== null ? bot : null;
@@ -59,7 +74,7 @@ export function botReasons(bot: BotInfo, el: number): { id: BotReason; pts: numb
     .sort((a, b) => Number(a.id === 'base') - Number(b.id === 'base') || b.pts - a.pts);
 }
 
-export type BotIndexState = { state: 'loading' | 'missing' | 'error' } | { state: 'ready'; gws: BotGw[] };
+export type BotIndexState = { state: 'loading' | 'missing' | 'error' } | { state: 'ready'; gws: BotGw[]; models: BotModels | null };
 
 /** Never throws. No file, or an empty one, is 'missing'. */
 export async function loadBotIndex(signal?: AbortSignal, fetchImpl: typeof fetch = fetch): Promise<BotIndexState> {
@@ -69,9 +84,10 @@ export async function loadBotIndex(signal?: AbortSignal, fetchImpl: typeof fetch
     if (!res.ok) return { state: 'error' };
     // vite dev/preview serve index.html with 200 for a missing file
     if (!/json/i.test(res.headers?.get('content-type') ?? 'application/json')) return { state: 'missing' };
-    const gws = parseBotIndex(await res.json());
+    const body: unknown = await res.json();
+    const gws = parseBotIndex(body);
     if (!gws) return { state: 'error' };
-    return gws.length ? { state: 'ready', gws } : { state: 'missing' };
+    return gws.length ? { state: 'ready', gws, models: parseBotModels(body) } : { state: 'missing' };
   } catch {
     return { state: 'error' };
   }
@@ -92,15 +108,16 @@ export function useBotIndex(enabled: boolean, key: string): BotIndexState {
   return done ? done.result : { state: 'loading' };
 }
 
-export function useBotFile(gw: number | null, key: string): { state: GwFileState; file?: GwFile } {
-  const [done, setDone] = useState<{ gw: number; key: string; state: GwFileState; file?: GwFile } | null>(null);
+export function useBotFile(gw: number | null, folder: string, key: string): { state: GwFileState; file?: GwFile } {
+  const id = `${folder}/${gw}`;
+  const [done, setDone] = useState<{ id: string; key: string; state: GwFileState; file?: GwFile } | null>(null);
   useEffect(() => {
     if (gw === null) return;
     const ctrl = new AbortController();
-    void loadGwFile(gw, ctrl.signal, fetch, 'data/bot').then((r) => {
-      if (!ctrl.signal.aborted) setDone({ gw, key, ...r });
+    void loadGwFile(gw, ctrl.signal, fetch, folder ? `data/bot/${folder}` : 'data/bot').then((r) => {
+      if (!ctrl.signal.aborted) setDone({ id, key, ...r });
     });
     return () => ctrl.abort();
-  }, [gw, key]);
-  return done && done.gw === gw && (done.key === key || done.state === 'ready') ? done : { state: 'loading' };
+  }, [gw, folder, id, key]);
+  return done && done.id === id && (done.key === key || done.state === 'ready') ? done : { state: 'loading' };
 }

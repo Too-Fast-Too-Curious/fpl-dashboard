@@ -96,6 +96,33 @@ describe('BotPanel', () => {
     expect(screen.getByText(/No reasons were saved/)).toBeTruthy();
   });
 
+  it('switches between the models, starting with the one LINE uses', async () => {
+    const models = { A: [{ ...row(16, false), folder: 'a' }, { ...row(15, true), folder: '' }], B: [{ ...row(16, false), folder: '' }] };
+    responses = {
+      'bot/index.json': () => json({ ...index, models }),
+      'bot/a/16.json': () => json({ ...file(16), bot: { ...file(16).bot, cost: 975 } }),
+      'bot/16.json': () => json(file(16)),
+      'bot/15.json': () => json(file(15)),
+    };
+    const { rerender } = render(ui());
+    expect(await screen.findByText(/£99\.8m/)).toBeTruthy();
+    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Model' });
+    expect(select.value).toBe('B');
+    fireEvent.change(select, { target: { value: 'A' } });
+    expect(await screen.findByText(/£97\.5m/)).toBeTruthy();
+    rerender(ui(15));
+    expect(await screen.findByText(/Past-data test/)).toBeTruthy();
+    fireEvent.change(select, { target: { value: 'B' } });
+    expect(await screen.findByText(/no team for this gameweek/)).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Model' })).toBeTruthy();
+  });
+
+  it('has no dropdown when the index knows only one model', async () => {
+    render(ui());
+    await screen.findByText(/£99\.8m/);
+    expect(screen.queryByRole('combobox', { name: 'Model' })).toBeNull();
+  });
+
   it('says so for a GW without a bot team instead of showing another GW', async () => {
     render(ui(1));
     expect(await screen.findByText(/no team for this gameweek/)).toBeTruthy();

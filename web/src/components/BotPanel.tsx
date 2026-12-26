@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Bot } from 'lucide-react';
 import { useLocale, useT } from '../i18n/I18nProvider';
 import { formatNumber, formatUpdated } from '../i18n/format';
-import { BOT_ID, botInfo, botReasons, useBotFile, type BotIndexState, type BotInfo } from '../lib/botPicks';
+import { BOT_ID, BOT_MODELS, botInfo, botReasons, useBotFile, type BotIndexState, type BotInfo, type BotModel } from '../lib/botPicks';
 import { squadView, type SquadRow } from '../lib/squad';
 import { pointsText } from '../lib/squadSheet';
 import type { Supporters } from '../lib/supporters';
@@ -24,10 +24,12 @@ interface Props {
 export function BotPanel({ gw, index, supporters, loadKey, onRetry }: Props) {
   const t = useT();
   const { locale } = useLocale();
-  const current = index.state === 'ready' ? index.gws.find((g) => g.gw === gw) : undefined;
-  const { state: fileState, file } = useBotFile(current?.gw ?? null, loadKey);
+  const [model, setModel] = useState<BotModel>('B');
+  const models = index.state === 'ready' ? index.models : null;
+  const current = index.state === 'ready' ? (models?.[model] ?? index.gws).find((g) => g.gw === gw) : undefined;
+  const { state: fileState, file } = useBotFile(current?.gw ?? null, current?.folder ?? '', loadKey);
   const [detail, setDetail] = useState<{ row: SquadRow; bench: boolean } | null>(null);
-  useEffect(() => setDetail(null), [current?.gw]);
+  useEffect(() => setDetail(null), [current?.gw, model]);
 
   const view = file ? squadView(file, BOT_ID) : null;
   const bot = file ? botInfo(file) : null;
@@ -66,6 +68,18 @@ export function BotPanel({ gw, index, supporters, loadKey, onRetry }: Props) {
           </p>
         )}
       </div>
+      {models && (
+        <div className="bot-model">
+          <label htmlFor="bot-model">{t('bot.model')}</label>
+          <select id="bot-model" value={model} onChange={(e) => setModel(e.target.value as BotModel)}>
+            {BOT_MODELS.map((m) => (
+              <option key={m} value={m}>
+                {t(`bot.model_${m}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       {state === 'loading' && <p className="bot-note">{t('bot.loading')}</p>}
       {state === 'missing' && <p className="bot-note">{t('bot.missing')}</p>}
       {state === 'error' && (
@@ -161,6 +175,7 @@ function HowItWorks() {
       <p className="bot-eq">{t('bot.how_score_eq')}</p>
       <p>{t('bot.how_team')}</p>
       <p className="bot-eq">{t('bot.how_team_eq')}</p>
+      <p>{t('bot.how_models')}</p>
       <p>{t('bot.how_limits')}</p>
     </details>
   );
