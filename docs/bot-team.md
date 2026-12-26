@@ -10,6 +10,21 @@ the deadline reminder and when someone types `/botpick`.
 GW2 to GW16 of 2026-27 are marked `simulated`: the algorithm was run afterwards, with only the data
 known before each deadline, but without the injury news of that time.
 
+## Two models
+
+The dashboard has a dropdown to compare them; LINE (the deadline reminder and `/botpick`) always
+reads `data/bot/{gw}.json`.
+
+| Model | Expected points | Files |
+| --- | --- | --- |
+| A (old) | Without `actions` and odds, with its own weights | `data/bot/{gw}.json` up to GW17 of 2026-27, then `data/bot/a/{gw}.json` |
+| B (new) | Everything below | `data/bot/b/{gw}.json` up to GW17, then `data/bot/{gw}.json` |
+
+Model A made the teams that were really shown and sent up to GW17. The model B teams for those weeks
+were made afterwards and are marked `simulated`; for GW17 with data from after the deadline but before
+the first match. On GW2-16 the one team a week in these files averages 59.8 points for A and 58.5 for
+B, the other way round from the steadier averages under Backtest: 15 single teams are mostly luck.
+
 ## Rules
 
 15 players (2 GK, 5 DEF, 5 MID, 3 FWD), at most 100.0m, at most 3 from one club, a legal starting

@@ -1,0 +1,1461 @@
+{
+  "schema_version": 1,
+  "gw": 13,
+  "updated_at": "2026-12-26T20:55:29+07:00",
+  "final": true,
+  "teams": {
+    "1": {
+      "short": "ARS",
+      "name": "Arsenal",
+      "code": 3
+    },
+    "2": {
+      "short": "AVL",
+      "name": "Aston Villa",
+      "code": 7
+    },
+    "3": {
+      "short": "BOU",
+      "name": "Bournemouth",
+      "code": 91
+    },
+    "4": {
+      "short": "BRE",
+      "name": "Brentford",
+      "code": 94
+    },
+    "5": {
+      "short": "BHA",
+      "name": "Brighton",
+      "code": 36
+    },
+    "6": {
+      "short": "CHE",
+      "name": "Chelsea",
+      "code": 8
+    },
+    "7": {
+      "short": "COV",
+      "name": "Coventry City",
+      "code": 9
+    },
+    "8": {
+      "short": "CRY",
+      "name": "Crystal Palace",
+      "code": 31
+    },
+    "9": {
+      "short": "EVE",
+      "name": "Everton",
+      "code": 11
+    },
+    "10": {
+      "short": "FUL",
+      "name": "Fulham",
+      "code": 54
+    },
+    "11": {
+      "short": "HUL",
+      "name": "Hull City",
+      "code": 88
+    },
+    "12": {
+      "short": "IPS",
+      "name": "Ipswich Town",
+      "code": 40
+    },
+    "13": {
+      "short": "LEE",
+      "name": "Leeds",
+      "code": 2
+    },
+    "14": {
+      "short": "LIV",
+      "name": "Liverpool",
+      "code": 14
+    },
+    "15": {
+      "short": "MCI",
+      "name": "Man City",
+      "code": 43
+    },
+    "16": {
+      "short": "MUN",
+      "name": "Man Utd",
+      "code": 1
+    },
+    "17": {
+      "short": "NEW",
+      "name": "Newcastle",
+      "code": 4
+    },
+    "18": {
+      "short": "NFO",
+      "name": "Nott'm Forest",
+      "code": 17
+    },
+    "19": {
+      "short": "TOT",
+      "name": "Spurs",
+      "code": 6
+    },
+    "20": {
+      "short": "SUN",
+      "name": "Sunderland",
+      "code": 56
+    }
+  },
+  "fixtures": [
+    {
+      "id": 125,
+      "ko": "2026-12-01T20:00:00Z",
+      "home": 7,
+      "away": 12,
+      "home_score": 2,
+      "away_score": 0,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          194,
+          2
+        ]
+      ],
+      "assists": [
+        [
+          183,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          194,
+          3
+        ],
+        [
+          183,
+          2
+        ],
+        [
+          656,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 124,
+      "ko": "2026-12-02T19:30:00Z",
+      "home": 6,
+      "away": 8,
+      "home_score": 2,
+      "away_score": 1,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          149,
+          1
+        ],
+        [
+          157,
+          1
+        ],
+        [
+          223,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          151,
+          1
+        ],
+        [
+          568,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          157,
+          3
+        ],
+        [
+          156,
+          2
+        ],
+        [
+          223,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 126,
+      "ko": "2026-12-02T19:30:00Z",
+      "home": 11,
+      "away": 18,
+      "home_score": 1,
+      "away_score": 1,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          295,
+          1
+        ],
+        [
+          489,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          586,
+          1
+        ],
+        [
+          480,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          295,
+          1
+        ],
+        [
+          480,
+          3
+        ],
+        [
+          489,
+          3
+        ]
+      ]
+    },
+    {
+      "id": 127,
+      "ko": "2026-12-02T19:30:00Z",
+      "home": 14,
+      "away": 20,
+      "home_score": 2,
+      "away_score": 1,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          366,
+          1
+        ],
+        [
+          627,
+          1
+        ],
+        [
+          553,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          372,
+          1
+        ],
+        [
+          377,
+          1
+        ],
+        [
+          534,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          366,
+          3
+        ],
+        [
+          627,
+          1
+        ],
+        [
+          553,
+          2
+        ]
+      ]
+    },
+    {
+      "id": 128,
+      "ko": "2026-12-02T19:30:00Z",
+      "home": 15,
+      "away": 13,
+      "home_score": 2,
+      "away_score": 0,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          155,
+          1
+        ],
+        [
+          411,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          237,
+          1
+        ],
+        [
+          400,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          155,
+          3
+        ],
+        [
+          411,
+          2
+        ],
+        [
+          388,
+          1
+        ],
+        [
+          389,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 121,
+      "ko": "2026-12-02T20:15:00Z",
+      "home": 2,
+      "away": 9,
+      "home_score": 2,
+      "away_score": 1,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          54,
+          1
+        ],
+        [
+          582,
+          1
+        ],
+        [
+          232,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          32,
+          1
+        ],
+        [
+          41,
+          1
+        ],
+        [
+          249,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          54,
+          3
+        ],
+        [
+          582,
+          2
+        ],
+        [
+          232,
+          1
+        ],
+        [
+          238,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 122,
+      "ko": "2026-12-02T20:15:00Z",
+      "home": 3,
+      "away": 5,
+      "home_score": 0,
+      "away_score": 0,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [],
+      "assists": [],
+      "bonus": [
+        [
+          566,
+          1
+        ],
+        [
+          109,
+          3
+        ],
+        [
+          113,
+          2
+        ]
+      ]
+    },
+    {
+      "id": 123,
+      "ko": "2026-12-02T20:15:00Z",
+      "home": 4,
+      "away": 1,
+      "home_score": 1,
+      "away_score": 1,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          95,
+          1
+        ],
+        [
+          14,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          100,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          95,
+          3
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          14,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 129,
+      "ko": "2026-12-02T20:15:00Z",
+      "home": 17,
+      "away": 16,
+      "home_score": 2,
+      "away_score": 1,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          453,
+          2
+        ],
+        [
+          423,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          445,
+          1
+        ],
+        [
+          454,
+          1
+        ],
+        [
+          427,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          453,
+          3
+        ],
+        [
+          454,
+          2
+        ],
+        [
+          43,
+          1
+        ],
+        [
+          432,
+          1
+        ],
+        [
+          440,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 130,
+      "ko": "2026-12-03T20:00:00Z",
+      "home": 19,
+      "away": 10,
+      "home_score": 1,
+      "away_score": 1,
+      "status": "ft",
+      "minutes": 90,
+      "goals": [
+        [
+          520,
+          1
+        ],
+        [
+          271,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          401,
+          1
+        ],
+        [
+          254,
+          1
+        ]
+      ],
+      "bonus": [
+        [
+          520,
+          1
+        ],
+        [
+          271,
+          3
+        ],
+        [
+          254,
+          2
+        ],
+        [
+          580,
+          1
+        ]
+      ]
+    }
+  ],
+  "players": [
+    {
+      "el": 40,
+      "name": "Rogers",
+      "team": 6,
+      "pos": 3,
+      "code": 244850,
+      "pts": 2,
+      "min": 90,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [],
+      "exp": [
+        {
+          "fx": 124,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 22,
+        "defensive_contribution": 3,
+        "expected_goals": 0.17,
+        "expected_assists": 0.22,
+        "expected_goals_conceded": 1.18
+      }
+    },
+    {
+      "el": 57,
+      "name": "Petrović",
+      "team": 3,
+      "pos": 1,
+      "code": 457569,
+      "pts": 7,
+      "min": 90,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [
+        0
+      ],
+      "exp": [
+        {
+          "fx": 122,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "clean_sheets",
+              1,
+              4
+            ],
+            [
+              "saves",
+              3,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 30,
+        "saves": 3,
+        "expected_goals_conceded": 1.2
+      }
+    },
+    {
+      "el": 68,
+      "name": "Tavernier",
+      "team": 3,
+      "pos": 3,
+      "code": 201658,
+      "pts": 1,
+      "min": 28,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [],
+      "exp": [
+        {
+          "fx": 122,
+          "s": [
+            [
+              "minutes",
+              28,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 5,
+        "expected_assists": 0.12,
+        "expected_goals_conceded": 0.33
+      }
+    },
+    {
+      "el": 79,
+      "name": "Evanilson",
+      "team": 3,
+      "pos": 4,
+      "code": 444102,
+      "pts": 2,
+      "min": 78,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [],
+      "exp": [
+        {
+          "fx": 122,
+          "s": [
+            [
+              "minutes",
+              78,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 5,
+        "defensive_contribution": 4,
+        "expected_goals": 0.1,
+        "expected_assists": 0.03,
+        "expected_goals_conceded": 1.17
+      }
+    },
+    {
+      "el": 112,
+      "name": "Van Hecke",
+      "team": 19,
+      "pos": 2,
+      "code": 469142,
+      "pts": 0,
+      "min": 45,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [],
+      "exp": [
+        {
+          "fx": 130,
+          "s": [
+            [
+              "minutes",
+              45,
+              1
+            ],
+            [
+              "yellow_cards",
+              1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 3,
+        "defensive_contribution": 2,
+        "expected_goals": 0.02,
+        "expected_assists": 0.01,
+        "expected_goals_conceded": 0.59
+      }
+    },
+    {
+      "el": 124,
+      "name": "Groß",
+      "team": 5,
+      "pos": 3,
+      "code": 60307,
+      "pts": 3,
+      "min": 90,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [],
+      "exp": [
+        {
+          "fx": 122,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "clean_sheets",
+              1,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 23,
+        "defensive_contribution": 11,
+        "expected_goals": 0.09,
+        "expected_assists": 0.35,
+        "expected_goals_conceded": 1.46
+      }
+    },
+    {
+      "el": 167,
+      "name": "Delap",
+      "team": 18,
+      "pos": 4,
+      "code": 463034,
+      "pts": 0,
+      "min": 59,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [
+        0
+      ],
+      "exp": [
+        {
+          "fx": 126,
+          "s": [
+            [
+              "minutes",
+              59,
+              1
+            ],
+            [
+              "yellow_cards",
+              1,
+              -1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": -4,
+        "defensive_contribution": 4,
+        "expected_goals": 0.07,
+        "expected_assists": 0.01,
+        "expected_goals_conceded": 1.77
+      }
+    },
+    {
+      "el": 259,
+      "name": "Diop",
+      "team": 12,
+      "pos": 2,
+      "code": 219924,
+      "pts": 3,
+      "min": 90,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [
+        0
+      ],
+      "exp": [
+        {
+          "fx": 125,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_conceded",
+              2,
+              -1
+            ],
+            [
+              "defensive_contribution",
+              13,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 9,
+        "defensive_contribution": 13,
+        "expected_goals_conceded": 2.12
+      }
+    },
+    {
+      "el": 356,
+      "name": "Virgil",
+      "team": 14,
+      "pos": 2,
+      "code": 97032,
+      "pts": 2,
+      "min": 90,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [],
+      "exp": [
+        {
+          "fx": 127,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 11,
+        "defensive_contribution": 8,
+        "expected_goals": 0.07,
+        "expected_assists": 0.06,
+        "expected_goals_conceded": 0.72
+      }
+    },
+    {
+      "el": 362,
+      "name": "Jacquet",
+      "team": 14,
+      "pos": 2,
+      "code": 606702,
+      "pts": 4,
+      "min": 90,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [],
+      "exp": [
+        {
+          "fx": 127,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "defensive_contribution",
+              10,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 12,
+        "defensive_contribution": 10,
+        "expected_goals": 0.3,
+        "expected_assists": 0.03,
+        "expected_goals_conceded": 0.72
+      }
+    },
+    {
+      "el": 366,
+      "name": "Wirtz",
+      "team": 14,
+      "pos": 3,
+      "code": 494595,
+      "pts": 10,
+      "min": 90,
+      "owners": [
+        0
+      ],
+      "captains": [
+        0
+      ],
+      "bench": [],
+      "exp": [
+        {
+          "fx": 127,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_scored",
+              1,
+              5
+            ],
+            [
+              "bonus",
+              3,
+              3
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 48,
+        "defensive_contribution": 8,
+        "expected_goals": 0.23,
+        "expected_assists": 0.19,
+        "expected_goals_conceded": 0.72
+      }
+    },
+    {
+      "el": 411,
+      "name": "Haaland",
+      "team": 15,
+      "pos": 4,
+      "code": 223094,
+      "pts": 8,
+      "min": 90,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [],
+      "exp": [
+        {
+          "fx": 128,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "goals_scored",
+              1,
+              4
+            ],
+            [
+              "bonus",
+              2,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 35,
+        "defensive_contribution": 8,
+        "expected_goals": 0.57,
+        "expected_assists": 0.01,
+        "expected_goals_conceded": 0.5
+      }
+    },
+    {
+      "el": 472,
+      "name": "Murillo",
+      "team": 18,
+      "pos": 2,
+      "code": 575476,
+      "pts": 4,
+      "min": 90,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [
+        0
+      ],
+      "exp": [
+        {
+          "fx": 126,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "defensive_contribution",
+              10,
+              2
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 10,
+        "defensive_contribution": 10,
+        "expected_goals": 0.11,
+        "expected_assists": 0.03,
+        "expected_goals_conceded": 1.96
+      }
+    },
+    {
+      "el": 480,
+      "name": "Gibbs-White",
+      "team": 18,
+      "pos": 3,
+      "code": 222531,
+      "pts": 8,
+      "min": 90,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [],
+      "exp": [
+        {
+          "fx": 126,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "assists",
+              1,
+              3
+            ],
+            [
+              "bonus",
+              3,
+              3
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 32,
+        "defensive_contribution": 4,
+        "expected_goals": 0.53,
+        "expected_assists": 0.24,
+        "expected_goals_conceded": 1.96
+      }
+    },
+    {
+      "el": 496,
+      "name": "Kinsky",
+      "team": 19,
+      "pos": 1,
+      "code": 485055,
+      "pts": 3,
+      "min": 90,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [],
+      "exp": [
+        {
+          "fx": 130,
+          "s": [
+            [
+              "minutes",
+              90,
+              2
+            ],
+            [
+              "saves",
+              3,
+              1
+            ]
+          ]
+        }
+      ],
+      "st": {
+        "bps": 15,
+        "saves": 3,
+        "expected_goals_conceded": 0.85
+      }
+    }
+  ],
+  "squads": {
+    "0": {
+      "picks": [
+        {
+          "el": 496,
+          "pos": 1,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 356,
+          "pos": 2,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 362,
+          "pos": 3,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 112,
+          "pos": 4,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 366,
+          "pos": 5,
+          "mult": 2,
+          "c": true,
+          "vc": false
+        },
+        {
+          "el": 68,
+          "pos": 6,
+          "mult": 1,
+          "c": false,
+          "vc": true
+        },
+        {
+          "el": 40,
+          "pos": 7,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 480,
+          "pos": 8,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 124,
+          "pos": 9,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 411,
+          "pos": 10,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 79,
+          "pos": 11,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 57,
+          "pos": 12,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 472,
+          "pos": 13,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 167,
+          "pos": 14,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 259,
+          "pos": 15,
+          "mult": 0,
+          "c": false,
+          "vc": false
+        }
+      ],
+      "chip": null,
+      "hit": 0,
+      "transfers": {
+        "in": [],
+        "out": []
+      },
+      "autosubs": []
+    }
+  },
+  "live": {
+    "finished_fixtures": 10,
+    "total_fixtures": 10,
+    "provisional": false,
+    "standings": [
+      {
+        "id": 0,
+        "raw": 53,
+        "hit": 0,
+        "net": 53,
+        "captain_points": 20,
+        "tb": [
+          10,
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "bot": {
+    "model": "B",
+    "picked_at": "2026-12-26T20:55:29+07:00",
+    "deadline": "2026-12-01T18:30:00Z",
+    "formation": "3-5-2",
+    "cost": 999,
+    "predicted": 64.9,
+    "odds": true,
+    "xp": {
+      "496": 3.8,
+      "356": 5.3,
+      "362": 5.2,
+      "112": 4.9,
+      "366": 6.1,
+      "68": 6.0,
+      "40": 5.9,
+      "480": 5.4,
+      "124": 5.4,
+      "411": 6.0,
+      "79": 4.8,
+      "57": 3.2,
+      "472": 4.6,
+      "167": 3.9,
+      "259": 3.4
+    },
+    "why": {
+      "496": {
+        "base": 0.1,
+        "playing": 3.2,
+        "attack": -0.3,
+        "defence": 0.1,
+        "actions": 0.0,
+        "owned": 0.6,
+        "transfers": 0.1
+      },
+      "356": {
+        "base": 0.4,
+        "playing": 1.8,
+        "attack": 0.1,
+        "defence": 1.2,
+        "actions": 1.0,
+        "owned": 0.7,
+        "transfers": 0.1
+      },
+      "362": {
+        "base": 0.4,
+        "playing": 1.9,
+        "attack": 0.0,
+        "defence": 1.2,
+        "actions": 0.9,
+        "owned": 0.5,
+        "transfers": 0.3
+      },
+      "112": {
+        "base": 0.4,
+        "playing": 1.8,
+        "attack": 0.4,
+        "defence": 0.7,
+        "actions": 0.6,
+        "owned": 0.8,
+        "transfers": 0.2
+      },
+      "366": {
+        "base": 0.6,
+        "playing": 1.6,
+        "attack": 1.1,
+        "defence": 0.8,
+        "actions": 0.1,
+        "owned": 1.5,
+        "transfers": 0.4
+      },
+      "68": {
+        "base": 0.6,
+        "playing": 1.7,
+        "attack": 1.4,
+        "defence": 0.3,
+        "actions": 0.2,
+        "owned": 1.7,
+        "transfers": 0.1
+      },
+      "40": {
+        "base": 0.6,
+        "playing": 1.7,
+        "attack": 0.9,
+        "defence": 0.5,
+        "actions": 0.2,
+        "owned": 2.1,
+        "transfers": -0.1
+      },
+      "480": {
+        "base": 0.6,
+        "playing": 1.6,
+        "attack": 1.3,
+        "defence": 0.5,
+        "actions": 0.1,
+        "owned": 1.0,
+        "transfers": 0.3
+      },
+      "124": {
+        "base": 0.6,
+        "playing": 1.7,
+        "attack": 0.9,
+        "defence": 0.1,
+        "actions": 0.2,
+        "owned": 2.0,
+        "transfers": -0.1
+      },
+      "411": {
+        "base": 0.7,
+        "playing": 2.0,
+        "attack": 1.7,
+        "defence": -0.3,
+        "actions": 0.0,
+        "owned": 1.9,
+        "transfers": 0.0
+      },
+      "79": {
+        "base": 0.7,
+        "playing": 1.8,
+        "attack": 1.3,
+        "defence": -0.3,
+        "actions": 0.0,
+        "owned": 1.2,
+        "transfers": 0.1
+      },
+      "57": {
+        "base": 0.1,
+        "playing": 3.3,
+        "attack": -0.3,
+        "defence": -0.2,
+        "actions": 0.0,
+        "owned": 0.3,
+        "transfers": 0.0
+      },
+      "472": {
+        "base": 0.4,
+        "playing": 2.0,
+        "attack": 0.2,
+        "defence": 0.6,
+        "actions": 1.1,
+        "owned": 0.3,
+        "transfers": 0.0
+      },
+      "167": {
+        "base": 0.7,
+        "playing": 1.8,
+        "attack": 1.3,
+        "defence": -0.2,
+        "actions": 0.0,
+        "owned": 0.3,
+        "transfers": 0.0
+      },
+      "259": {
+        "base": 0.4,
+        "playing": 2.0,
+        "attack": -0.1,
+        "defence": -0.1,
+        "actions": 0.8,
+        "owned": 0.5,
+        "transfers": -0.1
+      }
+    },
+    "costs": {
+      "496": 45,
+      "356": 64,
+      "362": 52,
+      "112": 53,
+      "366": 77,
+      "68": 69,
+      "40": 82,
+      "480": 78,
+      "124": 64,
+      "411": 157,
+      "79": 67,
+      "57": 45,
+      "472": 55,
+      "167": 53,
+      "259": 38
+    },
+    "simulated": true
+  }
+}

@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Bot tab: a dropdown to compare model A (the old formula) with model B (the new one). LINE sends
+  the team of model B from GW18.
+
 ### Changed
 
 - Bot team: expected points now include the 2 points for defensive contributions (tackles,

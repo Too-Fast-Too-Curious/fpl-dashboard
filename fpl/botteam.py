@@ -22,6 +22,8 @@ With bookmaker odds for every match of the GW (``goals``, from fpl/odds.py), ``a
 and ``conceded`` use the goals the bookmakers expect instead of the clubs' past results, and one
 input is added, with its own weights (``_ODDS_WEIGHTS``):
 - ``goals``: goals the player's club is expected to score, times ``mins``
+There are two models, and the dashboard shows both: "B" is all of the above; "A" is the older one,
+without ``actions`` and odds, with its own weights (``_OLD_WEIGHTS``).
 The weights were fitted on past seasons without the points for ``actions``, which is already
 in points and so has weight 1 (method and results in docs/bot-team.md). FPL's own
 ``ep_next`` is not used: its past values were not saved before the deadline, so it could not
@@ -70,6 +72,13 @@ _WEIGHTS = {
     DEF: (0.422, (-0.102, 0.972, -0.303, -1.344, 3.29, 0.744, 2.283, 1.777, -5.028, 1.0)),
     MID: (0.599, (-0.029, 0.865, 2.1, -0.124, 0.461, 0.899, 2.824, 1.424, -3.074, 1.0)),
     FWD: (0.677, (-0.022, 0.22, 0.0, -0.484, 1.857, 1.25, 2.832, 1.753, -2.848, 1.0)),
+}
+# Model A: the version before ``actions`` and odds, kept to compare with. Do not refit.
+_OLD_WEIGHTS = {
+    GK: (0.029, (-0.106, 0.0, 0.29, -0.378, 1.854, 1.385, 1.857, 2.516, -2.784, 0.0)),
+    DEF: (0.468, (0.039, 0.788, -0.382, -1.313, 3.091, 0.803, 1.88, 1.965, -5.021, 0.0)),
+    MID: (0.613, (0.038, 0.787, 1.126, -0.339, 1.0, 0.925, 2.516, 1.55, -3.794, 0.0)),
+    FWD: (0.709, (0.019, 0.289, 0.0, -0.495, 1.708, 1.24, 2.55, 2.128, -2.854, 0.0)),
 }
 ODDS_FEATURES = FEATURES + ("goals",)
 # The same fit with the inputs from bookmaker odds, in ODDS_FEATURES order.
@@ -268,27 +277,28 @@ def features(elements, fixtures, live_by_gw, gw, managers, goals=None):
     return out
 
 
-def _formula(element, rows):
+def _formula(element, rows, model):
     """(base, {input: weight}) for the inputs in ``rows``."""
     odds = bool(rows) and "goals" in rows[0]
-    base, weights = (_ODDS_WEIGHTS if odds else _WEIGHTS)[element["element_type"]]
+    table = _OLD_WEIGHTS if model == "A" else _ODDS_WEIGHTS if odds else _WEIGHTS
+    base, weights = table[element["element_type"]]
     return base, dict(zip(ODDS_FEATURES if odds else FEATURES, weights))
 
 
-def expected_points(element, rows):
+def expected_points(element, rows, model="B"):
     """Points the bot expects from a player over the matches in ``rows``."""
-    base, weight = _formula(element, rows)
+    base, weight = _formula(element, rows, model)
     total = sum(max(base + sum(w * row[k] for k, w in weight.items()), 0.0)
                 for row in rows)
     return round(total * chance(element) / 100, 3)
 
 
-def why(element, rows):
+def why(element, rows, model="B"):
     """{reason: points it adds to or takes from ``expected_points``}, to one decimal.
 
     The parts, "base" (the same for the whole position) included, add up to the rounded score.
     """
-    base, weight = _formula(element, rows)
+    base, weight = _formula(element, rows, model)
     parts = dict.fromkeys(("base", *_REASONS), 0.0)
     for row in rows:
         match = {"base": base, **{reason: sum(weight[k] * row[k] for k in keys if k in row)
@@ -298,22 +308,23 @@ def why(element, rows):
                 parts[reason] += points * chance(element) / 10  # tenths of a point
     out = {reason: round(tenths) for reason, tenths in parts.items()}
     # Rounding each part can miss the rounded total: correct the parts that rounded worst.
-    gap = round(round(expected_points(element, rows), 1) * 10) - sum(out.values())
+    gap = round(round(expected_points(element, rows, model), 1) * 10) - sum(out.values())
     step = 1 if gap > 0 else -1
     for reason in sorted(parts, key=lambda r: step * (out[r] - parts[r]))[:abs(gap)]:
         out[reason] += step
     return {reason: tenths / 10 for reason, tenths in out.items()}
 
 
-def candidates(elements, fixtures, live_by_gw, gw, managers, goals=None):
-    """Players the bot may pick, best first."""
+def candidates(elements, fixtures, live_by_gw, gw, managers, goals=None, model="B"):
+    """Players the bot may pick, best first. Model A ignores ``goals``."""
+    goals = None if model == "A" else goals
     out = []
     for e, rows in features(elements, fixtures, live_by_gw, gw, managers, goals):
         if chance(e) < MIN_CHANCE or e.get("removed") or e.get("can_select") is False:
             continue
         out.append({"el": e["id"], "name": e["web_name"], "team": e["team"],
                     "pos": e["element_type"], "cost": e["now_cost"],
-                    "score": expected_points(e, rows), "why": why(e, rows)})
+                    "score": expected_points(e, rows, model), "why": why(e, rows, model)})
     return sorted(out, key=_order)
 
 
@@ -482,9 +493,9 @@ def broken_rules(team):
     return [name for name, ok in checks.items() if not ok]
 
 
-def pick(elements, fixtures, live_by_gw, gw, managers, goals=None):
+def pick(elements, fixtures, live_by_gw, gw, managers, goals=None, model="B"):
     """The bot's team for ``gw``, or None when no legal team can be made."""
-    squad = best_squad(candidates(elements, fixtures, live_by_gw, gw, managers, goals))
+    squad = best_squad(candidates(elements, fixtures, live_by_gw, gw, managers, goals, model))
     if squad is None:
         return None
     starters, bench = lineup(squad)

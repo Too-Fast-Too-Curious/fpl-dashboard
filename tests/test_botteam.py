@@ -218,6 +218,19 @@ class ScoreTest(unittest.TestCase):
             self.assertEqual(b.candidates(self.elements, fixtures, self.live, GW, MANAGERS, some),
                              plain)
 
+    def test_model_a_ignores_odds_and_defensive_actions(self):
+        fixtures = [dict(f, id=i) for i, f in enumerate(self.fixtures)]
+        goals = {f["id"]: (3.0, 0.4) for f in fixtures}
+        busy = {gw: {el: dict(s, defensive_contribution=20) for el, s in rows.items()}
+                for gw, rows in self.live.items()}
+
+        def rows(live, goals, model):
+            return b.candidates(self.elements, fixtures, live, GW, MANAGERS, goals, model)
+        self.assertEqual(rows(busy, goals, "A"), rows(self.live, None, "A"))
+        self.assertNotEqual(rows(busy, goals, "B"), rows(self.live, None, "B"))
+        for p in rows(self.live, None, "A"):
+            self.assertAlmostEqual(sum(p["why"].values()), round(p["score"], 1), places=6)
+
     def test_missing_crowd_numbers_do_not_break_the_pick(self):
         elements = [{k: v for k, v in e.items() if "transfers" not in k and "selected" not in k}
                     for e in self.elements]
