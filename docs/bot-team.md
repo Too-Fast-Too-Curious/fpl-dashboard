@@ -53,21 +53,20 @@ scored players by form (80%) and season average (20%), adjusted for fixture diff
 
 | Season | Weeks | First version | Without `actions` | Current |
 | --- | --- | --- | --- | --- |
-| 2022-23 | 36 | 63.3 | 67.8 | 68.8 |
-| 2023-24 | 37 | 57.8 | 65.0 | 65.3 |
-| 2024-25 | 37 | 61.6 | 66.4 | 66.9 |
-| 2025-26 | 37 | 55.5 | 61.9 | 62.7 |
-| 2026-27 GW2-16 (not used to choose inputs) | 15 | not run | 59.8 | 59.8 |
+| 2022-23 | 36 | 63.3 | 67.7 | 68.1 |
+| 2023-24 | 37 | 57.8 | 64.9 | 65.2 |
+| 2024-25 | 37 | 61.6 | 66.6 | 67.0 |
+| 2025-26 | 37 | 55.5 | 61.5 | 62.5 |
+| 2026-27 GW2-16 (not used to choose inputs) | 15 | not run | 60.1 | 59.8 |
 
-The last two columns are averages over small random changes to the scores (standard deviation 0.2),
-because one squad a week is a noisy measure; the first is one squad a week from an earlier test, so
-compare it only roughly. In each row the weights were fitted on other seasons only; the weights in the
-code are fitted on the four full seasons.
+The last two columns are averages over 30 (2026-27: 100) small random changes to the scores (standard
+deviation 0.2), because one squad a week is a noisy measure; the first is one squad a week from an
+earlier test, so compare it only roughly. In each row the weights were fitted on other seasons only;
+the weights in the code are fitted on the four full seasons.
 
-Adding `actions` gives 0.7 points a week over the four full seasons (standard error 0.3). On 2026-27
-the points show no gain (0.1, standard error 1.2; without the random changes 58.3 against 59.8,
-standard error of the difference 2.0). The predictions are better there too: for players expected to
-score 3 or more, the squared error falls by 0.13 (standard error 0.06), and defenders are
+Adding `actions` gives 0.5 points a week over the four full seasons (standard error 0.2). On 2026-27
+the points show no gain (-0.3, standard error 1.1). The predictions are better there too: for players
+expected to score 3 or more, the squared error falls by 0.13 (standard error 0.06), and defenders are
 under-estimated by 0.2 points instead of 0.5. FPL's average manager scored 53.9 a week in 2026-27
 GW2-16.
 
