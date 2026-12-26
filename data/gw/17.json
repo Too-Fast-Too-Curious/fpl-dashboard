@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-27T00:40:40+07:00",
+  "updated_at": "2026-12-27T00:46:00+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -303,7 +303,7 @@
       "home_score": 0,
       "away_score": 0,
       "status": "live",
-      "minutes": 10,
+      "minutes": 13,
       "goals": [],
       "assists": [],
       "bonus": []
@@ -1292,7 +1292,7 @@
       "pos": 2,
       "code": 108416,
       "pts": 1,
-      "min": 10,
+      "min": 13,
       "owners": [
         165116,
         2575232
@@ -1308,7 +1308,7 @@
           "s": [
             [
               "minutes",
-              10,
+              13,
               1
             ]
           ]
@@ -1316,7 +1316,7 @@
       ],
       "st": {
         "bps": 3,
-        "expected_goals_conceded": 0.77
+        "expected_goals_conceded": 0.78
       }
     },
     {
@@ -1326,7 +1326,7 @@
       "pos": 2,
       "code": 146426,
       "pts": 1,
-      "min": 10,
+      "min": 13,
       "owners": [
         165116,
         5082652,
@@ -1343,7 +1343,7 @@
           "s": [
             [
               "minutes",
-              10,
+              13,
               1
             ]
           ]
@@ -1352,7 +1352,7 @@
       "st": {
         "bps": 3,
         "defensive_contribution": 1,
-        "expected_goals_conceded": 0.77
+        "expected_goals_conceded": 0.78
       }
     },
     {
@@ -1362,7 +1362,7 @@
       "pos": 3,
       "code": 540324,
       "pts": 1,
-      "min": 10,
+      "min": 13,
       "owners": [
         8145626
       ],
@@ -1376,16 +1376,16 @@
           "s": [
             [
               "minutes",
-              10,
+              13,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 1,
-        "defensive_contribution": 2,
-        "expected_goals_conceded": 0.77
+        "bps": 2,
+        "defensive_contribution": 1,
+        "expected_goals_conceded": 0.78
       }
     },
     {
@@ -1395,7 +1395,7 @@
       "pos": 3,
       "code": 243413,
       "pts": 1,
-      "min": 10,
+      "min": 13,
       "owners": [
         5082652
       ],
@@ -1409,7 +1409,7 @@
           "s": [
             [
               "minutes",
-              10,
+              13,
               1
             ]
           ]
@@ -1418,7 +1418,7 @@
       "st": {
         "bps": 3,
         "defensive_contribution": 1,
-        "expected_goals_conceded": 0.77
+        "expected_goals_conceded": 0.78
       }
     },
     {
@@ -1687,7 +1687,7 @@
       "pos": 4,
       "code": 219168,
       "pts": 1,
-      "min": 10,
+      "min": 13,
       "owners": [
         7523204
       ],
@@ -1701,7 +1701,7 @@
           "s": [
             [
               "minutes",
-              10,
+              13,
               1
             ]
           ]
@@ -1710,7 +1710,8 @@
       "st": {
         "bps": 3,
         "defensive_contribution": 1,
-        "expected_goals": 0.64
+        "expected_goals": 0.63,
+        "expected_assists": 0.01
       }
     },
     {
@@ -1976,8 +1977,8 @@
       "team": 11,
       "pos": 1,
       "code": 473284,
-      "pts": 1,
-      "min": 10,
+      "pts": 2,
+      "min": 13,
       "owners": [
         165116,
         2575232,
@@ -1999,16 +2000,21 @@
           "s": [
             [
               "minutes",
-              10,
+              13,
+              1
+            ],
+            [
+              "saves",
+              3,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 10,
-        "saves": 2,
-        "expected_goals_conceded": 0.77
+        "bps": 13,
+        "saves": 3,
+        "expected_goals_conceded": 0.78
       }
     },
     {
