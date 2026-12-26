@@ -1299,10 +1299,10 @@
           ]
         },
         "17": {
-          "raw": 6,
+          "raw": 8,
           "hit": 4,
-          "net": 2,
-          "total": 914,
+          "net": 4,
+          "total": 916,
           "captain": {
             "el": 106,
             "points": 1
