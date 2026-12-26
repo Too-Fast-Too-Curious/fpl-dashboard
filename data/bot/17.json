@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-27T03:35:18+07:00",
+  "updated_at": "2026-12-27T03:40:52+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -347,7 +347,7 @@
       "home_score": 0,
       "away_score": 1,
       "status": "live",
-      "minutes": 33,
+      "minutes": 37,
       "goals": [
         [
           411,
@@ -577,9 +577,9 @@
         }
       ],
       "st": {
-        "bps": 35,
-        "expected_assists": 0.53,
-        "expected_goals_conceded": 0.07
+        "bps": 36,
+        "expected_assists": 0.62,
+        "expected_goals_conceded": 0.06
       }
     },
     {
@@ -614,10 +614,10 @@
       ],
       "st": {
         "bps": 12,
-        "defensive_contribution": 9,
-        "expected_goals": 0.6,
+        "defensive_contribution": 8,
+        "expected_goals": 0.61,
         "expected_assists": 0.09,
-        "expected_goals_conceded": 0.27
+        "expected_goals_conceded": 0.31
       }
     },
     {
@@ -762,7 +762,7 @@
       "pos": 4,
       "code": 223094,
       "pts": 8,
-      "min": 33,
+      "min": 37,
       "owners": [
         0
       ],
@@ -776,7 +776,7 @@
           "s": [
             [
               "minutes",
-              33,
+              37,
               1
             ],
             [
@@ -805,7 +805,7 @@
       "pos": 3,
       "code": 201666,
       "pts": 2,
-      "min": 33,
+      "min": 37,
       "owners": [
         0
       ],
@@ -817,7 +817,7 @@
           "s": [
             [
               "minutes",
-              33,
+              37,
               1
             ],
             [
@@ -833,7 +833,7 @@
         "defensive_contribution": 3,
         "expected_goals": 0.02,
         "expected_assists": 0.38,
-        "expected_goals_conceded": 0.6
+        "expected_goals_conceded": 0.67
       }
     },
     {
@@ -913,18 +913,18 @@
             ],
             [
               "defensive_contribution",
-              12,
+              14,
               2
             ]
           ]
         }
       ],
       "st": {
-        "bps": 27,
-        "defensive_contribution": 12,
-        "expected_goals": 0.07,
+        "bps": 28,
+        "defensive_contribution": 14,
+        "expected_goals": 0.1,
         "expected_assists": 0.01,
-        "expected_goals_conceded": 0.27
+        "expected_goals_conceded": 0.31
       }
     },
     {
