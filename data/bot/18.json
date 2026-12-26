@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 18,
-  "updated_at": "2026-12-26T21:07:24+07:00",
+  "updated_at": "2026-12-27T03:07:51+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -437,6 +437,24 @@
       "st": {}
     },
     {
+      "el": 539,
+      "name": "O'Nien",
+      "team": 20,
+      "pos": 2,
+      "code": 167512,
+      "pts": 0,
+      "min": 0,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [
+        0
+      ],
+      "exp": [],
+      "st": {}
+    },
+    {
       "el": 566,
       "name": "Silva",
       "team": 3,
@@ -449,24 +467,6 @@
       ],
       "captains": [],
       "bench": [],
-      "exp": [],
-      "st": {}
-    },
-    {
-      "el": 586,
-      "name": "Mendy",
-      "team": 11,
-      "pos": 2,
-      "code": 606930,
-      "pts": 0,
-      "min": 0,
-      "owners": [
-        0
-      ],
-      "captains": [],
-      "bench": [
-        0
-      ],
       "exp": [],
       "st": {}
     },
@@ -584,14 +584,14 @@
           "vc": false
         },
         {
-          "el": 586,
+          "el": 279,
           "pos": 14,
           "mult": 0,
           "c": false,
           "vc": false
         },
         {
-          "el": 279,
+          "el": 539,
           "pos": 15,
           "mult": 0,
           "c": false,
@@ -628,10 +628,10 @@
   },
   "bot": {
     "model": "B",
-    "picked_at": "2026-12-26T21:07:24+07:00",
+    "picked_at": "2026-12-27T03:07:51+07:00",
     "deadline": "2026-12-29T18:00:00Z",
     "formation": "3-4-3",
-    "cost": 997,
+    "cost": 995,
     "predicted": 62.3,
     "odds": false,
     "xp": {
@@ -648,8 +648,8 @@
       "166": 4.8,
       "496": 3.6,
       "613": 3.8,
-      "586": 3.8,
-      "279": 3.7
+      "279": 3.7,
+      "539": 3.6
     },
     "why": {
       "109": {
@@ -769,15 +769,6 @@
         "owned": 0.2,
         "transfers": 0.0
       },
-      "586": {
-        "base": 0.4,
-        "playing": 3.5,
-        "attack": 0.2,
-        "defence": -2.1,
-        "actions": 1.3,
-        "owned": 0.5,
-        "transfers": 0.0
-      },
       "279": {
         "base": 0.4,
         "playing": 3.6,
@@ -785,6 +776,15 @@
         "defence": -2.1,
         "actions": 0.7,
         "owned": 0.8,
+        "transfers": 0.0
+      },
+      "539": {
+        "base": 0.4,
+        "playing": 3.6,
+        "attack": 0.9,
+        "defence": -2.6,
+        "actions": 0.9,
+        "owned": 0.4,
         "transfers": 0.0
       }
     },
@@ -802,8 +802,8 @@
       "166": 70,
       "496": 45,
       "613": 44,
-      "586": 41,
-      "279": 42
+      "279": 42,
+      "539": 39
     }
   }
 }
