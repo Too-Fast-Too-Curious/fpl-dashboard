@@ -2,6 +2,15 @@
   "schema_version": 1,
   "gws": [
     {
+      "gw": 18,
+      "deadline": "2026-12-29T18:00:00Z",
+      "predicted": 60.4,
+      "points": 0,
+      "final": false,
+      "started": false,
+      "simulated": false
+    },
+    {
       "gw": 17,
       "deadline": "2026-12-26T11:00:00Z",
       "predicted": 61.4,
