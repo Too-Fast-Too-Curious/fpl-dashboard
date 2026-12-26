@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-27T03:24:18+07:00",
+  "updated_at": "2026-12-27T03:29:59+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -347,7 +347,7 @@
       "home_score": 0,
       "away_score": 1,
       "status": "live",
-      "minutes": 21,
+      "minutes": 27,
       "goals": [
         [
           411,
@@ -362,7 +362,7 @@
       ],
       "bonus": [
         [
-          457,
+          453,
           1
         ],
         [
@@ -848,7 +848,7 @@
       "pos": 4,
       "code": 223094,
       "pts": 8,
-      "min": 21,
+      "min": 27,
       "owners": [
         0
       ],
@@ -860,7 +860,7 @@
           "s": [
             [
               "minutes",
-              21,
+              27,
               1
             ],
             [
@@ -879,7 +879,7 @@
       "st": {
         "bps": 34,
         "expected_goals": 0.58,
-        "expected_goals_conceded": 0.13
+        "expected_goals_conceded": 0.15
       }
     },
     {
