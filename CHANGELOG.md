@@ -7,12 +7,15 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-26
+
 ### Added
 
 - Bot tab: match odds under model B, as the chance of each result and the expected goals.
 
 ### Changed
 
+- Bot tab: the dropdown says only "Model A" and "Model B".
 - The bot log says how many matches have bookmaker odds, or that the download failed.
 
 ## [1.8.0] - 2026-12-26
@@ -290,7 +293,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.6.3...v1.7.0
