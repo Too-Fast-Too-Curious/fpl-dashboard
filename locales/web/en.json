@@ -88,9 +88,9 @@
     "bot.how_team": "2. It then looks for the 15 players with the highest total, within £100m and at most 3 from one club.",
     "bot.how_team_eq": "Team score = starting 11 + captain again + 10% of the bench",
     "bot.model": "Model",
-    "bot.model_A": "Model A (old)",
-    "bot.model_B": "Model B (new, used in LINE)",
-    "bot.how_models": "There are two models. A uses past results. B also counts the points for tackles and clearances, and uses bookmaker odds when every match has them. LINE sends the team of model B.",
+    "bot.model_A": "Model A",
+    "bot.model_B": "Model B",
+    "bot.how_models": "There are two models. A uses past results. B also counts the points for tackles and clearances, and uses bookmaker odds when every match has them.",
     "bot.how_limits": "Football is hard to predict: a good pick can still score low.",
 
     "stepper.group": "Choose gameweek",
