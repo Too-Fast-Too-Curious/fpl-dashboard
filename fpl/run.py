@@ -363,7 +363,7 @@ def _bot_team(root, api, bootstrap, all_fixtures, gw, fixtures, now, clock):
         teams = {t["id"]: t for t in bootstrap["teams"]}
         if botpicks.add_points(root, api, gw, fixtures, elements, teams, _iso(now)):
             log("Updated the bot team's points for GW%d" % gw)
-        picked = botpicks.refresh(root, api, bootstrap, all_fixtures, clock, _iso(now))
+        picked = botpicks.refresh(root, api, bootstrap, all_fixtures, clock, _iso(now), log)
         if picked:
             used = "with" if botpicks.read(root, picked)["bot"]["odds"] else "without"
             log("Saved the bot team for GW%d (%s bookmaker odds)" % (picked, used))

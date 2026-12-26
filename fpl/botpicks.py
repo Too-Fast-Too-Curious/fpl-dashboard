@@ -119,16 +119,21 @@ def write_index(root):
                                     "models": models})
 
 
-def _odds_goals(api, bootstrap, fixtures):
+def _odds_goals(api, bootstrap, fixtures, gw, log):
     """Expected goals per fixture from bookmaker odds. An extra: {} when anything goes wrong."""
     try:
         start = min(fpl_deadline.parse_time(e["deadline_time"]) for e in bootstrap["events"])
-        return odds.by_fixture(api.match_odds(start.year), fixtures, bootstrap["teams"])
-    except Exception:
+        goals = odds.by_fixture(api.match_odds(start.year), fixtures, bootstrap["teams"])
+    except Exception as exc:  # type only, like the rest of the bot team
+        log("Bookmaker odds unavailable (%s)" % type(exc).__name__)
         return {}
+    ids = [f["id"] for f in fixtures if f.get("event") == gw]
+    log("Bookmaker odds for %d of %d matches in GW%d, %d in the season"
+        % (sum(i in goals for i in ids), len(ids), gw, len(goals)))
+    return goals
 
 
-def refresh(root, api, bootstrap, all_fixtures, clock, stamp):
+def refresh(root, api, bootstrap, all_fixtures, clock, stamp, log=lambda message: None):
     """Pick (or pick again) for the next GW. Returns the GW written, or None."""
     now = clock()
     coming = next_gw(bootstrap["events"], now)
@@ -137,7 +142,7 @@ def refresh(root, api, bootstrap, all_fixtures, clock, stamp):
     gw, deadline = coming
     done = [e["id"] for e in bootstrap["events"] if e["id"] < gw and e.get("finished")]
     live = {n: {e["id"]: e["stats"] for e in api.live(n).get("elements", [])} for n in done}
-    goals = _odds_goals(api, bootstrap, all_fixtures)
+    goals = _odds_goals(api, bootstrap, all_fixtures, gw, log)
     by_id = {e["id"]: e for e in bootstrap["elements"]}
     teams = {t["id"]: t for t in bootstrap["teams"]}
     coming = [f for f in all_fixtures if f.get("event") == gw]

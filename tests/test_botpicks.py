@@ -151,6 +151,21 @@ class BotPicksTest(unittest.TestCase):
         self.assertEqual(self.pick.call_args.args[5], {})
         self.assertFalse(botpicks.read(self.root, 7)["bot"]["odds"])
 
+    def test_logs_why_odds_were_not_used(self):
+        head = "Div,HomeTeam,AwayTeam,AvgH,AvgD,AvgA,Avg>2.5,Avg<2.5\n"
+        row = "E0,Club 1,Club 2,2,3.5,4,1.9,1.9\n"
+        for odds, expected in (
+                ({"return_value": [head + row]},
+                 "Bookmaker odds for 1 of 3 matches in GW7, 1 in the season"),
+                ({"side_effect": OSError("secret detail")},
+                 "Bookmaker odds unavailable (OSError)")):
+            lines, api = [], Api()
+            api.match_odds = mock.Mock(**odds)
+            with mock.patch.object(botpicks.botteam, "pick", return_value=team()):
+                botpicks.refresh(self.root, api, BOOTSTRAP, matches(False),
+                                 lambda: DEADLINE - timedelta(hours=1), STAMP, lines.append)
+            self.assertEqual(lines, [expected])
+
     def test_never_changes_after_the_deadline(self):
         self.refresh()
         before = botpicks.path(self.root, 7).read_bytes()

@@ -7,6 +7,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The bot log says how many matches have bookmaker odds, or that the download failed.
+
 ## [1.8.0] - 2026-12-26
 
 ### Added
