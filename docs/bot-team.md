@@ -31,6 +31,23 @@ Each player gets a score per match from what was known before the deadline:
 | `owned` | How many FPL managers own the player |
 | `trend`, `sold` | Whether managers are buying or selling the player this gameweek |
 
+### Bookmaker odds
+
+When every match of the gameweek has odds, the bot uses them (`fpl/odds.py`): the average win, draw,
+loss and over/under 2.5 goals prices become expected goals for both clubs. `attack`, `cs` and
+`conceded` then use those goals instead of the clubs' past results, `goals` (what the player's club
+is expected to score) is added, and the weights are the ones fitted with odds. If the files cannot be
+read or one match has no odds, the whole gameweek uses the formula without them. `bot.odds` in
+`data/bot/{gw}.json` says which one was used. The reasons on the dashboard are the same for both.
+
+The source is [football-data.co.uk](https://football-data.co.uk/data.php), which is free for private
+individuals and not for commercial or data-training products that use bots. This project is personal
+and non-profit. Keep it that way or change the source: the odds are read only when a team is picked
+and are never saved here. Its odds are collected on Friday and Tuesday afternoons, so a team picked
+earlier has none yet.
+
+### Other inputs
+
 Managers sell injured players, so the transfer inputs also carry team news.
 
 FPL has paid 2 points for defensive contributions since 2025-26 (10 for a defender, 12 for a
@@ -42,7 +59,7 @@ The score is multiplied by FPL's chance of playing. Players who are injured, sus
 less are left out, and so are players whose club has no match.
 
 The dashboard shows how many points each group of inputs adds to a player (`bot.why` in
-`data/bot/{gw}.json`): `playing` (`avg`, `mins`, `last`), `attack`, `defence` (`cs`, `conceded`),
+`data/bot/{gw}.json`): `playing` (`avg`, `mins`, `last`), `attack` (with `goals`), `defence` (`cs`, `conceded`),
 `actions`, `owned`, `transfers` (`trend`, `sold`), and `base`, the same starting value for the whole
 position. The parts already include the chance of playing and add up to the expected points.
 
@@ -51,15 +68,15 @@ position. The parts already include the chance of playing and add up to the expe
 Average points a week, with automatic substitutions and the vice-captain rule. The first version
 scored players by form (80%) and season average (20%), adjusted for fixture difficulty.
 
-| Season | Weeks | First version | Without `actions` | Current |
-| --- | --- | --- | --- | --- |
-| 2022-23 | 36 | 63.3 | 67.7 | 68.1 |
-| 2023-24 | 37 | 57.8 | 64.9 | 65.2 |
-| 2024-25 | 37 | 61.6 | 66.6 | 67.0 |
-| 2025-26 | 37 | 55.5 | 61.5 | 62.5 |
-| 2026-27 GW2-16 (not used to choose inputs) | 15 | not run | 60.1 | 59.8 |
+| Season | Weeks | First version | Without `actions` | Without odds | With odds |
+| --- | --- | --- | --- | --- | --- |
+| 2022-23 | 36 | 63.3 | 67.7 | 68.1 | 70.0 |
+| 2023-24 | 37 | 57.8 | 64.9 | 65.2 | 67.0 |
+| 2024-25 | 37 | 61.6 | 66.6 | 67.0 | 67.3 |
+| 2025-26 | 37 | 55.5 | 61.5 | 62.5 | 63.5 |
+| 2026-27 GW2-16 (not used to choose inputs) | 15 | not run | 60.1 | 59.8 | 60.7 |
 
-The last two columns are averages over 30 (2026-27: 100) small random changes to the scores (standard
+The last three columns are averages over 30 (2026-27: 100) small random changes to the scores (standard
 deviation 0.2), because one squad a week is a noisy measure; the first is one squad a week from an
 earlier test, so compare it only roughly. In each row the weights were fitted on other seasons only;
 the weights in the code are fitted on the four full seasons.
@@ -69,6 +86,10 @@ the points show no gain (-0.3, standard error 1.1). The predictions are better t
 expected to score 3 or more, the squared error falls by 0.13 (standard error 0.06), and defenders are
 under-estimated by 0.2 points instead of 0.5. FPL's average manager scored 53.9 a week in 2026-27
 GW2-16.
+
+Odds add another 1.2 points a week over the four full seasons (standard error 0.5) and 0.9 on 2026-27
+(standard error 1.1). They were the best of five ways tried, so the real gain is probably a little
+smaller.
 
 Tried and not used, because they did not help reliably: last season's statistics, player price, recent
 form, starts, bonus points, saves, other shapes of the ownership and transfer inputs, a different bench
@@ -89,4 +110,4 @@ GW2-16 of 2026-27 (checked before the transfer inputs and `actions` were added).
 matter more than a better search.
 
 Data: [vaastav/Fantasy-Premier-League](https://github.com/vaastav/Fantasy-Premier-League) (MIT)
-and the FPL API for 2026-27 GW2-16. It is not copied into this repository.
+and the FPL API for 2026-27 GW2-16, and football-data.co.uk for odds. It is not copied into this repository.

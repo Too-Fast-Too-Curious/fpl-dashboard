@@ -9,13 +9,15 @@ The file has the shape of data/gw/{n}.json with one squad, manager id 0, so the 
 the same way. ``bot`` holds the rest: ``picked_at``, ``deadline``, ``formation``, ``cost`` (tenths
 of a million), ``predicted`` and per-player ``xp`` (expected points), ``why`` (the points each
 reason adds to it, see ``botteam.why``; not in the first files) and ``costs``.
+``odds`` is true when bookmaker odds were used (fpl/odds.py); without odds for every match of the GW
+the bot uses its formula without them.
 ``simulated`` is true for GWs played before the bot existed, where the algorithm was run on past data.
 """
 import json
 from datetime import timedelta
 from pathlib import Path
 
-from fpl import botteam, export
+from fpl import botteam, export, odds
 from fpl import deadline as fpl_deadline
 from fpl import live as fpl_live
 
@@ -96,6 +98,15 @@ def write_index(root):
                                    {"schema_version": export.SCHEMA_VERSION, "gws": rows})
 
 
+def _odds_goals(api, bootstrap, fixtures):
+    """Expected goals per fixture from bookmaker odds. An extra: {} when anything goes wrong."""
+    try:
+        start = min(fpl_deadline.parse_time(e["deadline_time"]) for e in bootstrap["events"])
+        return odds.by_fixture(api.match_odds(start.year), fixtures, bootstrap["teams"])
+    except Exception:
+        return {}
+
+
 def refresh(root, api, bootstrap, all_fixtures, clock, stamp):
     """Pick (or pick again) for the next GW. Returns the GW written, or None."""
     now = clock()
@@ -105,13 +116,15 @@ def refresh(root, api, bootstrap, all_fixtures, clock, stamp):
     gw, deadline = coming
     done = [e["id"] for e in bootstrap["events"] if e["id"] < gw and e.get("finished")]
     live = {n: {e["id"]: e["stats"] for e in api.live(n).get("elements", [])} for n in done}
+    goals = _odds_goals(api, bootstrap, all_fixtures)
     team = botteam.pick(bootstrap["elements"], all_fixtures, live, gw,
-                        bootstrap.get("total_players"))
+                        bootstrap.get("total_players"), goals)
     if team is None or clock() >= deadline:  # never change picks after the deadline
         return None
     squad = team["starters"] + team["bench"]
     bot = {"picked_at": stamp, "deadline": deadline.strftime("%Y-%m-%dT%H:%M:%SZ"),
            "formation": team["formation"], "cost": team["cost"], "predicted": team["predicted"],
+           "odds": botteam.has_odds(all_fixtures, goals, gw),
            "xp": {str(p["el"]): round(p["score"], 1) for p in squad},
            "why": {str(p["el"]): p["why"] for p in squad},
            "costs": {str(p["el"]): p["cost"] for p in squad}}

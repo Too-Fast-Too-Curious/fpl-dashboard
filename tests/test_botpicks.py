@@ -98,6 +98,26 @@ class BotPicksTest(unittest.TestCase):
         self.assertEqual(self.refresh(), 7)
         self.assertIsNone(self.refresh())
 
+    def test_uses_odds_only_when_every_match_has_them(self):
+        def refresh(rows):
+            api = Api()
+            api.match_odds = mock.Mock(return_value=[
+                "Div,HomeTeam,AwayTeam,AvgH,AvgD,AvgA,Avg>2.5,Avg<2.5\n"
+                + "".join("E0,Club %d,Club %d,2,3.5,4,1.9,1.9\n" % r for r in rows)])
+            botpicks.path(self.root, 7).unlink(missing_ok=True)
+            self.assertEqual(self.refresh(api=api), 7)
+            api.match_odds.assert_called_once_with(2026)
+            return len(self.pick.call_args.args[5]), botpicks.read(self.root, 7)["bot"]["odds"]
+        self.assertEqual(refresh([(1, 2), (3, 4), (5, 6)]), (3, True))
+        self.assertEqual(refresh([(1, 2), (3, 4)]), (2, False))
+
+    def test_picks_without_odds_when_the_download_fails(self):
+        api = Api()
+        api.match_odds = mock.Mock(side_effect=OSError("down"))
+        self.assertEqual(self.refresh(api=api), 7)
+        self.assertEqual(self.pick.call_args.args[5], {})
+        self.assertFalse(botpicks.read(self.root, 7)["bot"]["odds"])
+
     def test_never_changes_after_the_deadline(self):
         self.refresh()
         before = botpicks.path(self.root, 7).read_bytes()
