@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-27T21:54:17+07:00",
+  "updated_at": "2026-12-27T22:04:57+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -399,7 +399,7 @@
       "home_score": 0,
       "away_score": 1,
       "status": "live",
-      "minutes": 45,
+      "minutes": 47,
       "goals": [
         [
           165,
@@ -619,7 +619,7 @@
       "pos": 3,
       "code": 244850,
       "pts": 1,
-      "min": 45,
+      "min": 47,
       "owners": [
         165116,
         2575232,
@@ -635,18 +635,18 @@
           "s": [
             [
               "minutes",
-              45,
+              47,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 7,
+        "bps": 6,
         "defensive_contribution": 4,
         "expected_goals": 0.05,
         "expected_assists": 0.03,
-        "expected_goals_conceded": 0.36
+        "expected_goals_conceded": 0.35
       }
     },
     {
@@ -1174,7 +1174,7 @@
       "pos": 3,
       "code": 244851,
       "pts": 1,
-      "min": 45,
+      "min": 47,
       "owners": [
         165116
       ],
@@ -1186,7 +1186,7 @@
           "s": [
             [
               "minutes",
-              45,
+              47,
               1
             ]
           ]
@@ -1196,7 +1196,7 @@
         "bps": 6,
         "expected_goals": 0.08,
         "expected_assists": 0.02,
-        "expected_goals_conceded": 0.36
+        "expected_goals_conceded": 0.35
       }
     },
     {
@@ -1206,7 +1206,7 @@
       "pos": 3,
       "code": 247632,
       "pts": 1,
-      "min": 45,
+      "min": 47,
       "owners": [
         2962757
       ],
@@ -1218,7 +1218,7 @@
           "s": [
             [
               "minutes",
-              45,
+              47,
               1
             ]
           ]
@@ -1229,7 +1229,7 @@
         "defensive_contribution": 3,
         "expected_goals": 0.09,
         "expected_assists": 0.04,
-        "expected_goals_conceded": 0.36
+        "expected_goals_conceded": 0.35
       }
     },
     {
@@ -1239,7 +1239,7 @@
       "pos": 4,
       "code": 475168,
       "pts": 8,
-      "min": 45,
+      "min": 47,
       "owners": [
         165116
       ],
@@ -1251,7 +1251,7 @@
           "s": [
             [
               "minutes",
-              45,
+              47,
               1
             ],
             [
@@ -1271,7 +1271,7 @@
         "bps": 33,
         "defensive_contribution": 1,
         "expected_goals": 0.47,
-        "expected_goals_conceded": 0.36
+        "expected_goals_conceded": 0.35
       }
     },
     {
