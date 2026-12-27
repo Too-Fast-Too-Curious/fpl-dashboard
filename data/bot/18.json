@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 18,
-  "updated_at": "2026-12-27T20:37:43+07:00",
+  "updated_at": "2026-12-28T02:37:59+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -628,7 +628,7 @@
   },
   "bot": {
     "model": "B",
-    "picked_at": "2026-12-27T20:37:43+07:00",
+    "picked_at": "2026-12-28T02:37:59+07:00",
     "deadline": "2026-12-29T18:00:00Z",
     "formation": "3-4-3",
     "cost": 1000,
@@ -648,8 +648,8 @@
       "166": 4.8,
       "57": 3.1,
       "613": 3.8,
-      "539": 3.6,
-      "173": 3.6
+      "539": 3.7,
+      "173": 3.5
     },
     "why": {
       "496": {
@@ -735,11 +735,11 @@
       },
       "346": {
         "base": 0.7,
-        "playing": 2.9,
+        "playing": 3.0,
         "attack": 0.5,
         "defence": -0.5,
         "actions": 0.0,
-        "owned": 1.6,
+        "owned": 1.5,
         "transfers": 0.0
       },
       "166": {
@@ -773,7 +773,7 @@
         "base": 0.4,
         "playing": 3.6,
         "attack": 0.9,
-        "defence": -2.6,
+        "defence": -2.5,
         "actions": 0.9,
         "owned": 0.4,
         "transfers": 0.0
@@ -782,7 +782,7 @@
         "base": 0.4,
         "playing": 3.7,
         "attack": 0.3,
-        "defence": -2.5,
+        "defence": -2.6,
         "actions": 1.1,
         "owned": 0.6,
         "transfers": 0.0
