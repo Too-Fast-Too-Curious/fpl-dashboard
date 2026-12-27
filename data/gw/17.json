@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-28T00:49:07+07:00",
+  "updated_at": "2026-12-28T00:54:31+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -451,7 +451,7 @@
       "home_score": 2,
       "away_score": 0,
       "status": "live",
-      "minutes": 59,
+      "minutes": 65,
       "goals": [
         [
           43,
@@ -478,11 +478,11 @@
           3
         ],
         [
-          429,
+          422,
           3
         ],
         [
-          426,
+          429,
           1
         ]
       ]
@@ -2073,8 +2073,8 @@
       "team": 16,
       "pos": 3,
       "code": 446008,
-      "pts": 1,
-      "min": 59,
+      "pts": 3,
+      "min": 64,
       "owners": [
         5082652
       ],
@@ -2088,17 +2088,22 @@
           "s": [
             [
               "minutes",
-              59,
+              64,
+              2
+            ],
+            [
+              "clean_sheets",
+              1,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 14,
-        "defensive_contribution": 5,
+        "bps": 19,
+        "defensive_contribution": 6,
         "expected_assists": 0.09,
-        "expected_goals_conceded": 0.34
+        "expected_goals_conceded": 0.38
       }
     },
     {
@@ -2190,8 +2195,8 @@
       "team": 18,
       "pos": 3,
       "code": 222531,
-      "pts": 1,
-      "min": 59,
+      "pts": 2,
+      "min": 64,
       "owners": [
         5082652
       ],
@@ -2203,17 +2208,17 @@
           "s": [
             [
               "minutes",
-              59,
-              1
+              64,
+              2
             ]
           ]
         }
       ],
       "st": {
-        "bps": 4,
+        "bps": 6,
         "defensive_contribution": 4,
         "expected_goals": 0.28,
-        "expected_assists": 0.01,
+        "expected_assists": 0.02,
         "expected_goals_conceded": 0.44
       }
     },
@@ -3453,9 +3458,9 @@
       },
       {
         "id": 5082652,
-        "raw": 54,
+        "raw": 55,
         "hit": 0,
-        "net": 54,
+        "net": 55,
         "captain_points": 24,
         "tb": [
           12,
