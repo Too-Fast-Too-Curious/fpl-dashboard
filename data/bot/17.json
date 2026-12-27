@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-28T03:27:15+07:00",
+  "updated_at": "2026-12-28T03:32:27+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -497,19 +497,25 @@
       "home": 8,
       "away": 1,
       "home_score": 0,
-      "away_score": 0,
+      "away_score": 1,
       "status": "live",
-      "minutes": 68,
-      "goals": [],
-      "assists": [],
+      "minutes": 73,
+      "goals": [
+        [
+          26,
+          1
+        ]
+      ],
+      "assists": [
+        [
+          15,
+          1
+        ]
+      ],
       "bonus": [
         [
-          198,
+          26,
           3
-        ],
-        [
-          204,
-          1
         ],
         [
           6,
@@ -530,7 +536,7 @@
       "pos": 1,
       "code": 154561,
       "pts": 6,
-      "min": 68,
+      "min": 73,
       "owners": [
         0
       ],
@@ -542,7 +548,7 @@
           "s": [
             [
               "minutes",
-              68,
+              73,
               2
             ],
             [
@@ -564,8 +570,8 @@
       "team": 1,
       "pos": 3,
       "code": 184029,
-      "pts": 3,
-      "min": 68,
+      "pts": 6,
+      "min": 73,
       "owners": [
         0
       ],
@@ -577,8 +583,13 @@
           "s": [
             [
               "minutes",
-              68,
+              73,
               2
+            ],
+            [
+              "assists",
+              1,
+              3
             ],
             [
               "clean_sheets",
@@ -589,9 +600,9 @@
         }
       ],
       "st": {
-        "bps": 13,
+        "bps": 26,
         "defensive_contribution": 2,
-        "expected_assists": 0.1,
+        "expected_assists": 0.39,
         "expected_goals_conceded": 0.31
       }
     },
@@ -626,11 +637,11 @@
         }
       ],
       "st": {
-        "bps": 26,
-        "defensive_contribution": 7,
-        "expected_goals": 0.05,
-        "expected_assists": 0.23,
-        "expected_goals_conceded": 1.36
+        "bps": 29,
+        "defensive_contribution": 8,
+        "expected_goals": 0.06,
+        "expected_assists": 0.2,
+        "expected_goals_conceded": 1.35
       }
     },
     {
@@ -1234,9 +1245,9 @@
     "standings": [
       {
         "id": 0,
-        "raw": 69,
+        "raw": 72,
         "hit": 0,
-        "net": 69,
+        "net": 72,
         "captain_points": 24,
         "tb": [
           12,
