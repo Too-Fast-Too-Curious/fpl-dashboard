@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-28T01:16:45+07:00",
+  "updated_at": "2026-12-28T01:22:12+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -451,7 +451,7 @@
       "home_score": 2,
       "away_score": 0,
       "status": "live",
-      "minutes": 86,
+      "minutes": 90,
       "goals": [
         [
           43,
