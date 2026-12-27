@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-27T23:32:00+07:00",
+  "updated_at": "2026-12-27T23:37:26+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -448,10 +448,10 @@
       "ko": "2026-12-27T16:30:00Z",
       "home": 16,
       "away": 18,
-      "home_score": null,
-      "away_score": null,
+      "home_score": 0,
+      "away_score": 0,
       "status": "live",
-      "minutes": 0,
+      "minutes": 5,
       "goals": [],
       "assists": [],
       "bonus": []
@@ -2042,8 +2042,8 @@
       "team": 16,
       "pos": 3,
       "code": 446008,
-      "pts": 0,
-      "min": 0,
+      "pts": 1,
+      "min": 5,
       "owners": [
         5082652
       ],
@@ -2057,13 +2057,16 @@
           "s": [
             [
               "minutes",
-              0,
-              0
+              5,
+              1
             ]
           ]
         }
       ],
-      "st": {}
+      "st": {
+        "bps": 3,
+        "expected_goals_conceded": 0.02
+      }
     },
     {
       "el": 449,
@@ -2154,8 +2157,8 @@
       "team": 18,
       "pos": 3,
       "code": 222531,
-      "pts": 0,
-      "min": 0,
+      "pts": 1,
+      "min": 5,
       "owners": [
         5082652
       ],
@@ -2167,13 +2170,15 @@
           "s": [
             [
               "minutes",
-              0,
-              0
+              5,
+              1
             ]
           ]
         }
       ],
-      "st": {}
+      "st": {
+        "bps": 4
+      }
     },
     {
       "el": 504,
@@ -3410,6 +3415,18 @@
         ]
       },
       {
+        "id": 5082652,
+        "raw": 54,
+        "hit": 0,
+        "net": 54,
+        "captain_points": 24,
+        "tb": [
+          12,
+          1,
+          2
+        ]
+      },
+      {
         "id": 2575232,
         "raw": 54,
         "hit": 0,
@@ -3431,18 +3448,6 @@
           12,
           2,
           1
-        ]
-      },
-      {
-        "id": 5082652,
-        "raw": 53,
-        "hit": 0,
-        "net": 53,
-        "captain_points": 24,
-        "tb": [
-          12,
-          1,
-          2
         ]
       },
       {
