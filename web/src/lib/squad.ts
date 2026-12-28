@@ -1,5 +1,5 @@
 import { teamsStarted } from './fixtures';
-import type { Chip, GwFile, GwPlayer } from './gwFile';
+import type { Chip, GwFile, GwPick, GwPlayer } from './gwFile';
 import { CHIP_LABELS } from './weekProgress';
 
 export type PosLabel = 'GK' | 'DEF' | 'MID' | 'FWD';
@@ -20,7 +20,7 @@ export interface SquadRow {
   pts: number;
   /** False until a fixture of the player's team in this GW has started: show "-", not 0. */
   played: boolean;
-  /** Effective multiplier from the file (TC gives 3 on the captain). */
+  /** Effective multiplier (TC gives 3); moves to the vice-captain when the captain did not play. */
   mult: number;
   /** pts x mult; for an auto-sub 'in' row (mult 0) it is pts, matching how raw is computed. */
   points: number;
@@ -73,6 +73,26 @@ export interface SquadView {
   final: boolean;
 }
 
+/**
+ * Multiplier per element. A file saved before FPL processed the GW still has the armband on a captain
+ * who did not play, so apply the rule of `fpl/live.py`: once the captain's fixtures are over with 0
+ * minutes, the captain loses the multiplier and a vice-captain who played takes it.
+ */
+function effectiveMults(file: GwFile, picks: GwPick[], byEl: Map<number, GwPlayer>): Map<number, number> {
+  const mults = new Map(picks.map((p) => [p.el, p.mult]));
+  const captain = picks.find((p) => p.c);
+  const pl = captain && byEl.get(captain.el);
+  if (!captain || !pl || captain.mult <= 1 || pl.min > 0) return mults;
+  const done = file.fixtures
+    .filter((fx) => fx.home === pl.team || fx.away === pl.team)
+    .every((fx) => fx.status === 'ft' || fx.status === 'ft_provisional');
+  if (!done) return mults;
+  mults.set(captain.el, 1);
+  const vice = picks.find((p) => p.vc);
+  if (vice && vice.mult > 0 && (byEl.get(vice.el)?.min ?? 0) > 0) mults.set(vice.el, captain.mult);
+  return mults;
+}
+
 export function squadView(file: GwFile, managerId: number): SquadView | null {
   const squad = file.squads[String(managerId)];
   if (!squad) return null;
@@ -80,6 +100,7 @@ export function squadView(file: GwFile, managerId: number): SquadView | null {
   const autosubs = squad.autosubs ?? [];
   const subOut = new Set(autosubs.map((a) => a.out));
   const subIn = new Set(autosubs.map((a) => a.in));
+  const mults = effectiveMults(file, squad.picks, byEl);
   const bboost = squad.chip === 'bboost';
   const started = teamsStarted(file.fixtures);
   const played = (pl: GwPlayer | undefined) => pl !== undefined && started.has(pl.team);
@@ -88,6 +109,7 @@ export function squadView(file: GwFile, managerId: number): SquadView | null {
     const pl = byEl.get(pick.el);
     const team = pl ? file.teams[String(pl.team)] : undefined;
     const pts = pl?.pts ?? 0;
+    const mult = mults.get(pick.el) ?? pick.mult;
     return {
       el: pick.el,
       name: pl?.name ?? `#${pick.el}`,
@@ -98,8 +120,8 @@ export function squadView(file: GwFile, managerId: number): SquadView | null {
       teamShort: team?.short ?? null,
       pts,
       played: played(pl),
-      mult: pick.mult,
-      points: subIn.has(pick.el) && pick.mult === 0 ? pts : pts * pick.mult,
+      mult,
+      points: subIn.has(pick.el) && mult === 0 ? pts : pts * mult,
       captain: pick.c,
       vice: pick.vc,
       autosub: subOut.has(pick.el) ? 'out' : subIn.has(pick.el) ? 'in' : null,
