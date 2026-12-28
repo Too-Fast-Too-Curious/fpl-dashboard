@@ -1,9 +1,9 @@
 {
   "league_name": "Coffee Cup",
   "max_gw": 17,
-  "last_notified_gw": 16,
+  "last_notified_gw": 17,
   "last_live_gw": 17,
-  "last_live_finished_count": 7,
+  "last_live_finished_count": 0,
   "managers": [
     {
       "id": 4841479,
