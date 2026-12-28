@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "gw": 17,
-  "updated_at": "2026-12-28T15:07:47+07:00",
-  "final": false,
+  "updated_at": "2026-12-28T16:07:40+07:00",
+  "final": true,
   "teams": {
     "1": {
       "short": "ARS",
@@ -113,7 +113,7 @@
       "away": 13,
       "home_score": 2,
       "away_score": 0,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -149,7 +149,7 @@
       "away": 20,
       "home_score": 0,
       "away_score": 2,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -193,7 +193,7 @@
       "away": 5,
       "home_score": 0,
       "away_score": 4,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -245,7 +245,7 @@
       "away": 4,
       "home_score": 0,
       "away_score": 0,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [],
       "assists": [],
@@ -275,7 +275,7 @@
       "away": 3,
       "home_score": 1,
       "away_score": 0,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -306,7 +306,7 @@
       "away": 14,
       "home_score": 1,
       "away_score": 1,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -350,7 +350,7 @@
       "away": 15,
       "home_score": 1,
       "away_score": 2,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -398,7 +398,7 @@
       "away": 6,
       "home_score": 1,
       "away_score": 3,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -450,7 +450,7 @@
       "away": 18,
       "home_score": 2,
       "away_score": 0,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -498,7 +498,7 @@
       "away": 1,
       "home_score": 1,
       "away_score": 1,
-      "status": "ft_provisional",
+      "status": "ft",
       "minutes": 90,
       "goals": [
         [
@@ -1248,7 +1248,7 @@
   "live": {
     "finished_fixtures": 10,
     "total_fixtures": 10,
-    "provisional": true,
+    "provisional": false,
     "standings": [
       {
         "id": 0,

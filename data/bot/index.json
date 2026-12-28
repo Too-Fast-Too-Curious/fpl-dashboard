@@ -15,7 +15,7 @@
       "deadline": "2026-12-26T11:00:00Z",
       "predicted": 61.4,
       "points": 68,
-      "final": false,
+      "final": true,
       "started": true,
       "simulated": false
     },
@@ -172,7 +172,7 @@
         "deadline": "2026-12-26T11:00:00Z",
         "predicted": 61.4,
         "points": 68,
-        "final": false,
+        "final": true,
         "started": true,
         "simulated": false,
         "folder": ""
@@ -344,7 +344,7 @@
         "deadline": "2026-12-26T11:00:00Z",
         "predicted": 62.7,
         "points": 51,
-        "final": false,
+        "final": true,
         "started": true,
         "simulated": true,
         "folder": "b"
