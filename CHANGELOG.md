@@ -7,6 +7,15 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.8.3] - 2026-12-28
+
+### Fixed
+
+- Squad view: when the captain did not play, the ×2 (×3 with Triple Captain) and the points show on
+  the vice-captain, also in gameweeks saved before FPL moved the armband.
+- LINE final message: the captain line uses the armband points (vice-captain included, multiplier
+  applied), like the live message, instead of 0 for a captain who did not play.
+
 ## [1.8.2] - 2026-12-26
 
 ### Added
@@ -299,7 +308,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.2...HEAD
+[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.3...HEAD
+[1.8.3]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.2...v1.8.3
 [1.8.2]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.7.1...v1.8.0
