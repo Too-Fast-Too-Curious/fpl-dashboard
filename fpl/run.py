@@ -200,10 +200,26 @@ def _live_captain_ids(gw_file, elements, fixtures):
     return ids
 
 
-def _final_events(league, gw, names, ranked):
+def _armband_fail(ranked, gw_file):
+    """Lowest armband points (multiplier included, vice-captain when the captain did not play)
+    from the gw file's standings, as in the live message; ties go to the better rank."""
+    pts = {r["id"]: r["captain_points"]
+           for r in ((gw_file or {}).get("live") or {}).get("standings", [])
+           if "captain_points" in r}
+    rows = [r for r in ranked if r["id"] in pts]
+    if not rows:
+        return None
+    worst = min(rows, key=lambda r: pts[r["id"]])
+    return {"id": worst["id"], "team": worst["team"], "pts": pts[worst["id"]]}
+
+
+def _final_events(league, gw, names, ranked, gw_file=None):
     aw = stats.awards(league, gw)
     ev = {}
-    if aw["captain_fail"]:
+    fail = _armband_fail(ranked, gw_file)
+    if fail:
+        ev["captain_fail"] = fail
+    elif aw["captain_fail"]:
         ev["captain_fail"] = {"id": aw["captain_fail"]["id"],
                               "team": names[aw["captain_fail"]["id"]],
                               "pts": aw["captain_fail"]["value"]}
@@ -241,12 +257,13 @@ def _portrait_url(root, base_url, manager_id):
     return "%s/line/%s" % (base_url.rstrip("/"), name)
 
 
-def _final_message(plan, league, fixtures, catalog, state, base_url, notes=None, root="."):
+def _final_message(plan, league, fixtures, catalog, state, base_url, notes=None, root=".",
+                   gw_file=None):
     gw = plan["gw"]
     names = _name(league)
     ranked = [{"id": r["id"], "team": names[r["id"]], "net": r["net"], "raw": r["raw"]}
               for r in stats.rank_gw(league, gw)]
-    events = _final_events(league, gw, names, ranked)
+    events = _final_events(league, gw, names, ranked, gw_file)
     events.update(notes or {})
     seed = gw * 100 + decide.finished_count(fixtures)
     bp = banter.build_plan("final", gw, ranked, events, state.recent_template_ids,
@@ -550,8 +567,10 @@ def _run(env, api, line, root, now, clock, sent):
                 notes["next_deadline"] = nd
             if plan["gw"] not in fixtures_cache:
                 fixtures_cache[plan["gw"]] = api.fixtures(plan["gw"])
+            plan_file = cur_file if plan["gw"] == gw else _read_dict(
+                root / "data" / "gw" / ("%d.json" % plan["gw"]))
             bp, ids = _final_message(plan, league, fixtures_cache[plan["gw"]],
-                                     catalog, state, base_url, notes, root)
+                                     catalog, state, base_url, notes, root, plan_file)
         elif plan["kind"] == "deadline":
             bp, ids = _deadline_message(plan, catalog, state, base_url, clock())
             card = _squad_card(env, fmt, root, plan, catalog, base_url)

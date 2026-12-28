@@ -603,6 +603,27 @@ class MainTest(unittest.TestCase):
                       finished=False)]
         self.assertEqual(bot._live_captain_ids(gw_file, elements, fx), {10})
 
+    def test_final_captain_fail_uses_the_armband_points(self):
+        # Manager 1's captain did not play (0) and the vice-captain scored 2 x 2.
+        hist = lambda net, cap: {"3": {"raw": net, "hit": 0, "net": net, "total": net,
+                                       "captain": {"el": 1, "points": cap}}}
+        league = {"managers": [{"id": 1, "history": hist(40, 0)}, {"id": 2, "history": hist(60, 2)},
+                               {"id": 3, "history": hist(50, 1)}]}
+        names = {1: "Team 01", 2: "Team 02", 3: "Team 03"}
+        ranked = [{"id": i, "team": names[i], "net": n, "raw": n}
+                  for i, n in ((2, 60), (3, 50), (1, 40))]
+
+        def fail(points):
+            gw_file = {"live": {"standings": [{"id": i, "captain_points": p}
+                                              for i, p in points.items()]}}
+            return bot._final_events(league, 3, names, ranked, gw_file)["captain_fail"]
+
+        self.assertEqual(fail({1: 4, 2: 6, 3: 2}), {"id": 3, "team": "Team 03", "pts": 2})
+        self.assertEqual(fail({1: 4, 2: 4, 3: 4}), {"id": 2, "team": "Team 02", "pts": 4})
+        # Without a usable gw file the captain in the league history is used.
+        self.assertEqual(bot._final_events(league, 3, names, ranked)["captain_fail"],
+                         {"id": 1, "team": "Team 01", "pts": 0})
+
     def test_close_call_tie_is_skipped(self):
         ranked = [{"team": "T%d" % i, "net": 50 - i, "raw": 0} for i in range(8)]
         ranked[4]["net"] = ranked[5]["net"] = 40
