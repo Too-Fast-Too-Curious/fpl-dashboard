@@ -4,7 +4,7 @@
     {
       "gw": 18,
       "deadline": "2026-12-29T18:00:00Z",
-      "predicted": 62.7,
+      "predicted": 62.8,
       "points": 0,
       "final": false,
       "started": false,
@@ -160,7 +160,7 @@
       {
         "gw": 18,
         "deadline": "2026-12-29T18:00:00Z",
-        "predicted": 61.1,
+        "predicted": 61.2,
         "points": 0,
         "final": false,
         "started": false,
@@ -332,7 +332,7 @@
       {
         "gw": 18,
         "deadline": "2026-12-29T18:00:00Z",
-        "predicted": 62.7,
+        "predicted": 62.8,
         "points": 0,
         "final": false,
         "started": false,
