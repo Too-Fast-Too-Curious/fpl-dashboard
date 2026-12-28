@@ -96,6 +96,52 @@ describe('squadView', () => {
   });
 });
 
+describe('squadView armband when the captain did not play', () => {
+  /** Manager 1002: captain Forward B (DDD, fixture 502 over), vice Forward A (13 pts). */
+  const withMinutes = (mins: Record<number, number>, chip: '3xc' | null = null) => {
+    const sq = gwSample.squads['1002']!;
+    const picks = sq.picks.map((p) => (p.c && chip ? { ...p, mult: 3 } : p));
+    return {
+      ...gwSample,
+      players: gwSample.players.map((p) => (p.el in mins ? { ...p, min: mins[p.el]!, pts: mins[p.el] ? p.pts : 0 } : p)),
+      squads: { ...gwSample.squads, '1002': { ...sq, chip, picks, autosubs: [{ out: 9032, in: 9015 }] } },
+      live: { ...gwSample.live, standings: [] },
+    };
+  };
+
+  it('moves x2 to the vice-captain, keeps the badges and matches the raw points', () => {
+    const v = squadView(withMinutes({ 9032: 0 }), 1002)!;
+    expect(v.captain).toMatchObject({ el: 9032, captain: true, mult: 1, points: 0, autosub: 'out' });
+    expect(v.vice).toMatchObject({ el: 9031, vice: true, mult: 2, pts: 13, points: 26 });
+    // XI once (6+2+0+6+1+9+3+4+13+0+2) + vice again (13) + auto-sub in (5)
+    expect(v.raw).toBe(64);
+  });
+
+  it('moves the Triple Captain x3', () => {
+    expect(squadView(withMinutes({ 9032: 0 }, '3xc'), 1002)!.vice).toMatchObject({ mult: 3, points: 39 });
+  });
+
+  it('gives nobody the multiplier when neither played', () => {
+    const v = squadView(withMinutes({ 9032: 0, 9031: 0 }), 1002)!;
+    expect([v.captain?.mult, v.vice?.mult]).toEqual([1, 1]);
+  });
+
+  it('keeps the armband on the captain while a fixture is still to be played', () => {
+    const file = withMinutes({ 9032: 0 });
+    const fixtures = file.fixtures.map((f) => (f.id === 502 ? { ...f, status: 'live' as const } : f));
+    const v = squadView({ ...file, fixtures }, 1002)!;
+    expect([v.captain?.mult, v.vice?.mult]).toEqual([2, 1]);
+  });
+
+  it('leaves a file alone when FPL already moved the armband', () => {
+    const file = withMinutes({ 9032: 0 });
+    const sq = file.squads['1002']!;
+    const picks = sq.picks.map((p) => (p.c ? { ...p, mult: 0 } : p.vc ? { ...p, mult: 2 } : p));
+    const v = squadView({ ...file, squads: { ...file.squads, '1002': { ...sq, picks } } }, 1002)!;
+    expect([v.captain?.mult, v.vice?.mult]).toEqual([0, 2]);
+  });
+});
+
 describe('squadView played flags', () => {
   const v = squadView(gwSample, 1002)!;
   const all = [...v.xi.flatMap((g) => g.rows), ...v.bench];

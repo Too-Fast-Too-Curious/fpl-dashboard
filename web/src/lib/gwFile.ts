@@ -65,7 +65,7 @@ export interface GwPick {
   el: number;
   /** Squad slot 1 to 15. */
   pos: number;
-  /** Effective multiplier (TC gives 3). */
+  /** FPL's multiplier when the file was written (TC gives 3); `squadView` moves a stale armband. */
   mult: number;
   c: boolean;
   vc: boolean;
