@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 18,
-  "updated_at": "2026-12-29T06:07:54+07:00",
+  "updated_at": "2026-12-29T21:08:00+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -628,18 +628,18 @@
   },
   "bot": {
     "model": "A",
-    "picked_at": "2026-12-29T06:07:54+07:00",
+    "picked_at": "2026-12-29T21:08:00+07:00",
     "deadline": "2026-12-29T18:00:00Z",
     "formation": "3-4-3",
     "cost": 1000,
-    "predicted": 61.1,
+    "predicted": 61.3,
     "odds": false,
     "xp": {
       "1": 4.0,
       "115": 4.8,
       "330": 3.9,
       "566": 3.9,
-      "426": 6.0,
+      "426": 6.1,
       "124": 5.6,
       "453": 5.5,
       "15": 5.0,
@@ -695,7 +695,7 @@
         "defence": -0.2,
         "actions": 0.0,
         "owned": 1.2,
-        "transfers": 0.0
+        "transfers": 0.1
       },
       "124": {
         "base": 0.6,
@@ -719,10 +719,10 @@
         "base": 0.6,
         "playing": 2.0,
         "attack": 1.1,
-        "defence": 0.1,
+        "defence": 0.0,
         "actions": 0.0,
         "owned": 1.2,
-        "transfers": 0.0
+        "transfers": 0.1
       },
       "411": {
         "base": 0.7,
