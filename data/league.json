@@ -266,10 +266,10 @@
           ]
         },
         "18": {
-          "raw": 0,
+          "raw": 7,
           "hit": 0,
-          "net": 0,
-          "total": 1095,
+          "net": 7,
+          "total": 1102,
           "captain": {
             "el": 411,
             "points": 0
@@ -543,10 +543,10 @@
           ]
         },
         "18": {
-          "raw": 0,
+          "raw": 2,
           "hit": 0,
-          "net": 0,
-          "total": 1002,
+          "net": 2,
+          "total": 1004,
           "captain": {
             "el": 426,
             "points": 0
@@ -820,10 +820,10 @@
           ]
         },
         "18": {
-          "raw": 0,
+          "raw": 3,
           "hit": 0,
-          "net": 0,
-          "total": 997,
+          "net": 3,
+          "total": 1000,
           "captain": {
             "el": 26,
             "points": 0
@@ -1097,10 +1097,10 @@
           ]
         },
         "18": {
-          "raw": 0,
+          "raw": 5,
           "hit": 0,
-          "net": 0,
-          "total": 995,
+          "net": 5,
+          "total": 1000,
           "captain": {
             "el": 411,
             "points": 0
@@ -1374,10 +1374,10 @@
           ]
         },
         "18": {
-          "raw": 0,
+          "raw": 3,
           "hit": 0,
-          "net": 0,
-          "total": 978,
+          "net": 3,
+          "total": 981,
           "captain": {
             "el": 411,
             "points": 0
@@ -1651,10 +1651,10 @@
           ]
         },
         "18": {
-          "raw": 0,
+          "raw": 2,
           "hit": 0,
-          "net": 0,
-          "total": 954,
+          "net": 2,
+          "total": 956,
           "captain": {
             "el": 166,
             "points": 0
@@ -1928,10 +1928,10 @@
           ]
         },
         "18": {
-          "raw": 0,
+          "raw": 4,
           "hit": 0,
-          "net": 0,
-          "total": 924,
+          "net": 4,
+          "total": 928,
           "captain": {
             "el": 426,
             "points": 0
@@ -2205,10 +2205,10 @@
           ]
         },
         "18": {
-          "raw": 0,
+          "raw": 4,
           "hit": 4,
-          "net": -4,
-          "total": 926,
+          "net": 0,
+          "total": 930,
           "captain": {
             "el": 411,
             "points": 0

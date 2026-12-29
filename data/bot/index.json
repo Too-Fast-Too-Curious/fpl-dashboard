@@ -14,9 +14,9 @@
       "gw": 18,
       "deadline": "2026-12-29T18:00:00Z",
       "predicted": 63.0,
-      "points": 0,
+      "points": 3,
       "final": false,
-      "started": false,
+      "started": true,
       "simulated": false
     },
     {
@@ -180,9 +180,9 @@
         "gw": 18,
         "deadline": "2026-12-29T18:00:00Z",
         "predicted": 61.5,
-        "points": 0,
+        "points": 4,
         "final": false,
-        "started": false,
+        "started": true,
         "simulated": false,
         "folder": "a"
       },
@@ -362,9 +362,9 @@
         "gw": 18,
         "deadline": "2026-12-29T18:00:00Z",
         "predicted": 63.0,
-        "points": 0,
+        "points": 3,
         "final": false,
-        "started": false,
+        "started": true,
         "simulated": false,
         "folder": ""
       },
