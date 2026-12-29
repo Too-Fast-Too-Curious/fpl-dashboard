@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 18,
-  "updated_at": "2026-12-30T02:46:06+07:00",
+  "updated_at": "2026-12-30T02:51:44+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -114,7 +114,7 @@
       "home_score": 0,
       "away_score": 1,
       "status": "live",
-      "minutes": 15,
+      "minutes": 19,
       "goals": [
         [
           346,
@@ -132,7 +132,7 @@
       "home_score": 1,
       "away_score": 0,
       "status": "live",
-      "minutes": 14,
+      "minutes": 20,
       "goals": [
         [
           401,
@@ -145,7 +145,20 @@
           1
         ]
       ],
-      "bonus": []
+      "bonus": [
+        [
+          401,
+          3
+        ],
+        [
+          514,
+          2
+        ],
+        [
+          614,
+          1
+        ]
+      ]
     },
     {
       "id": 174,
@@ -395,7 +408,7 @@
       "pos": 1,
       "code": 489639,
       "pts": 1,
-      "min": 14,
+      "min": 20,
       "owners": [
         0
       ],
@@ -409,7 +422,7 @@
           "s": [
             [
               "minutes",
-              14,
+              20,
               1
             ]
           ]
@@ -427,7 +440,7 @@
       "pos": 3,
       "code": 60307,
       "pts": 1,
-      "min": 14,
+      "min": 20,
       "owners": [
         0
       ],
@@ -439,14 +452,15 @@
           "s": [
             [
               "minutes",
-              14,
+              20,
               1
             ]
           ]
         }
       ],
       "st": {
-        "expected_goals": 0.14,
+        "expected_goals": 0.18,
+        "expected_assists": 0.01,
         "expected_goals_conceded": 0.16
       }
     },
@@ -457,7 +471,7 @@
       "pos": 2,
       "code": 522047,
       "pts": 1,
-      "min": 15,
+      "min": 19,
       "owners": [
         0
       ],
@@ -469,7 +483,7 @@
           "s": [
             [
               "minutes",
-              15,
+              19,
               1
             ]
           ]
@@ -487,7 +501,7 @@
       "pos": 4,
       "code": 177815,
       "pts": 5,
-      "min": 15,
+      "min": 19,
       "owners": [
         0
       ],
@@ -499,7 +513,7 @@
           "s": [
             [
               "minutes",
-              15,
+              19,
               1
             ],
             [
@@ -635,7 +649,7 @@
       "pos": 2,
       "code": 173774,
       "pts": 1,
-      "min": 15,
+      "min": 19,
       "owners": [
         0
       ],
@@ -649,7 +663,7 @@
           "s": [
             [
               "minutes",
-              15,
+              19,
               1
             ]
           ]
