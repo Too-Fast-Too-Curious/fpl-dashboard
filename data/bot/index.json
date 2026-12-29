@@ -2,6 +2,15 @@
   "schema_version": 1,
   "gws": [
     {
+      "gw": 19,
+      "deadline": "2027-01-01T18:30:00Z",
+      "predicted": 67.7,
+      "points": 0,
+      "final": false,
+      "started": false,
+      "simulated": false
+    },
+    {
       "gw": 18,
       "deadline": "2026-12-29T18:00:00Z",
       "predicted": 63.0,
@@ -157,6 +166,16 @@
   ],
   "models": {
     "A": [
+      {
+        "gw": 19,
+        "deadline": "2027-01-01T18:30:00Z",
+        "predicted": 65.8,
+        "points": 0,
+        "final": false,
+        "started": false,
+        "simulated": false,
+        "folder": "a"
+      },
       {
         "gw": 18,
         "deadline": "2026-12-29T18:00:00Z",
@@ -329,6 +348,16 @@
       }
     ],
     "B": [
+      {
+        "gw": 19,
+        "deadline": "2027-01-01T18:30:00Z",
+        "predicted": 67.7,
+        "points": 0,
+        "final": false,
+        "started": false,
+        "simulated": false,
+        "folder": ""
+      },
       {
         "gw": 18,
         "deadline": "2026-12-29T18:00:00Z",
