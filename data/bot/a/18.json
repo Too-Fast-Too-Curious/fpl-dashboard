@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 18,
-  "updated_at": "2026-12-30T02:51:44+07:00",
+  "updated_at": "2026-12-30T02:57:03+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -114,7 +114,7 @@
       "home_score": 0,
       "away_score": 1,
       "status": "live",
-      "minutes": 19,
+      "minutes": 25,
       "goals": [
         [
           346,
@@ -122,7 +122,24 @@
         ]
       ],
       "assists": [],
-      "bonus": []
+      "bonus": [
+        [
+          346,
+          3
+        ],
+        [
+          334,
+          2
+        ],
+        [
+          345,
+          2
+        ],
+        [
+          598,
+          2
+        ]
+      ]
     },
     {
       "id": 180,
@@ -132,7 +149,7 @@
       "home_score": 1,
       "away_score": 0,
       "status": "live",
-      "minutes": 20,
+      "minutes": 26,
       "goals": [
         [
           401,
@@ -327,7 +344,7 @@
       "pos": 2,
       "code": 465730,
       "pts": 1,
-      "min": 20,
+      "min": 26,
       "owners": [
         0
       ],
@@ -339,14 +356,14 @@
           "s": [
             [
               "minutes",
-              20,
+              26,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 2,
+        "bps": 3,
         "expected_goals_conceded": 0.16
       }
     },
@@ -357,7 +374,7 @@
       "pos": 3,
       "code": 60307,
       "pts": 1,
-      "min": 20,
+      "min": 26,
       "owners": [
         0
       ],
@@ -369,7 +386,7 @@
           "s": [
             [
               "minutes",
-              20,
+              26,
               1
             ]
           ]
@@ -415,7 +432,7 @@
       "pos": 2,
       "code": 108416,
       "pts": 1,
-      "min": 19,
+      "min": 25,
       "owners": [
         0
       ],
@@ -429,7 +446,7 @@
           "s": [
             [
               "minutes",
-              19,
+              25,
               1
             ]
           ]
@@ -437,7 +454,7 @@
       ],
       "st": {
         "bps": -1,
-        "defensive_contribution": 1,
+        "defensive_contribution": 3,
         "expected_goals_conceded": 0.9
       }
     },
@@ -448,7 +465,7 @@
       "pos": 3,
       "code": 243413,
       "pts": 1,
-      "min": 19,
+      "min": 25,
       "owners": [
         0
       ],
@@ -462,7 +479,7 @@
           "s": [
             [
               "minutes",
-              19,
+              25,
               1
             ]
           ]
@@ -481,7 +498,7 @@
       "pos": 2,
       "code": 226182,
       "pts": 1,
-      "min": 19,
+      "min": 25,
       "owners": [
         0
       ],
@@ -493,7 +510,7 @@
           "s": [
             [
               "minutes",
-              19,
+              25,
               1
             ]
           ]
@@ -511,8 +528,8 @@
       "team": 13,
       "pos": 4,
       "code": 177815,
-      "pts": 5,
-      "min": 19,
+      "pts": 8,
+      "min": 25,
       "owners": [
         0
       ],
@@ -524,13 +541,18 @@
           "s": [
             [
               "minutes",
-              19,
+              25,
               1
             ],
             [
               "goals_scored",
               1,
               4
+            ],
+            [
+              "bonus",
+              3,
+              3
             ]
           ]
         }
@@ -631,7 +653,7 @@
       "pos": 1,
       "code": 485055,
       "pts": 1,
-      "min": 20,
+      "min": 26,
       "owners": [
         0
       ],
@@ -645,15 +667,16 @@
           "s": [
             [
               "minutes",
-              20,
+              26,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 4,
-        "expected_goals_conceded": 0.24
+        "bps": 9,
+        "saves": 1,
+        "expected_goals_conceded": 0.37
       }
     },
     {
@@ -838,9 +861,9 @@
     "standings": [
       {
         "id": 0,
-        "raw": 8,
+        "raw": 11,
         "hit": 0,
-        "net": 8,
+        "net": 11,
         "captain_points": 0,
         "tb": [
           0,
