@@ -266,10 +266,10 @@
           ]
         },
         "18": {
-          "raw": 16,
+          "raw": 15,
           "hit": 0,
-          "net": 16,
-          "total": 1111,
+          "net": 15,
+          "total": 1110,
           "captain": {
             "el": 411,
             "points": 0
@@ -1651,10 +1651,10 @@
           ]
         },
         "18": {
-          "raw": 4,
+          "raw": 3,
           "hit": 0,
-          "net": 4,
-          "total": 958,
+          "net": 3,
+          "total": 957,
           "captain": {
             "el": 166,
             "points": 0
