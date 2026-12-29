@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 18,
-  "updated_at": "2026-12-30T04:40:20+07:00",
+  "updated_at": "2026-12-30T04:46:13+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -210,10 +210,14 @@
       "home_score": 0,
       "away_score": 0,
       "status": "live",
-      "minutes": 63,
+      "minutes": 70,
       "goals": [],
       "assists": [],
       "bonus": [
+        [
+          226,
+          1
+        ],
         [
           388,
           3
@@ -221,6 +225,10 @@
         [
           390,
           2
+        ],
+        [
+          387,
+          1
         ],
         [
           587,
