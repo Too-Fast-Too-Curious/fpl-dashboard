@@ -156,11 +156,14 @@ class BanterTests(unittest.TestCase):
         self.assertTrue(ids[1].startswith("streak_pay"))
         self.assertTrue(ids[2].startswith("close_call"))
 
-    def test_final_asks_only_the_winner_to_choose_coffee(self):
+    def test_final_asks_the_top_3_to_choose_coffee(self):
         def slots(plan):
-            return [s for _, t, s in plan.lines if t.startswith("winner_order")]
-        self.assertEqual(slots(build()), [{"id": 1, "team": "Team 01"}])
-        self.assertEqual(slots(build(events={})), [{"id": 1, "team": "Team 01"}])
+            return [s["winners"] for _, t, s in plan.lines if t.startswith("winner_order")]
+        top = [(1, "Team 01"), (2, "Team 02"), (3, "Team 03")]
+        self.assertEqual(slots(build()), [top])
+        self.assertEqual(slots(build(events={})), [top])
+        self.assertEqual(slots(build(ranked=ranked(2))), [top[:2]])
+        self.assertIn("Team 01 · Team 02 · Team 03", banter.render(build(), CAT))
         self.assertEqual(slots(build("live")), [])
         self.assertEqual(slots(build(ranked=[])), [])
 

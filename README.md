@@ -184,7 +184,7 @@ show WebP), whose left 30% fades into the block colour `#0C6334`. A manager with
 `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_TARGET_ID`. Never commit their values.
 
 Optional: `LINE_MENTIONS` tags (@mentions) the person a banter line teases and, in the
-final message, the gameweek winner, who is asked to choose a coffee. It is JSON mapping FPL
+final message, the top 3, who are asked to choose a coffee. It is JSON mapping FPL
 manager ids to LINE user ids, for example `{"1234567": "U<32 hex characters>"}`. People who are not
 in it are shown by team name only. The ids must come from the same LINE provider as the bot. They
 are personal data: keep them in the secret only. If LINE rejects the tags with HTTP 400, the
