@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 18,
-  "updated_at": "2026-12-30T05:13:17+07:00",
+  "updated_at": "2026-12-30T08:07:43+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -1289,9 +1289,9 @@
         }
       ],
       "st": {
-        "bps": -5,
+        "bps": -3,
         "defensive_contribution": 6,
-        "expected_goals_conceded": 1.84
+        "expected_goals_conceded": 2.08
       }
     },
     {
@@ -1337,7 +1337,7 @@
       "st": {
         "bps": -16,
         "defensive_contribution": 6,
-        "expected_goals_conceded": 2.05
+        "expected_goals_conceded": 2.31
       }
     },
     {
@@ -1370,8 +1370,8 @@
       "st": {
         "bps": 7,
         "defensive_contribution": 6,
-        "expected_goals": 0.05,
-        "expected_goals_conceded": 1.72
+        "expected_goals": 0.06,
+        "expected_goals_conceded": 1.79
       }
     },
     {
@@ -1404,7 +1404,7 @@
       "st": {
         "bps": 8,
         "defensive_contribution": 7,
-        "expected_goals_conceded": 2.05
+        "expected_goals_conceded": 2.31
       }
     },
     {
@@ -1471,10 +1471,10 @@
         }
       ],
       "st": {
-        "bps": 34,
-        "defensive_contribution": 7,
+        "bps": 35,
+        "defensive_contribution": 8,
         "expected_assists": 0.02,
-        "expected_goals_conceded": 0.16
+        "expected_goals_conceded": 0.14
       }
     },
     {
@@ -1513,7 +1513,7 @@
         "defensive_contribution": 5,
         "expected_goals": 0.02,
         "expected_assists": 0.01,
-        "expected_goals_conceded": 0.16
+        "expected_goals_conceded": 0.14
       }
     },
     {
@@ -1555,7 +1555,7 @@
         "bps": 23,
         "expected_goals": 0.79,
         "expected_assists": 0.01,
-        "expected_goals_conceded": 0.05
+        "expected_goals_conceded": 0.06
       }
     },
     {
@@ -2000,7 +2000,7 @@
       "st": {
         "bps": -7,
         "saves": 1,
-        "expected_goals_conceded": 2.05
+        "expected_goals_conceded": 2.31
       }
     },
     {
