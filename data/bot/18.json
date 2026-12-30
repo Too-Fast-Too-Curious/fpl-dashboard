@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 18,
-  "updated_at": "2026-12-31T04:49:21+07:00",
+  "updated_at": "2026-12-31T04:54:39+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -451,6 +451,10 @@
         [
           456,
           1
+        ],
+        [
+          469,
+          1
         ]
       ],
       "bonus": [
@@ -474,9 +478,9 @@
       "home": 2,
       "away": 14,
       "home_score": 2,
-      "away_score": 2,
+      "away_score": 3,
       "status": "live",
-      "minutes": 66,
+      "minutes": 73,
       "goals": [
         [
           34,
@@ -484,6 +488,10 @@
         ],
         [
           45,
+          1
+        ],
+        [
+          370,
           1
         ],
         [
@@ -511,6 +519,10 @@
         [
           368,
           1
+        ],
+        [
+          369,
+          1
         ]
       ],
       "bonus": [
@@ -525,10 +537,6 @@
         [
           366,
           1
-        ],
-        [
-          372,
-          1
         ]
       ]
     },
@@ -538,13 +546,17 @@
       "home": 12,
       "away": 6,
       "home_score": 0,
-      "away_score": 2,
+      "away_score": 3,
       "status": "live",
-      "minutes": 73,
+      "minutes": 81,
       "goals": [
         [
           159,
           2
+        ],
+        [
+          40,
+          1
         ]
       ],
       "assists": [
@@ -555,6 +567,10 @@
         [
           144,
           1
+        ],
+        [
+          161,
+          1
         ]
       ],
       "bonus": [
@@ -563,11 +579,11 @@
           3
         ],
         [
-          144,
+          40,
           2
         ],
         [
-          200,
+          144,
           1
         ]
       ]
@@ -681,8 +697,8 @@
       "team": 6,
       "pos": 3,
       "code": 244850,
-      "pts": 6,
-      "min": 75,
+      "pts": 13,
+      "min": 81,
       "owners": [
         0
       ],
@@ -694,8 +710,13 @@
           "s": [
             [
               "minutes",
-              75,
+              81,
               2
+            ],
+            [
+              "goals_scored",
+              1,
+              5
             ],
             [
               "assists",
@@ -706,14 +727,19 @@
               "clean_sheets",
               1,
               1
+            ],
+            [
+              "bonus",
+              2,
+              2
             ]
           ]
         }
       ],
       "st": {
-        "bps": 26,
+        "bps": 46,
         "defensive_contribution": 8,
-        "expected_goals": 0.09,
+        "expected_goals": 0.11,
         "expected_assists": 0.1,
         "expected_goals_conceded": 0.17
       }
@@ -1014,7 +1040,7 @@
         "defensive_contribution": 11,
         "expected_goals": 0.08,
         "expected_assists": 0.05,
-        "expected_goals_conceded": 2.05
+        "expected_goals_conceded": 2.14
       }
     },
     {
@@ -1057,7 +1083,7 @@
         "defensive_contribution": 6,
         "expected_goals": 0.9,
         "expected_assists": 0.07,
-        "expected_goals_conceded": 2.05
+        "expected_goals_conceded": 2.14
       }
     },
     {
@@ -1189,7 +1215,7 @@
         "defensive_contribution": 3,
         "expected_goals": 0.05,
         "expected_assists": 0.59,
-        "expected_goals_conceded": 1.68
+        "expected_goals_conceded": 1.77
       }
     }
   ],
@@ -1318,14 +1344,14 @@
     "standings": [
       {
         "id": 0,
-        "raw": 90,
+        "raw": 97,
         "hit": 0,
-        "net": 90,
+        "net": 97,
         "captain_points": 20,
         "tb": [
           10,
           5,
-          5
+          6
         ]
       }
     ]
