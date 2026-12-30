@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 18,
-  "updated_at": "2026-12-30T06:38:02+07:00",
+  "updated_at": "2026-12-30T08:37:48+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -648,7 +648,7 @@
         "bps": 5,
         "defensive_contribution": 5,
         "expected_goals": 0.18,
-        "expected_goals_conceded": 0.81
+        "expected_goals_conceded": 0.85
       }
     },
     {
