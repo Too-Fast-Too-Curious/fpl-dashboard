@@ -48,7 +48,7 @@ class MessageTest(unittest.TestCase):
     def test_unmapped_person_gives_the_plain_message(self):
         p = plan("final", CAT, events=events())
         for fmt in ("card", "text"):
-            self.assertEqual(flex.messages(p, CAT, fmt, {1: USER}),
+            self.assertEqual(flex.messages(p, CAT, fmt, {2: USER}),
                              flex.messages(p, CAT, fmt))
         self.assertEqual(flex.messages(p, CAT, "text")[0],
                          {"type": "text", "text": banter.render(p, CAT)})
@@ -59,6 +59,15 @@ class MessageTest(unittest.TestCase):
                             {5: OTHER, 6: USER})[0]
         self.assertIn(USER, json.dumps(msg))
         self.assertNotIn(OTHER, json.dumps(msg))
+
+    def test_winner_is_tagged_in_the_final_only(self):
+        for fmt in ("card", "text"):
+            msg = flex.messages(plan("final", CAT, events=events()), CAT, fmt,
+                                {1: OTHER, 8: USER})[0]
+            self.assertIn(NAMES[0] + " ({m1})", msg["text"])
+            self.assertEqual(msg["substitution"]["m1"]["mentionee"]["userId"], OTHER)
+        live = flex.messages(plan("live", CAT), CAT, "card", {1: OTHER})[0]
+        self.assertEqual(live["type"], "text")
 
     def test_same_person_is_tagged_once(self):
         ev = events(worst_hit={"id": 8, "team": NAMES[7], "hit": 8})
@@ -73,7 +82,7 @@ class MessageTest(unittest.TestCase):
         self.assertIn("FC {{m0}} ({m0})", msg["text"])
 
     def test_every_teasing_line_can_tag(self):
-        for name in banter.EVENT_PRIORITY:
+        for name in banter.EVENT_PRIORITY + ["winner_order"]:
             for entry in CAT.pools[name]:
                 slots = {"id": 8, "team": "A", "other": "B", "pts": 1, "hit": 4,
                          "gap": 1, "n": 3}

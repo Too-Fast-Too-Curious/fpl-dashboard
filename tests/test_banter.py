@@ -89,7 +89,8 @@ class BanterTests(unittest.TestCase):
         self.assertIn("จ่าย", text)
         self.assertTrue(text.endswith(
             "https://too-fast-too-curious.github.io/fpl-dashboard/?gw=15&openExternalBrowser=1"))
-        fun = [t for t in banter.used_template_ids(build()) if not t.startswith("opener")]
+        fun = [t for t in banter.used_template_ids(build())
+               if not t.startswith(("opener", "winner_order"))]
         self.assertEqual(len(fun), 2)
 
     def test_live_message_marks_provisional_and_matches_left(self):
@@ -116,7 +117,7 @@ class BanterTests(unittest.TestCase):
         self.assertTrue(text.endswith("?gw=15&openExternalBrowser=1"))
         self.assertNotIn("90. Team 90", text)  # tail of middle rows goes first
         self.assertIn("4. Team 04", text)
-        self.assertEqual(len(banter.used_template_ids(plan)), 3)  # fun lines kept
+        self.assertEqual(len(banter.used_template_ids(plan)), 4)  # fun lines and winner kept
 
     def test_sanitize_hostile_names(self):
         for raw in ("a\nb", "x" * 60, "<script>", "a b\x00c‮", ""):
@@ -154,6 +155,14 @@ class BanterTests(unittest.TestCase):
         ids = banter.used_template_ids(build())
         self.assertTrue(ids[1].startswith("streak_pay"))
         self.assertTrue(ids[2].startswith("close_call"))
+
+    def test_final_asks_only_the_winner_to_choose_coffee(self):
+        def slots(plan):
+            return [s for _, t, s in plan.lines if t.startswith("winner_order")]
+        self.assertEqual(slots(build()), [{"id": 1, "team": "Team 01"}])
+        self.assertEqual(slots(build(events={})), [{"id": 1, "team": "Team 01"}])
+        self.assertEqual(slots(build("live")), [])
+        self.assertEqual(slots(build(ranked=[])), [])
 
     def test_small_league_and_no_events(self):
         for n in (0, 1, 3, 5):

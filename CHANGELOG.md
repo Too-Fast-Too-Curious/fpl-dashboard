@@ -7,6 +7,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- LINE final message: tags the gameweek winner and asks them to choose their coffee.
+
 ## [1.8.3] - 2026-12-28
 
 ### Fixed

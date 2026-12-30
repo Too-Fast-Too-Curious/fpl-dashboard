@@ -19,8 +19,9 @@ matches-left line), cups_owed {team, n} (final only).
 Event priority (1 = most important, then in this order):
   streak_pay, close_call, captain_fail, worst_hit, bench_hero.
 Fun lines shown: up to 2 for final, 1 for live (highest priority first).
+A final then asks the rank-1 manager to choose a coffee (winner_order, tagged by id).
 Line priorities in the plan (lower = kept longer): link/opener/top/bottom
-rows 0-1, cups owed 6, fun lines 10+, middle rows 20. Over the hard cap,
+rows 0-1, winner_order 2, cups owed 6, fun lines 10+, middle rows 20. Over the hard cap,
 the highest-numbered priority lines are dropped first.
 """
 import random
@@ -51,9 +52,10 @@ POOL_SLOTS = {
     "bench_hero": {"team", "pts"},
     "close_call": {"team", "other", "gap"},
     "streak_pay": {"team", "n"},
+    "winner_order": {"team"},
 }
 
-_P_ROW, _P_NOTE, _P_CUPS, _P_FUN, _P_MIDDLE = 1, 3, 6, 10, 20
+_P_ROW, _P_WINNER, _P_NOTE, _P_CUPS, _P_FUN, _P_MIDDLE = 1, 2, 3, 6, 10, 20
 
 
 @dataclass
@@ -207,6 +209,11 @@ def build_plan(kind, gw, ranked, events, recent_ids, seed, base_url, catalog) ->
     fun_lines = []
     for name, slots in fun[:MAX_FUN[kind]]:
         pl = pool_line(_P_FUN + EVENT_PRIORITY.index(name), name, slots)
+        if pl:
+            fun_lines.append(pl)
+    if kind == "final" and ranked:
+        pl = pool_line(_P_WINNER, "winner_order",
+                       _clean_slots({"id": ranked[0]["id"], "team": ranked[0]["team"]}))
         if pl:
             fun_lines.append(pl)
     if fun_lines:
