@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 18,
-  "updated_at": "2026-12-31T02:46:28+07:00",
+  "updated_at": "2026-12-31T02:52:01+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -236,7 +236,7 @@
       "home_score": 0,
       "away_score": 1,
       "status": "live",
-      "minutes": 15,
+      "minutes": 20,
       "goals": [
         [
           105,
@@ -249,7 +249,20 @@
           1
         ]
       ],
-      "bonus": []
+      "bonus": [
+        [
+          105,
+          3
+        ],
+        [
+          106,
+          2
+        ],
+        [
+          86,
+          1
+        ]
+      ]
     },
     {
       "id": 173,
@@ -259,7 +272,7 @@
       "home_score": 0,
       "away_score": 0,
       "status": "live",
-      "minutes": 14,
+      "minutes": 20,
       "goals": [],
       "assists": [],
       "bonus": []
@@ -270,18 +283,26 @@
       "home": 10,
       "away": 1,
       "home_score": 1,
-      "away_score": 0,
+      "away_score": 1,
       "status": "live",
-      "minutes": 15,
+      "minutes": 20,
       "goals": [
         [
           257,
+          1
+        ],
+        [
+          9,
           1
         ]
       ],
       "assists": [
         [
           580,
+          1
+        ],
+        [
+          16,
           1
         ]
       ],
@@ -295,7 +316,7 @@
       "home_score": 1,
       "away_score": 0,
       "status": "live",
-      "minutes": 15,
+      "minutes": 20,
       "goals": [
         [
           429,
@@ -318,7 +339,7 @@
       "home_score": 1,
       "away_score": 0,
       "status": "live",
-      "minutes": 14,
+      "minutes": 20,
       "goals": [
         [
           453,
@@ -368,7 +389,7 @@
       "pos": 1,
       "code": 154561,
       "pts": 1,
-      "min": 14,
+      "min": 20,
       "owners": [
         0
       ],
@@ -380,7 +401,7 @@
           "s": [
             [
               "minutes",
-              14,
+              20,
               1
             ]
           ]
@@ -398,7 +419,7 @@
       "pos": 3,
       "code": 184029,
       "pts": 1,
-      "min": 14,
+      "min": 20,
       "owners": [
         0
       ],
@@ -410,7 +431,7 @@
           "s": [
             [
               "minutes",
-              14,
+              20,
               1
             ]
           ]
@@ -419,7 +440,7 @@
       "st": {
         "bps": 3,
         "defensive_contribution": 1,
-        "expected_assists": 0.03,
+        "expected_assists": 0.04,
         "expected_goals_conceded": 0.6
       }
     },
@@ -706,7 +727,7 @@
       "pos": 3,
       "code": 141746,
       "pts": 1,
-      "min": 13,
+      "min": 20,
       "owners": [
         0
       ],
@@ -718,7 +739,7 @@
           "s": [
             [
               "minutes",
-              13,
+              20,
               1
             ]
           ]
@@ -726,7 +747,8 @@
       ],
       "st": {
         "bps": 3,
-        "defensive_contribution": 2
+        "defensive_contribution": 2,
+        "expected_goals_conceded": 0.07
       }
     },
     {
@@ -736,7 +758,7 @@
       "pos": 3,
       "code": 201666,
       "pts": 6,
-      "min": 13,
+      "min": 20,
       "owners": [
         0
       ],
@@ -748,7 +770,7 @@
           "s": [
             [
               "minutes",
-              13,
+              20,
               1
             ],
             [
@@ -763,7 +785,7 @@
         "bps": 26,
         "defensive_contribution": 1,
         "expected_goals": 0.27,
-        "expected_goals_conceded": 0.17
+        "expected_goals_conceded": 0.38
       }
     },
     {
@@ -811,7 +833,7 @@
       "pos": 2,
       "code": 167512,
       "pts": 1,
-      "min": 13,
+      "min": 20,
       "owners": [
         0
       ],
@@ -825,7 +847,7 @@
           "s": [
             [
               "minutes",
-              13,
+              20,
               1
             ]
           ]
@@ -843,7 +865,7 @@
       "pos": 2,
       "code": 483067,
       "pts": 1,
-      "min": 14,
+      "min": 20,
       "owners": [
         0
       ],
@@ -855,7 +877,7 @@
           "s": [
             [
               "minutes",
-              14,
+              20,
               1
             ]
           ]
