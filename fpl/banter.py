@@ -10,7 +10,8 @@ absent/None when the event does not apply:
   captain_fail {team, pts}   worst_hit {team, hit}   bench_hero {team, pts}
   close_call {team, other, gap}  (only when gap <= CLOSE_CALL_MAX)
   streak_pay {team, n}           (only when n >= STREAK_MIN)
-  An optional ``id`` (manager id of ``team``) lets the line tag that person in LINE.
+  An optional ``id`` (manager id of ``team``) lets a live line tag that person in LINE;
+  a final tags only the top 3 (winner_order).
 Optional non-pool keys (final only): finals_remaining {n}, live_skipped_quota
 (any truthy value) and next_deadline {gw, weekday, day, month, time} (from
 fpl.deadline.next_gw_deadline) add one note line each (priority 3, after cups owed). progress {finished, total} (live opener and
@@ -19,8 +20,9 @@ matches-left line), cups_owed {team, n} (final only).
 Event priority (1 = most important, then in this order):
   streak_pay, close_call, captain_fail, worst_hit, bench_hero.
 Fun lines shown: up to 2 for final, 1 for live (highest priority first).
+A final then asks the top 3 to choose a coffee (winner_order, each tagged by id).
 Line priorities in the plan (lower = kept longer): link/opener/top/bottom
-rows 0-1, cups owed 6, fun lines 10+, middle rows 20. Over the hard cap,
+rows 0-1, winner_order 2, cups owed 6, fun lines 10+, middle rows 20. Over the hard cap,
 the highest-numbered priority lines are dropped first.
 """
 import random
@@ -51,9 +53,10 @@ POOL_SLOTS = {
     "bench_hero": {"team", "pts"},
     "close_call": {"team", "other", "gap"},
     "streak_pay": {"team", "n"},
+    "winner_order": {"teams"},
 }
 
-_P_ROW, _P_NOTE, _P_CUPS, _P_FUN, _P_MIDDLE = 1, 3, 6, 10, 20
+_P_ROW, _P_WINNER, _P_NOTE, _P_CUPS, _P_FUN, _P_MIDDLE = 1, 2, 3, 6, 10, 20
 
 
 @dataclass
@@ -120,6 +123,10 @@ def _row(kind, idx, p):
             {"rank": idx + 1, "team": sanitize_name(p["team"]), "net": p["net"]})
 
 
+def _join_names(catalog, names):
+    return catalog.strings["flex_alt_sep"].join(names)
+
+
 def _render_line(tid, slots, catalog, pool_text, tag=False):
     if tid == "_blank":
         return ""
@@ -128,6 +135,9 @@ def _render_line(tid, slots, catalog, pool_text, tag=False):
         return text.format_map(ChainMap(slots, catalog.strings))
     if tag and "id" in slots:
         slots = {**slots, "team": mentions.mark(slots["team"], slots["id"])}
+    if tag and "winners" in slots:
+        slots = {**slots, "teams": _join_names(
+            catalog, [mentions.mark(t, i) for i, t in slots["winners"]])}
     return pool_text[tid].format_map(slots)
 
 
@@ -203,10 +213,18 @@ def build_plan(kind, gw, ranked, events, recent_ids, seed, base_url, catalog) ->
     for name in EVENT_PRIORITY:
         slots = _event_slots(name, events.get(name))
         if slots is not None:
+            if kind == "final":
+                slots.pop("id", None)  # a final tags only the winners
             fun.append((name, slots))
     fun_lines = []
     for name, slots in fun[:MAX_FUN[kind]]:
         pl = pool_line(_P_FUN + EVENT_PRIORITY.index(name), name, slots)
+        if pl:
+            fun_lines.append(pl)
+    if kind == "final" and ranked:
+        winners = [(r["id"], sanitize_name(r["team"])) for r in ranked[:top_n]]
+        pl = pool_line(_P_WINNER, "winner_order", {
+            "winners": winners, "teams": _join_names(catalog, [t for _, t in winners])})
         if pl:
             fun_lines.append(pl)
     if fun_lines:

@@ -12,6 +12,7 @@ from tests.test_flex import NAMES, plan, ranked
 CAT = i18n.load("th")
 USER = "U" + "0" * 31 + "8"  # synthetic
 OTHER = "U" + "0" * 31 + "7"
+THIRD = "U" + "0" * 31 + "6"
 
 
 def events(**extra):
@@ -34,42 +35,60 @@ class LoadTest(unittest.TestCase):
 
 
 class MessageTest(unittest.TestCase):
-    def test_teased_person_is_tagged_after_team_name(self):
+    def test_teased_person_is_tagged_after_team_name_in_live(self):
         for fmt in ("card", "text"):
-            for kind in ("final", "live"):
-                ev = events(progress={"finished": 4, "total": 10})
-                msg = flex.messages(plan(kind, CAT, events=ev), CAT, fmt, {8: USER})[0]
-                self.assertEqual(msg["type"], "textV2")
-                self.assertEqual(msg["text"].count(NAMES[7] + " ({m0})"), 1)
-                self.assertEqual(msg["substitution"], {"m0": {
-                    "type": "mention", "mentionee": {"type": "user", "userId": USER}}})
-                self.assertNotIn(USER, msg["text"])
+            ev = events(progress={"finished": 4, "total": 10})
+            msg = flex.messages(plan("live", CAT, events=ev), CAT, fmt, {8: USER})[0]
+            self.assertEqual(msg["type"], "textV2")
+            self.assertEqual(msg["text"].count(NAMES[7] + " ({m0})"), 1)
+            self.assertEqual(msg["substitution"], {"m0": {
+                "type": "mention", "mentionee": {"type": "user", "userId": USER}}})
+            self.assertNotIn(USER, msg["text"])
 
     def test_unmapped_person_gives_the_plain_message(self):
         p = plan("final", CAT, events=events())
         for fmt in ("card", "text"):
-            self.assertEqual(flex.messages(p, CAT, fmt, {1: USER}),
+            self.assertEqual(flex.messages(p, CAT, fmt, {4: USER}),
                              flex.messages(p, CAT, fmt))
         self.assertEqual(flex.messages(p, CAT, "text")[0],
                          {"type": "text", "text": banter.render(p, CAT)})
 
     def test_close_call_tags_only_the_payer(self):
         ev = {"close_call": {"id": 6, "team": NAMES[5], "other": NAMES[4], "gap": 1}}
-        msg = flex.messages(plan("final", CAT, events=ev), CAT, "card",
+        msg = flex.messages(plan("live", CAT, events=ev), CAT, "card",
                             {5: OTHER, 6: USER})[0]
         self.assertIn(USER, json.dumps(msg))
         self.assertNotIn(OTHER, json.dumps(msg))
 
-    def test_same_person_is_tagged_once(self):
-        ev = events(worst_hit={"id": 8, "team": NAMES[7], "hit": 8})
-        msg = flex.messages(plan("final", CAT, events=ev), CAT, "card", {8: USER})[0]
-        self.assertEqual(list(msg["substitution"]), ["m0"])
+    def test_final_tags_only_the_top_3(self):
+        for fmt in ("card", "text"):
+            msg = flex.messages(plan("final", CAT, events=events()), CAT, fmt,
+                                {1: OTHER, 3: THIRD, 8: USER})[0]
+            # Rank 2 has no LINE id: named, not tagged. Rank 8 is teased, not tagged.
+            self.assertIn("%s ({m0}) · %s · %s ({m1})" % tuple(NAMES[:3]), msg["text"])
+            self.assertIn(NAMES[7], msg["text"])
+            self.assertEqual([msg["substitution"][k]["mentionee"]["userId"]
+                              for k in ("m0", "m1")], [OTHER, THIRD])
+            self.assertNotIn(USER, json.dumps(msg))
+            self.assertNotIn("\x00", msg["text"])
+
+    def test_teased_winner_is_tagged_in_the_coffee_line(self):
+        ev = {"captain_fail": {"id": 1, "team": NAMES[0], "pts": 2}}
+        msg = flex.messages(plan("final", CAT, events=ev), CAT, "card",
+                            {1: USER, 2: OTHER, 3: THIRD})[0]
+        self.assertIn("%s ({m0}) · %s ({m1}) · %s ({m2})" % tuple(NAMES[:3]),
+                      msg["text"].split("\n")[-1])
         self.assertEqual(msg["text"].count("{m0}"), 1)
-        self.assertNotIn("\x00", msg["text"])
+
+    def test_same_person_is_tagged_once(self):
+        marked = "%s\n%s" % (mentions.mark("A", 8), mentions.mark("A", 8))
+        msg = mentions.text_message(marked, {8: USER})
+        self.assertEqual(msg["text"], "A ({m0})\nA")
+        self.assertEqual(list(msg["substitution"]), ["m0"])
 
     def test_braces_in_a_team_name_are_escaped(self):
         ev = {"captain_fail": {"id": 8, "team": "FC {m0}", "pts": 2}}
-        msg = flex.messages(plan("final", CAT, events=ev), CAT, "card", {8: USER})[0]
+        msg = flex.messages(plan("live", CAT, events=ev), CAT, "card", {8: USER})[0]
         self.assertIn("FC {{m0}} ({m0})", msg["text"])
 
     def test_every_teasing_line_can_tag(self):
@@ -98,7 +117,7 @@ class SendTest(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             try:
                 bot._send(Fake, "t", "C", plan("final", CAT, events=events()), CAT,
-                          "card", {8: USER})
+                          "card", {1: USER})
                 ok = True
             except LineError:
                 ok = False
