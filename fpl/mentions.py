@@ -40,21 +40,17 @@ def mark(name, manager_id):
 def text_message(marked, user_ids):
     """Text message object for ``marked`` text; ``textV2`` only when someone is tagged.
 
-    Each person is tagged once per message, at the last line about them, so
-    the winners are tagged where they are asked to choose a coffee."""
-    escaped = marked.replace("{", "{{").replace("}", "}}")
+    Each person is tagged once per message, at the first line about them."""
     keys = {}
-    last = {m.group(1): m.start() for m in _MARK_RE.finditer(escaped)}
 
     def tag(match):
         user = user_ids.get(int(match.group(1)))
-        if (user is None or user in keys or match.start() != last[match.group(1)]
-                or len(keys) >= MAX_MENTIONS):
+        if user is None or user in keys or len(keys) >= MAX_MENTIONS:
             return ""
         keys[user] = "m%d" % len(keys)
         return " ({%s})" % keys[user]
 
-    text = _MARK_RE.sub(tag, escaped)
+    text = _MARK_RE.sub(tag, marked.replace("{", "{{").replace("}", "}}"))
     if not keys:
         return {"type": "text", "text": _MARK_RE.sub("", marked)}
     return {"type": "textV2", "text": text, "substitution": {

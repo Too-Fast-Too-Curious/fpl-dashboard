@@ -10,7 +10,8 @@ absent/None when the event does not apply:
   captain_fail {team, pts}   worst_hit {team, hit}   bench_hero {team, pts}
   close_call {team, other, gap}  (only when gap <= CLOSE_CALL_MAX)
   streak_pay {team, n}           (only when n >= STREAK_MIN)
-  An optional ``id`` (manager id of ``team``) lets the line tag that person in LINE.
+  An optional ``id`` (manager id of ``team``) lets a live line tag that person in LINE;
+  a final tags only the top 3 (winner_order).
 Optional non-pool keys (final only): finals_remaining {n}, live_skipped_quota
 (any truthy value) and next_deadline {gw, weekday, day, month, time} (from
 fpl.deadline.next_gw_deadline) add one note line each (priority 3, after cups owed). progress {finished, total} (live opener and
@@ -212,6 +213,8 @@ def build_plan(kind, gw, ranked, events, recent_ids, seed, base_url, catalog) ->
     for name in EVENT_PRIORITY:
         slots = _event_slots(name, events.get(name))
         if slots is not None:
+            if kind == "final":
+                slots.pop("id", None)  # a final tags only the winners
             fun.append((name, slots))
     fun_lines = []
     for name, slots in fun[:MAX_FUN[kind]]:

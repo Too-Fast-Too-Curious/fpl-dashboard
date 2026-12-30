@@ -9,7 +9,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- LINE final message: tags the top 3 and asks them to choose their coffee.
+- LINE final message: tags the top 3 and asks them to choose their coffee. Nobody else is tagged in it;
+  the joke lines show team names only.
 
 ## [1.8.3] - 2026-12-28
 
