@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Points that FPL corrects after full time (defensive contributions, bonus) now reach the dashboard on
+  the next bot run, instead of only when the gameweek is final.
+
 ## [1.9.0] - 2026-12-30
 
 ### Added

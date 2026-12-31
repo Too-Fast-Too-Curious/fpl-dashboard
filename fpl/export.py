@@ -211,6 +211,42 @@ def _extra_stats(stats):
     return out
 
 
+def _provisional_maps(gw_fixtures):
+    """Provisional bonus as ``({element: total}, {element: {fixture id: bonus}})``."""
+    by_el, by_fx = {}, {}
+    for fx in gw_fixtures:
+        for el, v in provisional_bonus(fx).items():
+            by_el[el] = by_el.get(el, 0) + v
+            by_fx.setdefault(el, {})[fx["id"]] = v
+    return by_el, by_fx
+
+
+def _player_score(entry, bonus, bonus_fx):
+    """The fields of a GW file player that come from the live feed."""
+    stats = entry.get("stats", {})
+    bonus_in = stats.get("bonus", 0) > 0
+    return {
+        "pts": stats.get("total_points", 0) + (0 if bonus_in else bonus),
+        "min": stats.get("minutes", 0),
+        "exp": _explain(entry, {} if bonus_in else bonus_fx),
+        "st": _extra_stats(stats),
+    }
+
+
+def scores_changed(data, fixtures, live):
+    """True when FPL's live feed no longer matches the players saved in GW file ``data``.
+
+    FPL corrects stats (defensive contributions, BPS, bonus) after full time, when the number of
+    finished fixtures no longer moves."""
+    by_el, by_fx = _provisional_maps([fx for fx in fixtures if fx.get("event") == data["gw"]])
+    for p in data.get("players") or []:
+        el = p["el"]
+        score = _player_score(live.get(el, {}), by_el.get(el, 0), by_fx.get(el, {}))
+        if any(p.get(key) != value for key, value in score.items()):
+            return True
+    return False
+
+
 def gw_file(gw, fixtures, live_rows, picks_by_manager, transfers_by_manager,
             elements, teams, live, *, updated_at=None, final=None):
     elements, teams = _by_id(elements), _by_id(teams)
@@ -219,11 +255,7 @@ def gw_file(gw, fixtures, live_rows, picks_by_manager, transfers_by_manager,
         final = bool(gw_fixtures) and all(fx.get("finished") for fx in gw_fixtures)
 
     fixture_entries = [_fixture_entry(fx) for fx in gw_fixtures]
-    provisional_by_el, provisional_fx = {}, {}
-    for fx in gw_fixtures:
-        for el, v in provisional_bonus(fx).items():
-            provisional_by_el[el] = provisional_by_el.get(el, 0) + v
-            provisional_fx.setdefault(el, {})[fx["id"]] = v
+    provisional_by_el, provisional_fx = _provisional_maps(gw_fixtures)
 
     squads, owners, captains, bench = {}, {}, {}, {}
     rows = {r.id: r for r in live_rows}
@@ -259,17 +291,15 @@ def gw_file(gw, fixtures, live_rows, picks_by_manager, transfers_by_manager,
     players = []
     for el in sorted(needed):
         e = elements[el]
-        entry = live.get(el, {})
-        stats = entry.get("stats", {})
-        bonus_in = stats.get("bonus", 0) > 0
-        pts = stats.get("total_points", 0) + (0 if bonus_in else provisional_by_el.get(el, 0))
+        score = _player_score(live.get(el, {}), provisional_by_el.get(el, 0),
+                              provisional_fx.get(el, {}))
         players.append({
             "el": el, "name": e["web_name"], "team": e["team"], "pos": e["element_type"],
-            "code": e["code"], "pts": pts, "min": stats.get("minutes", 0),
+            "code": e["code"], "pts": score["pts"], "min": score["min"],
             "owners": owners.get(el, []), "captains": captains.get(el, []),
             "bench": bench.get(el, []),
-            "exp": _explain(entry, {} if bonus_in else provisional_fx.get(el, {})),
-            "st": _extra_stats(stats),
+            "exp": score["exp"],
+            "st": score["st"],
         })
 
     team_ids = {fx["team_h"] for fx in gw_fixtures} | {fx["team_a"] for fx in gw_fixtures}
