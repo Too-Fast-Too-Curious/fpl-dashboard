@@ -1,4 +1,5 @@
-// fpl-line: LINE webhook. Collects user IDs in Workers Logs and answers /botpick.
+// fpl-line: LINE webhook. Collects user IDs in Workers Logs and answers /botpick
+// (bot team) and /botcoffeetable (season coffee ranking).
 // Secrets: LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN.
 // Optional: LINE_GROUP_ID. When set, events from any other group are ignored.
 const SITE = "https://too-fast-too-curious.github.io/fpl-dashboard";
@@ -63,19 +64,19 @@ async function reply(replyToken, message, token) {
       body: JSON.stringify({ replyToken, messages: [message] }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!res.ok) console.error(`botpick reply failed (HTTP ${res.status})`);
+    if (!res.ok) console.error(`reply failed (HTTP ${res.status})`);
   } catch {
-    console.error("botpick reply failed");
+    console.error("reply failed");
   }
 }
 
-// ---- bot team --------------------------------------------------------------
-
 async function getJson(path) {
-  const res = await fetch(`${SITE}/data/bot/${path}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const res = await fetch(`${SITE}/data/${path}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
+
+// ---- bot team --------------------------------------------------------------
 
 /** The next gameweek whose deadline is still ahead, or null. */
 export function upcomingGw(index, now) {
@@ -86,9 +87,9 @@ export function upcomingGw(index, now) {
 
 export async function botpickMessage(now = Date.now()) {
   try {
-    const gw = upcomingGw(await getJson("index.json"), now);
+    const gw = upcomingGw(await getJson("bot/index.json"), now);
     if (gw === null) return { type: "text", text: NOT_READY };
-    return flexMessage(await getJson(`${gw}.json`));
+    return flexMessage(await getJson(`bot/${gw}.json`));
   } catch (e) {
     console.error(`botpick data failed (${e?.name ?? "Error"})`);
     return { type: "text", text: FAILED };
@@ -183,7 +184,128 @@ export function flexMessage(d) {
   };
 }
 
+// ---- coffee table ----------------------------------------------------------
+
+const ZONE_SIZE = 3; // the top 3 drink free, the bottom 3 pay
+const GREEN = "#16A34A", GREY = "#9CA3AF", RED = "#DC2626";
+const HERO = "#0C6334"; // the portraits in web/public/line fade into this colour
+const PORTRAIT = "140px";
+const NO_COFFEE = "☕ ยังไม่มีสัปดาห์ที่จบ รอสรุปผล GW แรกก่อนนะ";
+const COFFEE_FAILED = "☕ โหลดตารางกาแฟไม่สำเร็จ ลองใหม่อีกครั้งนะ";
+
+/** Gameweek order, same as fpl/stats.py and web/src/lib/league.ts (tests/rank_cases.py). */
+export function compareGw(a, b) {
+  const [ac, av, ag] = a.tb ?? [0, 0, 0];
+  const [bc, bv, bg] = b.tb ?? [0, 0, 0];
+  return b.net - a.net || bc - ac || bv - av || bg - ag || b.raw - a.raw || a.id - b.id;
+}
+
+/** Cups per manager over the finished gameweeks, most free cups first, then fewest paid.
+ *  Counts match seasonSummary in web/src/lib/league.ts; that one sorts by free minus paid. */
+export function coffeeTable(league) {
+  const gw = league.last_notified_gw > 0
+    ? Math.min(league.last_notified_gw, league.max_gw) : league.max_gw;
+  const rows = new Map(league.managers.map((m) =>
+    [m.id, { id: m.id, team: m.team_name, free: 0, even: 0, paid: 0 }]));
+  for (let n = 1; n <= gw; n++) {
+    league.managers.map((m) => ({ raw: 0, net: 0, ...m.history[n], id: m.id })).sort(compareGw)
+      .forEach(({ id }, i, all) => {
+        const zone = i < ZONE_SIZE ? "free" : i >= all.length - ZONE_SIZE ? "paid" : "even";
+        rows.get(id)[zone] += 1;
+      });
+  }
+  return { gw, rows: [...rows.values()].sort((a, b) => b.free - a.free || a.paid - b.paid || a.id - b.id) };
+}
+
+export async function coffeeMessage() {
+  try {
+    const table = coffeeTable(await getJson("league.json"));
+    if (!table.gw || !table.rows.length) return { type: "text", text: NO_COFFEE };
+    return coffeeCard(table, await portraitUrl(table.rows[0].id));
+  } catch (e) {
+    console.error(`coffee data failed (${e?.name ?? "Error"})`);
+    return { type: "text", text: COFFEE_FAILED };
+  }
+}
+
+/** Published portrait of a manager, or "" when there is none. */
+async function portraitUrl(id) {
+  const url = `${SITE}/line/${id}.jpg`;
+  try {
+    const res = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(TIMEOUT_MS) });
+    return res.ok ? url : "";
+  } catch {
+    return "";
+  }
+}
+
+/** The manager with the most free cups, on green, with the portrait on the right if there is one. */
+function coffeeHero(row, portrait) {
+  const picture = portrait && box("vertical",
+    [{ type: "image", url: portrait, size: "full", aspectRatio: "1:1", aspectMode: "cover" }],
+    { position: "absolute", offsetTop: "0px", offsetEnd: "0px", width: PORTRAIT, height: PORTRAIT });
+  return box("vertical", [
+    ...(picture ? [picture] : []), // first, so the text is drawn over its faded edge
+    text("👑 เจ้าแห่งกาแฟฟรี", "xs", YELLOW, { weight: "bold" }),
+    text(row.team, "lg", "#FFFFFF", { weight: "bold", wrap: true, maxLines: 2 }),
+    { type: "text", color: "#FFFFFF", contents: [
+      { type: "span", text: String(row.free), size: "3xl", weight: "bold" },
+      { type: "span", text: " แก้ว ☕", size: "sm", weight: "bold" }] },
+  ], { backgroundColor: HERO, cornerRadius: "14px", paddingAll: "12px", spacing: "xs",
+    ...(picture ? { height: PORTRAIT, paddingEnd: "110px", justifyContent: "center" } : {}) });
+}
+
+/** One manager: rank, team, a free/even/paid bar, and the free cups. */
+function coffeeRow(row, i) {
+  const bar = [[row.free, GREEN], [row.even, GREY], [row.paid, RED]].filter(([n]) => n > 0)
+    .map(([n, color]) => box("vertical", [], { flex: n, height: "6px", backgroundColor: color }));
+  return box("horizontal", [
+    box("vertical", [text(["🥇", "🥈", "🥉"][i] ?? String(i + 1), "md", MUTED,
+      { weight: "bold", align: "center" })], { width: "26px", flex: 0 }),
+    box("vertical", [
+      text(row.team, "sm", FG, { weight: "bold" }),
+      box("horizontal", bar, { cornerRadius: "3px", margin: "sm" }),
+      text(`ฟรี ${row.free} · เสมอตัว ${row.even} · จ่าย ${row.paid}`, "xxs", MUTED, { margin: "sm" }),
+    ], { flex: 1 }),
+    text(`☕ ${row.free}`, "lg", GREEN, { weight: "bold", align: "end", flex: 0 }),
+  ], { alignItems: "center", spacing: "md", backgroundColor: "#FFFFFF", cornerRadius: "8px",
+    borderWidth: "1px", borderColor: "#E5E7EB", paddingAll: "8px" });
+}
+
+export function coffeeCard({ gw, rows }, portrait = "") {
+  const label = "📊 ดูตารางกาแฟบนเว็บ";
+  const most = Math.max(...rows.map((r) => r.paid));
+  const sponsors = rows.filter((r) => r.paid === most).map((r) => r.team).join(", ");
+  return {
+    type: "flex",
+    altText: `☕ ตารางกาแฟ GW1–${gw} · ${rows.slice(0, 3)
+      .map((r, i) => `${i + 1}. ${r.team} ${r.free} แก้ว`).join(" · ")}`,
+    contents: {
+      type: "bubble",
+      size: "mega",
+      header: box("vertical", [
+        text("☕ ตารางกาแฟ", "lg", "#FFFFFF", { weight: "bold" }),
+        text(`ใครกินฟรีไปกี่แก้ว · GW1–${gw}`, "xs", SUB, { margin: "xs" }),
+      ], { backgroundColor: NAVY, paddingAll: "12px" }),
+      body: box("vertical", [
+        coffeeHero(rows[0], portrait),
+        ...rows.map(coffeeRow),
+        ...(most > 0 ? [text(`💸 สปอนเซอร์ใหญ่: ${sponsors} (จ่าย ${most} แก้ว)`, "xs", "#B91C1C",
+          { weight: "bold", wrap: true, margin: "md" })] : []),
+      ], { backgroundColor: PAGE, paddingAll: "12px", spacing: "sm" }),
+      footer: box("vertical", [
+        box("vertical", [text(label, "sm", "#FFFFFF", { weight: "bold", align: "center" })], {
+          backgroundColor: NAVY, cornerRadius: "8px", paddingAll: "10px",
+          action: { type: "uri", label, uri: `${SITE}/?tab=season&openExternalBrowser=1` },
+        }),
+      ], { backgroundColor: PAGE, paddingAll: "12px", paddingTop: "0px" }),
+    },
+  };
+}
+
 // ---- webhook ---------------------------------------------------------------
+
+const COMMANDS = { "/botpick": () => botpickMessage(), "/botcoffeetable": () => coffeeMessage() };
 
 export default {
   async fetch(request, env, ctx) {
@@ -202,9 +324,10 @@ export default {
       for (const userId of [source.userId, ...mentioned.map((m) => m.userId)]) {
         if (userId) ctx.waitUntil(record(source.groupId, userId, token));
       }
-      if (type === "message" && message?.type === "text" && replyToken
-          && message.text.trim().toLowerCase() === "/botpick") {
-        ctx.waitUntil(botpickMessage().then((m) => reply(replyToken, m, token)));
+      if (type !== "message" || message?.type !== "text" || !replyToken) continue;
+      const command = message.text.trim().toLowerCase();
+      if (Object.hasOwn(COMMANDS, command)) {
+        ctx.waitUntil(COMMANDS[command]().then((m) => reply(replyToken, m, token)));
       }
     }
     return new Response("ok");

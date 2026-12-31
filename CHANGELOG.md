@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- LINE Worker: `/botcoffeetable` in the group replies with a card of the season coffee ranking: free,
+  even and paid gameweeks of each manager, and who paid the most.
+
 ## [1.9.1] - 2026-12-31
 
 ### Fixed

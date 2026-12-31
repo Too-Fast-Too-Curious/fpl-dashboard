@@ -10,7 +10,8 @@ A dashboard and a LINE bot for a Fantasy Premier League coffee league. Weekly ne
   [docs/bot-team.md](docs/bot-team.md)).
 - Bot: Python standard library only. Fetches FPL data, writes `data/`, and sends capped LINE
   updates (live scoring, banter, final results).
-- LINE Worker: a Cloudflare Worker that answers `/botpick` in the group with the bot team.
+- LINE Worker: a Cloudflare Worker that answers `/botpick` in the group with the bot team and
+  `/botcoffeetable` with the season coffee ranking.
 
 ## Architecture
 
@@ -98,7 +99,7 @@ so a fresh or older state never sends reminders for past gameweeks. Manual dispa
 | `web/` | Dashboard source (see `web/README.md`) |
 | `fpl/` | Bot: API client, live scoring, banter, decisions, LINE push, export, schedule gate, bot team |
 | `data/` | Published data written by the bot and read by the dashboard (see [data/README.md](data/README.md)) |
-| `worker/` | Cloudflare Worker for the LINE webhook: `/botpick` and the ID collector |
+| `worker/` | Cloudflare Worker for the LINE webhook: `/botpick`, `/botcoffeetable` and the ID collector |
 | `locales/` | Bot message catalogs (`locales/line/th.json`) |
 | `tests/` | Python unit tests (`python3 -m unittest discover -s tests`) |
 | `.github/workflows/` | `update-and-deploy.yml` |
@@ -190,7 +191,7 @@ in it are shown by team name only. The ids must come from the same LINE provider
 are personal data: keep them in the secret only. If LINE rejects the tags with HTTP 400, the
 message is sent again without them. To turn tagging off, delete the secret.
 
-### LINE Worker (`/botpick` and ID collector)
+### LINE Worker (`/botpick`, `/botcoffeetable` and ID collector)
 
 A small Cloudflare Worker, `fpl-line`, receives the LINE webhook. Its code is in `worker/`
 (`cd worker && npm test`; Node 24, no dependencies).
@@ -198,6 +199,9 @@ A small Cloudflare Worker, `fpl-line`, receives the LINE webhook. Its code is in
 - `/botpick` in the group: replies with the bot team for the next deadline, read from the published
   `data/bot/`. It is the card of the deadline reminder; `fpl/squadcard.py` and
   `worker/src/index.js` must give the same card (`tests/golden/squad-card.json`).
+- `/botcoffeetable` in the group: replies with how many free coffees each manager has had this season,
+  and how many they paid for, from the published `data/league.json`. Finished gameweeks only. It ranks by
+  free cups, then fewest paid; the dashboard's Season tab ranks by free minus paid, so the order can differ.
 - ID collector: to tag people in the LINE group, the bot needs each manager's LINE user ID. The bot
   does not read them from Cloudflare: copy them by hand into the `LINE_MENTIONS` secret, matched to
   FPL manager ids.
@@ -209,7 +213,7 @@ Optional Worker secret `LINE_GROUP_ID`: ignore every other group.
 - In Cloudflare, set the Worker secrets `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN`
   (type Secret). Never commit them.
 - In the LINE Developers Console, set the Worker URL as the webhook URL and turn on "Use webhook".
-  Only `/botpick` and the ID collector need the webhook; the bot's own messages do not.
+  Only the two commands and the ID collector need the webhook; the bot's own messages do not.
 - When someone posts in the group, Workers Logs shows their display name and user ID, never the
   message text. User IDs are personal data: tell the group first, and never put the IDs in
   `data/`, commits or workflow logs (this repository is public).

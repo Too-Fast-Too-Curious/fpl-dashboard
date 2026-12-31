@@ -60,5 +60,6 @@ and `tests/test_banter.py` check the catalog.
 ## Rank parity
 
 GW ranking must match between the bot and the dashboard. The shared cases live in
-`tests/rank_cases.py`; the Python and web tests both read them. Change the rule in both places
+`tests/rank_cases.py`; the Python, web and Worker tests cover them. The Worker
+(`worker/src/index.js`) ranks for `/botcoffeetable`. Change the rule in all three places
 and update the cases together.
