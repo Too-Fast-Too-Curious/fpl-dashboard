@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2026-12-31T08:07:59+07:00",
+  "updated_at": "2026-12-31T15:08:01+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -339,11 +339,11 @@
       "st": {}
     },
     {
-      "el": 249,
-      "name": "Barry",
-      "team": 9,
+      "el": 167,
+      "name": "Delap",
+      "team": 18,
       "pos": 4,
-      "code": 586309,
+      "code": 463034,
       "pts": 0,
       "min": 0,
       "owners": [
@@ -577,21 +577,21 @@
           "vc": false
         },
         {
-          "el": 277,
+          "el": 539,
           "pos": 13,
           "mult": 0,
           "c": false,
           "vc": false
         },
         {
-          "el": 539,
+          "el": 277,
           "pos": 14,
           "mult": 0,
           "c": false,
           "vc": false
         },
         {
-          "el": 249,
+          "el": 167,
           "pos": 15,
           "mult": 0,
           "c": false,
@@ -628,17 +628,17 @@
   },
   "bot": {
     "model": "B",
-    "picked_at": "2026-12-31T08:07:59+07:00",
+    "picked_at": "2026-12-31T15:08:01+07:00",
     "deadline": "2027-01-01T18:30:00Z",
     "formation": "3-5-2",
-    "cost": 1000,
+    "cost": 997,
     "predicted": 68.1,
     "odds": false,
     "xp": {
       "1": 4.1,
       "115": 6.1,
       "334": 4.8,
-      "362": 4.6,
+      "362": 4.7,
       "124": 7.1,
       "368": 5.8,
       "480": 5.8,
@@ -647,9 +647,9 @@
       "411": 6.1,
       "346": 5.5,
       "109": 3.8,
-      "277": 3.9,
       "539": 3.9,
-      "249": 3.8
+      "277": 3.9,
+      "167": 3.8
     },
     "why": {
       "1": {
@@ -675,14 +675,14 @@
         "playing": 3.5,
         "attack": 0.5,
         "defence": -1.6,
-        "actions": 1.1,
+        "actions": 1.0,
         "owned": 0.9,
-        "transfers": 0.0
+        "transfers": 0.1
       },
       "362": {
         "base": 0.4,
         "playing": 3.6,
-        "attack": 0.5,
+        "attack": 0.6,
         "defence": -1.7,
         "actions": 1.0,
         "owned": 0.7,
@@ -760,15 +760,6 @@
         "owned": 0.9,
         "transfers": 0.0
       },
-      "277": {
-        "base": 0.4,
-        "playing": 3.3,
-        "attack": 0.8,
-        "defence": -1.9,
-        "actions": 0.8,
-        "owned": 0.5,
-        "transfers": 0.0
-      },
       "539": {
         "base": 0.4,
         "playing": 3.5,
@@ -778,14 +769,23 @@
         "owned": 0.4,
         "transfers": 0.0
       },
-      "249": {
+      "277": {
+        "base": 0.4,
+        "playing": 3.3,
+        "attack": 0.8,
+        "defence": -1.9,
+        "actions": 0.8,
+        "owned": 0.5,
+        "transfers": 0.0
+      },
+      "167": {
         "base": 0.7,
-        "playing": 2.9,
+        "playing": 2.6,
         "attack": 0.3,
-        "defence": -0.8,
+        "defence": -0.4,
         "actions": 0.0,
-        "owned": 0.9,
-        "transfers": -0.2
+        "owned": 0.5,
+        "transfers": 0.1
       }
     },
     "costs": {
@@ -801,9 +801,9 @@
       "411": 159,
       "346": 66,
       "109": 50,
-      "277": 39,
       "539": 39,
-      "249": 56
+      "277": 39,
+      "167": 53
     }
   }
 }
