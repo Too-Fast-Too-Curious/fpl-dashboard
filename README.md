@@ -191,7 +191,7 @@ in it are shown by team name only. The ids must come from the same LINE provider
 are personal data: keep them in the secret only. If LINE rejects the tags with HTTP 400, the
 message is sent again without them. To turn tagging off, delete the secret.
 
-### LINE Worker (`/botpick`, `/botcoffeetable` and ID collector)
+### LINE Worker (`/botpick`, `/botcoffeetable`, `/botrecap26` and ID collector)
 
 A small Cloudflare Worker, `fpl-line`, receives the LINE webhook. Its code is in `worker/`
 (`cd worker && npm test`; Node 24, no dependencies).
@@ -202,6 +202,11 @@ A small Cloudflare Worker, `fpl-line`, receives the LINE webhook. Its code is in
 - `/botcoffeetable` in the group: replies with each manager's season coffee balance (free minus paid)
   and the free, even and paid counts, from the published `data/league.json`. Finished gameweeks only,
   in the same order as the dashboard's Season tab.
+- `/botrecap26` in the group: a card with the manager's portrait, a title drawn at random and a button that
+  opens their 2026 recap on the site, from the published `data/recap/2026.json`. Alone it is the sender's own;
+  `/botrecap26 @someone` or `/botrecap26 <team name>` is someone else's, and the card says who asked. To know
+  people it needs the optional Worker secret `LINE_MENTIONS`, the same JSON as the repository secret; without
+  it only team names work. An asker who is not in it is shown by their LINE display name.
 - ID collector: to tag people in the LINE group, the bot needs each manager's LINE user ID. The bot
   does not read them from Cloudflare: copy them by hand into the `LINE_MENTIONS` secret, matched to
   FPL manager ids.
@@ -213,7 +218,7 @@ Optional Worker secret `LINE_GROUP_ID`: ignore every other group.
 - In Cloudflare, set the Worker secrets `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN`
   (type Secret). Never commit them.
 - In the LINE Developers Console, set the Worker URL as the webhook URL and turn on "Use webhook".
-  Only the two commands and the ID collector need the webhook; the bot's own messages do not.
+  Only the three commands and the ID collector need the webhook; the bot's own messages do not.
 - When someone posts in the group, Workers Logs shows their display name and user ID, never the
   message text. User IDs are personal data: tell the group first, and never put the IDs in
   `data/`, commits or workflow logs (this repository is public).

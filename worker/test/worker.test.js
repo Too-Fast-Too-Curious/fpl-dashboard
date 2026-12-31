@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
-import worker, { botpickMessage, coffeeCard, coffeeMessage, coffeeTable, compareGw, flexMessage, upcomingGw } from "../src/index.js";
+import worker, { botpickMessage, coffeeCard, coffeeMessage, coffeeTable, compareGw, findTeam, flexMessage, managersByUser,
+  recapCard, titleText, TITLES, upcomingGw } from "../src/index.js";
 
 const SECRET = "test-secret";
 const DEADLINE = "2099-12-26T11:00:00Z";
@@ -32,13 +33,22 @@ function league(extra = {}) {
     history: { 1: gw(90 - id), 2: gw(50 + id), 3: gw(90 - id), 4: gw(50 + id) } })), ...extra };
 }
 
-function mockFetch(t, { fail, portrait = true, data = league() } = {}) {
+// Synthetic recap of three teams; each has one title, so the draw is known.
+const recapManager = (id, team_name, title) => ({ id, team_name, titles: [title], place: id, points: 1000 - id,
+  free: 4, paid: 9, flop: { name: "Flop" }, fan: { club: "AAA" }, own_club: "BBB", captains: [{ name: "Skipper" }],
+  sold: { out: [{ name: "Gone" }] } });
+const RECAP = { managers: { 1: recapManager(1, "Alpha", "free"), 2: recapManager(2, "Beta Town", "sold"),
+  3: recapManager(3, "Beta City", "cheater") } };
+const LINKS = { LINE_MENTIONS: JSON.stringify({ 1: "U1", 2: "U2" }) };
+
+function mockFetch(t, { fail, portrait = true, data = league(), name = "Someone" } = {}) {
   const calls = [];
   t.mock.method(globalThis, "fetch", async (url, init) => {
     calls.push({ url: String(url), init });
-    if (String(url).includes("api.line.me")) return Response.json({ displayName: "Someone" });
+    if (String(url).includes("api.line.me")) return name ? Response.json({ displayName: name }) : new Response("", { status: 404 });
     if (fail) return new Response("", { status: 503 });
     if (String(url).endsWith(".jpg")) return new Response(null, { status: portrait ? 200 : 404 });
+    if (String(url).endsWith("/data/recap/2026.json")) return Response.json(RECAP);
     if (String(url).endsWith("/data/league.json")) return Response.json(data);
     return Response.json(String(url).endsWith("index.json") ? INDEX : doc());
   });
@@ -195,4 +205,98 @@ test("coffee: missing portrait, no finished gameweek, and a site failure", async
   t.mock.restoreAll();
   mockFetch(t, { fail: true });
   assert.equal((await coffeeMessage()).type, "text");
+});
+
+/** Sends one message as U1 (or `userId`) and returns the bot's answer. */
+async function ask(t, text, { tag, userId = "U1", env = LINKS, ...mock } = {}) {
+  const calls = mockFetch(t, mock);
+  const mention = tag && { mentionees: [{ index: 12, length: 5, type: "user", userId: tag }] };
+  await send([said(text, { source: { type: "group", groupId: "G1", userId }, message: { type: "text", text, mention } })], env);
+  assert.equal(replies(calls).length, 1);
+  const [m] = JSON.parse(replies(calls)[0].init.body).messages;
+  t.mock.restoreAll();
+  return { m, s: JSON.stringify(m) };
+}
+
+test("/botrecap26 alone answers with the sender's own recap", async (t) => {
+  const { m, s } = await ask(t, " /BotRecap26 ");
+  assert.equal(m.type, "flex");
+  assert.match(m.altText, /Alpha/);
+  assert.ok(s.includes("รีแคปของคุณเอง"));
+  assert.ok(s.includes("?p=1&recap=1&openExternalBrowser=1"));
+  assert.ok(s.includes("/line/1.jpg"));
+});
+
+test("a tag or a team name asks for someone else, and the card says who asked", async (t) => {
+  for (const [text, tag] of [["/botrecap26 @Bee", "U2"], ["/botrecap26@Bee", "U2"], ["/botrecap26 beta town"], ["/botrecap26 Town"]]) {
+    const { m, s } = await ask(t, text, { tag });
+    assert.match(m.altText, /Beta Town/, text);
+    assert.ok(s.includes("Alpha ขอส่อง"), text);
+  }
+  assert.ok((await ask(t, "/botrecap26 alpha")).s.includes("รีแคปของคุณเอง"));
+});
+
+test("an asker who is not linked is shown by LINE name, or without a name", async (t) => {
+  assert.ok((await ask(t, "/botrecap26 alpha", { userId: "U9" })).s.includes("Someone ขอส่อง"));
+  assert.ok((await ask(t, "/botrecap26 alpha", { userId: "U9", name: null })).s.includes("มีคนขอส่อง"));
+});
+
+test("recap: unknown people and teams, a broken secret and a site failure answer with text", async (t) => {
+  const cases = [["/botrecap26", { userId: "U9" }, /ยังไม่รู้ว่าคุณ/], ["/botrecap26", { env: {} }, /ยังไม่รู้ว่าคุณ/],
+    ["/botrecap26", { env: { LINE_MENTIONS: "{oops U1" } }, /ยังไม่รู้ว่าคุณ/],
+    ["/botrecap26 @Cee", { tag: "U9" }, /หาทีมนี้ไม่เจอ/], ["/botrecap26 beta", {}, /หาทีมนี้ไม่เจอ/],
+    ["/botrecap26", { fail: true }, /ไม่สำเร็จ/]];
+  for (const [text, options, expected] of cases) {
+    const { m } = await ask(t, text, options);
+    assert.equal(m.type, "text");
+    assert.match(m.text, expected);
+    assert.doesNotMatch(m.text, /U\d/);
+  }
+});
+
+test("messages that only look like the recap command get no reply", async (t) => {
+  const calls = mockFetch(t);
+  await send([said("/botrecap2"), said("/botrecap267"), said("see /botrecap26")], LINKS);
+  assert.equal(replies(calls).length, 0);
+});
+
+test("the recap card only uses box properties that LINE accepts", () => {
+  // https://developers.line.biz/en/reference/messaging-api/#box : one unknown property and LINE refuses the card.
+  const known = new Set(["type", "layout", "contents", "flex", "backgroundColor", "cornerRadius", "width", "height",
+    "paddingAll", "paddingTop", "paddingBottom", "paddingEnd", "margin", "justifyContent", "position", "offsetTop", "offsetEnd", "action"]);
+  const walk = (node) => {
+    if (node.type === "box") for (const key of Object.keys(node)) assert.ok(known.has(key), key);
+    for (const child of node.contents ?? []) walk(child);
+  };
+  const { contents } = recapCard(RECAP.managers[1], "free", { count: 3, portrait: "https://x.test/a.jpg" });
+  for (const part of [contents.header, contents.body, contents.footer]) walk(part);
+});
+
+test("a broken LINE_MENTIONS value is never logged", (t) => {
+  t.mock.method(console, "error", () => {});
+  assert.equal(managersByUser('{"1": "U-private').size, 0);
+  assert.doesNotMatch(JSON.stringify(console.error.mock.calls.map((c) => c.arguments)), /private/);
+});
+
+test("a team name must match one team", () => {
+  assert.equal(findTeam(RECAP.managers, "beta"), null);
+  assert.equal(findTeam(RECAP.managers, "@"), null);
+  assert.equal(findTeam(RECAP.managers, "@ALPHA").id, 1);
+});
+
+test("titles are the web's Thai texts and fill in for every published manager", () => {
+  const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url)));
+  const { strings } = read("locales/web/th.json");
+  const ids = Object.keys(strings).filter((k) => /^recap\.t\.\w+\.a$/.test(k)).map((k) => k.split(".")[2]);
+  assert.deepEqual(Object.keys(TITLES).sort(), ids.sort());
+  for (const id of ids) assert.deepEqual(TITLES[id], ["a", "b", "sub"].map((p) => strings[`recap.t.${id}.${p}`]));
+  const { managers } = read("data/recap/2026.json");
+  for (const m of Object.values(managers)) {
+    for (const id of m.titles) {
+      assert.ok(titleText(id, m).every((s) => s && !/[{}]|undefined/.test(s)), id);
+      const card = recapCard(m, id, { count: 8, asker: "A", portrait: "https://x.test/a.jpg" });
+      assert.ok(card.altText.length < 400);
+      assert.ok(Buffer.byteLength(JSON.stringify(card.contents)) < 30000);
+    }
+  }
 });

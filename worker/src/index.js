@@ -1,7 +1,9 @@
 // fpl-line: LINE webhook. Collects user IDs in Workers Logs and answers /botpick
-// (bot team) and /botcoffeetable (season coffee ranking).
+// (bot team), /botcoffeetable (season coffee ranking) and /botrecap26 (a manager's 2026).
 // Secrets: LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN.
 // Optional: LINE_GROUP_ID. When set, events from any other group are ignored.
+// Optional: LINE_MENTIONS (secret), JSON of FPL manager id -> LINE user id, the same value as the
+// bot's GitHub secret. /botrecap26 needs it to know who asks and who is tagged.
 const SITE = "https://too-fast-too-curious.github.io/fpl-dashboard";
 const LINE = "https://api.line.me/v2/bot";
 const TIMEOUT_MS = 8000;
@@ -42,7 +44,7 @@ async function signedByLine(secret, body, signature) {
 async function displayName(groupId, userId, token) {
   try {
     const res = await fetch(`${LINE}/group/${groupId}/member/${userId}`,
-      { headers: { Authorization: `Bearer ${token}` } });
+      { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!res.ok) return `(name unavailable, HTTP ${res.status})`;
     return (await res.json()).displayName;
   } catch {
@@ -307,6 +309,149 @@ export function coffeeCard({ gw, rows }, portrait = "") {
   };
 }
 
+// ---- recap -----------------------------------------------------------------
+
+const RECAP_YEAR = 2026;
+const RECAP_HERO = "190px"; // the green block, filled to its full height by the square portrait
+// "/botrecap26", then nothing, a tag or a team name.
+const RECAP_COMMAND = /^\/botrecap26(?=$|[\s@])\s*(.*)$/is;
+const RECAP_FAILED = "🎬 โหลดรีแคปไม่สำเร็จ ลองใหม่อีกครั้งนะ";
+const RECAP_WHO = "🎬 บอทยังไม่รู้ว่าคุณคือทีมไหน ลองพิมพ์ /botrecap26 ตามด้วยชื่อทีม";
+const RECAP_NOT_FOUND = "🎬 หาทีมนี้ไม่เจอ ลองพิมพ์ /botrecap26 ตามด้วยชื่อทีม";
+// Same texts as recap.t.* in locales/web/th.json: two title lines and the joke under them.
+export const TITLES = {
+  free: ["เจ้าแห่ง", "กาแฟฟรี", "เพื่อนเลี้ยงจนเกรงใจ (มั้ง)"],
+  sponsor: ["สปอนเซอร์", "กาแฟหลัก", "ร้านกาแฟควรทำบัตรสมาชิกให้"],
+  armband: ["กัปตัน", "ผิดคน", "ปลอกแขนอยู่ผิดแขนทั้งปี"],
+  captain: ["เซียน", "กัปตัน", "มองตาก็รู้ว่าใครจะยิง"],
+  bench: ["เศรษฐี", "ม้านั่ง", "รวยแต้ม แต่ใช้ไม่ได้"],
+  hits: ["สายเปย์", "ค่าโอน", "กดก่อน คิดทีหลัง"],
+  record: ["ระเบิดลง", "ครั้งเดียวจำ", "สัปดาห์นั้นเล่าได้ถึงลูกหลาน"],
+  cold: ["หนาว", "สุดขั้ว", "สัปดาห์นั้นเราไม่พูดถึงกัน"],
+  blanks: ["ตัวจริง", "ตัวปลิว", "ลงสนามครบ แต้มไม่ครบ"],
+  cards: ["หัวหน้า", "แก๊งใบเหลือง", "ทีมนี้เน้นหนัก ไม่เน้นแต้ม"],
+  bot: ["พ่ายแพ้", "ต่อ AI", "หุ่นยนต์ฝากความคิดถึง"],
+  trader: ["นายหน้า", "ค้านักเตะ", "เปิดตลาดทุกสัปดาห์"],
+  sold: ["ขายปุ๊บ", "ยิงปั๊บ", "{name} ฝากขอบคุณที่ปล่อยไป"],
+  thrifty: ["สายประหยัด", "ไม่จ่ายสักแต้ม", "ย้ายทั้งปี ไม่โดนหักเลย"],
+  flop: ["รักแท้", "แพ้ {name}", "ไม่ทำแต้มก็ยังส่งลง เพราะใจมันรัก"],
+  almost: ["เกือบได้", "กินฟรี", "อีกนิดเดียวจริงๆ"],
+  cheater: ["ปากบอก {own}", "ใจให้ {club}", "แฟนบอล {own} ฝากถามว่าคบกันกี่เดือนแล้ว"],
+  loyal: ["รัก {own}", "หวังแต่ง", "ทีมจริงกับทีมแฟนตาซี คือทีมเดียวกัน"],
+  addict: ["ศาสดา", "ลัทธิ {captain}", "ถามกี่ทีก็ตอบชื่อเดิม"],
+  boss: ["เจ้าหนี้", "ทั้งลีก", "เจอใครก็ชนะมากกว่าแพ้"],
+  bridesmaid: ["เพื่อนเจ้าสาว", "ตลอดกาล", "ทั้งปียังไม่เคยได้ที่ 1 สักสัปดาห์"],
+  tiebreak: ["อกหัก", "เพราะเศษ", "แต้มเท่ากันแท้ๆ แต่ต้องจ่าย"],
+  rollercoaster: ["รถไฟเหาะ", "ตีลังกา", "ขึ้นสุด ลงสุด ไม่หยุดที่คำว่าพอดี"],
+  calm: ["นิ่งกว่า", "น้ำในแก้ว", "หัวใจเต้นเท่าเดิมทุกสัปดาห์"],
+  undecided: ["สายมู", "เสี่ยงทายกัปตัน", "เปลี่ยนคนบ่อยกว่าเปลี่ยนรหัสผ่าน"],
+  floating: ["ลอยตัว", "เหนือกาแฟ", "ไม่ได้กินฟรี แต่ก็ไม่ต้องจ่าย"],
+  prey: ["ขวัญใจ", "นักล่า", "ใครๆ ก็อยากเจอ เพราะเจอแล้วชนะ"],
+  regular: ["เจ้ามือ", "ต่อเนื่อง", "จ่ายติดกันจนบาริสต้าจำหน้าได้"],
+};
+
+/** LINE user id -> FPL manager id, from the LINE_MENTIONS secret. Its value is never logged. */
+export function managersByUser(raw) {
+  if (!raw?.trim()) return new Map();
+  try {
+    return new Map(Object.entries(JSON.parse(raw)).map(([id, user]) => [user, id]));
+  } catch {
+    console.error("LINE_MENTIONS is not valid JSON");
+    return new Map();
+  }
+}
+
+/** The manager whose team name is `name`, or the only one whose name contains it. */
+export function findTeam(managers, name) {
+  const norm = (v) => v.normalize("NFC").trim().replace(/^@/, "").toLowerCase();
+  const wanted = norm(name);
+  if (!wanted) return null;
+  const all = Object.values(managers);
+  const exact = all.filter((m) => norm(m.team_name) === wanted);
+  const found = exact.length ? exact : all.filter((m) => norm(m.team_name).includes(wanted));
+  return found.length === 1 ? found[0] : null;
+}
+
+/** Who asks (sender) and whose recap: the tagged person, the team named, or the sender. */
+async function recapMessage({ args, message, source, env }) {
+  try {
+    const { managers } = await getJson(`recap/${RECAP_YEAR}.json`);
+    const byUser = managersByUser(env.LINE_MENTIONS);
+    const sender = managers[byUser.get(source.userId)];
+    const tagged = (message.mention?.mentionees ?? []).find((m) => !m.isSelf && m.userId);
+    const target = managers[byUser.get(tagged?.userId)] ?? (args ? findTeam(managers, args) : sender);
+    if (!target) return { type: "text", text: args ? RECAP_NOT_FOUND : RECAP_WHO };
+    const own = target === sender || (tagged && tagged.userId === source.userId);
+    const asker = own ? "" : sender?.team_name
+      ?? await askerName(source.groupId, source.userId, env.LINE_CHANNEL_ACCESS_TOKEN);
+    const title = target.titles[Math.floor(Math.random() * target.titles.length)];
+    return recapCard(target, title, { own, asker, count: Object.keys(managers).length,
+      portrait: await portraitUrl(target.id) });
+  } catch (e) {
+    console.error(`recap data failed (${e?.name ?? "Error"})`);
+    return { type: "text", text: RECAP_FAILED };
+  }
+}
+
+/** LINE display name of someone the secret does not list, or "" when LINE does not give it. */
+async function askerName(groupId, userId, token) {
+  if (!userId) return "";
+  const name = await displayName(groupId, userId, token);
+  return !name || name.startsWith("(name unavailable") ? "" : name;
+}
+
+/** The title's three texts with the manager's own names filled in. */
+export function titleText(id, m) {
+  const slots = { name: (id === "sold" ? m.sold?.out[0].name : m.flop.name) ?? "", club: m.fan.club,
+    own: m.own_club ?? "", captain: m.captains[0].name };
+  return TITLES[id].map((s) => s.replace(/\{(\w+)\}/g, (_, k) => slots[k]));
+}
+
+export function recapCard(m, title, { own = false, asker = "", count, portrait = "" }) {
+  const [first, second, joke] = titleText(title, m);
+  const label = "🎬 ดูรีแคปเต็ม";
+  const balance = m.free - m.paid;
+  const who = own ? "🙋 รีแคปของคุณเอง" : asker ? `👀 ${asker} ขอส่อง` : "👀 มีคนขอส่อง";
+  const picture = portrait && box("vertical",
+    [{ type: "image", url: portrait, size: "full", aspectRatio: "1:1", aspectMode: "cover" }],
+    { position: "absolute", offsetTop: "0px", offsetEnd: "0px", width: RECAP_HERO, height: RECAP_HERO });
+  const stat = (value, name) => box("vertical", [
+    text(value, "xl", YELLOW, { weight: "bold", align: "center" }),
+    text(name, "xxs", SUB, { align: "center" })], { flex: 1 });
+  return {
+    type: "flex",
+    altText: `🎬 รีแคป ${RECAP_YEAR} ของ ${m.team_name} · ฉายา: ${first}${second}`,
+    contents: {
+      type: "bubble",
+      size: "mega",
+      header: box("vertical", [
+        text(`RECAP ${RECAP_YEAR}!`, "xl", YELLOW, { weight: "bold", style: "italic" }),
+        text(who, "xs", SUB, { margin: "xs" }),
+      ], { backgroundColor: NAVY, paddingAll: "12px" }),
+      body: box("vertical", [
+        box("vertical", [
+          ...(picture ? [picture] : []), // first, so the text is drawn over its faded edge
+          text(m.team_name, "sm", "#FFFFFF", { weight: "bold", wrap: true, maxLines: 2 }),
+          text("👑 ฉายาแห่งปี", "xs", YELLOW, { weight: "bold", margin: "md" }),
+          text(first, "xl", "#FFFFFF", { weight: "bold", wrap: true }),
+          text(second, "xl", "#FFFFFF", { weight: "bold", wrap: true }),
+        ], { backgroundColor: HERO, paddingAll: "14px", justifyContent: "center",
+          ...(picture ? { height: RECAP_HERO, paddingEnd: "110px" } : {}) }),
+        box("vertical", [text(`“${joke}”`, "sm", "#FFFFFF", { wrap: true, align: "center" })],
+          { backgroundColor: NAVY, paddingAll: "12px", paddingBottom: "0px" }),
+        box("horizontal", [stat(`${m.place}/${count}`, "อันดับ"), stat(String(m.points), "แต้มรวม"),
+          stat(signed(balance), "แก้วกาแฟ")], { backgroundColor: NAVY, paddingAll: "10px" }),
+      ], { paddingAll: "0px" }),
+      footer: box("vertical", [
+        box("vertical", [text(label, "sm", "#111111", { weight: "bold", align: "center" })], {
+          backgroundColor: YELLOW, cornerRadius: "8px", paddingAll: "10px",
+          action: { type: "uri", label, uri: `${SITE}/?p=${m.id}&recap=1&openExternalBrowser=1` },
+        }),
+      ], { backgroundColor: NAVY, paddingAll: "12px", paddingTop: "4px" }),
+    },
+  };
+}
+
 // ---- webhook ---------------------------------------------------------------
 
 const COMMANDS = { "/botpick": () => botpickMessage(), "/botcoffeetable": () => coffeeMessage() };
@@ -332,6 +477,11 @@ export default {
       const command = message.text.trim().toLowerCase();
       if (Object.hasOwn(COMMANDS, command)) {
         ctx.waitUntil(COMMANDS[command]().then((m) => reply(replyToken, m, token)));
+      }
+      const recap = RECAP_COMMAND.exec(message.text.trim());
+      if (recap) {
+        ctx.waitUntil(recapMessage({ args: recap[1], message, source, env })
+          .then((m) => reply(replyToken, m, token)));
       }
     }
     return new Response("ok");

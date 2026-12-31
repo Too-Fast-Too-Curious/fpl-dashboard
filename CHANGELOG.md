@@ -7,6 +7,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- LINE Worker: `/botrecap26` replies with a 2026 recap card: portrait, a title drawn at random and a button to
+  the full recap. Alone it is the sender's own; with a tag or a team name it is someone else's and says who
+  asked. Tags need the new optional Worker secret `LINE_MENTIONS`.
+- `?p=<manager id>&recap=1` opens a manager's recap directly.
+
 ## [1.11.0] - 2026-12-31
 
 ### Added
