@@ -42,6 +42,17 @@ To release `x.y.z`:
 4. Tag and publish: `git tag -a vx.y.z -m vx.y.z && git push origin vx.y.z`, then
    `gh release create vx.y.z --title vx.y.z --notes-file <the changelog section>`.
 
+Claude Code cloud sessions cannot do step 4: GitHub refuses the release and the tag push fails. After the
+release commit is merged, the agent gives the user this link, with the version and the full merge commit
+SHA filled in, and the changelog section as text to paste into the description:
+
+```text
+https://github.com/Too-Fast-Too-Curious/fpl-dashboard/releases/new?tag=vx.y.z&target=<merge commit SHA>&title=vx.y.z
+```
+
+The user opens it and clicks **Publish release**, which also creates the tag. The agent does not report
+the release as published until it has checked that it exists.
+
 Bot data commits (`chore(data): ...`) are not releases.
 
 ## Data rules
