@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
-import worker, { botpickMessage, flexMessage, upcomingGw } from "../src/index.js";
+import worker, { botpickMessage, coffeeCard, coffeeMessage, coffeeTable, compareGw, flexMessage, upcomingGw } from "../src/index.js";
 
 const SECRET = "test-secret";
 const DEADLINE = "2099-12-26T11:00:00Z";
@@ -24,12 +24,22 @@ function doc() {
   };
 }
 
-function mockFetch(t, { fail } = {}) {
+// Synthetic league of 8: GW1 ranks 1..8, GW2 ranks 8..1, GW3 like GW1, GW4 is still live.
+function league(extra = {}) {
+  const gw = (net) => ({ raw: net, hit: 0, net, total: 0 });
+  return { max_gw: 4, last_notified_gw: 3, managers: [1, 2, 3, 4, 5, 6, 7, 8].map((id) => ({
+    id, team_name: `Team ${id}`, player_name: `Manager ${id}`,
+    history: { 1: gw(90 - id), 2: gw(50 + id), 3: gw(90 - id), 4: gw(50 + id) } })), ...extra };
+}
+
+function mockFetch(t, { fail, portrait = true, data = league() } = {}) {
   const calls = [];
   t.mock.method(globalThis, "fetch", async (url, init) => {
     calls.push({ url: String(url), init });
     if (String(url).includes("api.line.me")) return Response.json({ displayName: "Someone" });
     if (fail) return new Response("", { status: 503 });
+    if (String(url).endsWith(".jpg")) return new Response(null, { status: portrait ? 200 : 404 });
+    if (String(url).endsWith("/data/league.json")) return Response.json(data);
     return Response.json(String(url).endsWith("index.json") ? INDEX : doc());
   });
   t.mock.method(console, "log", () => {});
@@ -63,7 +73,7 @@ test("/botpick replies once with the upcoming gameweek card", async (t) => {
 
 test("other messages get no reply", async (t) => {
   const calls = mockFetch(t);
-  await send([said("hello"), said("what is /botpick"), said("/botpicks"),
+  await send([said("hello"), said("what is /botpick"), said("/botpicks"), said("/botcoffee"), said("constructor"),
     { type: "message", replyToken: "r", source: { type: "group", groupId: "G1" }, message: { type: "sticker" } }]);
   assert.equal(replies(calls).length, 0);
 });
@@ -123,4 +133,66 @@ test("the card shows 15 players, captain, two matches, none, and Thai deadline",
 test("the card is the same as the bot's (fpl/squadcard.py)", () => {
   const read = (path) => JSON.parse(readFileSync(new URL(`../../tests/${path}`, import.meta.url)));
   assert.deepEqual(flexMessage(read("fixtures/squad-doc.json")), read("golden/squad-card.json"));
+});
+
+test("/botcoffeetable replies once with the coffee card", async (t) => {
+  const calls = mockFetch(t);
+  await send([said(" /BotCoffeeTable ")]);
+  assert.equal(replies(calls).length, 1);
+  const [m] = JSON.parse(replies(calls)[0].init.body).messages;
+  assert.equal(m.type, "flex");
+  assert.ok(JSON.stringify(m).includes("/line/1.jpg"));
+});
+
+test("coffee cups count finished gameweeks only, best balance first", () => {
+  const { gw, rows } = coffeeTable(league());
+  assert.equal(gw, 3);
+  assert.deepEqual(rows.map((r) => [r.id, r.free, r.even, r.paid, r.balance]), [
+    [1, 2, 0, 1, 1], [2, 2, 0, 1, 1], [3, 2, 0, 1, 1], [4, 0, 3, 0, 0], [5, 0, 3, 0, 0],
+    [6, 1, 0, 2, -1], [7, 1, 0, 2, -1], [8, 1, 0, 2, -1]]);
+});
+
+test("a manager with no record for a gameweek counts as zero points", () => {
+  const data = league({ last_notified_gw: 1 });
+  data.managers[0].history = {};
+  assert.equal(coffeeTable(data).rows.find((r) => r.id === 1).paid, 1);
+});
+
+test("gameweek order matches the shared cases (tests/rank_cases.py)", () => {
+  const source = readFileSync(new URL("../../tests/rank_cases.py", import.meta.url), "utf8");
+  const list = source.slice(source.indexOf("CASES = [") + 8)
+    .replaceAll("None", "null").replaceAll("(", "[").replaceAll(")", "]").replace(/,(\s*\])/g, "$1");
+  const cases = JSON.parse(list);
+  assert.ok(cases.length >= 6);
+  for (const [name, rows, order] of cases) {
+    const sorted = rows.map(([id, raw, hit, tb]) => ({ id, raw, net: raw - hit, tb })).sort(compareGw);
+    assert.deepEqual(sorted.map((r) => r.id), order, name);
+  }
+});
+
+test("the coffee card lists everyone, has no zero-width bar, and works without a portrait", () => {
+  const m = coffeeCard(coffeeTable(league()));
+  const s = JSON.stringify(m);
+  for (let i = 1; i <= 8; i++) assert.ok(s.includes(`"Team ${i}"`));
+  assert.ok(!s.includes('"type":"image"'));
+  assert.ok(s.includes("Team 6, Team 7, Team 8 (จ่าย 2 แก้ว)"));
+  const bars = m.contents.body.contents.slice(1, 9).map((r) => r.contents[1].contents[1].contents);
+  assert.deepEqual(bars.map((b) => b.map((x) => x.flex)),
+    [[2, 1], [2, 1], [2, 1], [3], [3], [1, 2], [1, 2], [1, 2]]);
+  const cups = m.contents.body.contents.slice(1, 9).map((r) => [r.contents[2].text, r.contents[2].color]);
+  assert.deepEqual([cups[0], cups[3], cups[7]],
+    [["☕ +1", "#16A34A"], ["☕ 0", "#6B7280"], ["☕ -1", "#DC2626"]]);
+  assert.match(m.altText, /GW1–3 · 1\. Team 1 \+1 แก้ว/);
+  assert.ok(Buffer.byteLength(JSON.stringify(m.contents)) < 30000);
+});
+
+test("coffee: missing portrait, no finished gameweek, and a site failure", async (t) => {
+  mockFetch(t, { portrait: false });
+  assert.ok(!JSON.stringify(await coffeeMessage()).includes(".jpg"));
+  t.mock.restoreAll();
+  mockFetch(t, { data: league({ max_gw: 0, last_notified_gw: 0 }) });
+  assert.equal((await coffeeMessage()).type, "text");
+  t.mock.restoreAll();
+  mockFetch(t, { fail: true });
+  assert.equal((await coffeeMessage()).type, "text");
 });

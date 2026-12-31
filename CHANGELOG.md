@@ -7,6 +7,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-31
+
+### Added
+
+- LINE Worker: `/botcoffeetable` in the group replies with a card of the season coffee ranking: each
+  manager's balance (free minus paid), free, even and paid gameweeks, and who paid the most.
+
 ## [1.9.1] - 2026-12-31
 
 ### Fixed
@@ -322,7 +329,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.9.1...HEAD
+[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.9.1...v1.10.0
 [1.9.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.3...v1.9.0
 [1.8.3]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.2...v1.8.3
