@@ -16,6 +16,8 @@ export interface UrlState {
   m: number | null;
   /** Manager id of the open profile (`?p=`), or null. */
   p: number | null;
+  /** `?recap=1`: open the recap of the profile at once. */
+  recap: boolean;
   /** Raw `?day=` (fixtures date filter); validated against the GW's match days in the fixtures tab. */
   day: string | null;
 }
@@ -30,11 +32,12 @@ function read(): UrlState {
     view: CHART_VIEWS.includes(view as ChartView) ? (view as ChartView) : 'calendar',
     m: parseManagerParam(p.get('m')),
     p: parseManagerParam(p.get('p')),
+    recap: p.get('recap') === '1',
     day: p.get('day'),
   };
 }
 
-/** `?gw=&tab=&view=&m=&p=&day=` deep links. Each change pushes a history entry so the back button works, unless `replace`. */
+/** `?gw=&tab=&view=&m=&p=&recap=&day=` deep links. Each change pushes a history entry so the back button works, unless `replace`. */
 export function useUrlState(): [UrlState, (next: UrlUpdate, replace?: boolean) => void, () => void, () => void, () => void] {
   const [state, setState] = useState<UrlState>(read);
   // history.back() is async: until popstate lands, a second close must not step back again.
@@ -84,7 +87,7 @@ export function useUrlState(): [UrlState, (next: UrlUpdate, replace?: boolean) =
       closing.current = true;
       return;
     }
-    const query = applySheetView(applyUrlUpdate(window.location.search, { m: null, p: null }), 'lineup');
+    const query = applySheetView(applyUrlUpdate(window.location.search, { m: null, p: null, recap: null }), 'lineup');
     const url = `${window.location.pathname}?${query}${window.location.hash}`;
     window.history.replaceState(null, '', url);
     setState(read());

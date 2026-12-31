@@ -1,7 +1,9 @@
 // fpl-line: LINE webhook. Collects user IDs in Workers Logs and answers /botpick
-// (bot team) and /botcoffeetable (season coffee ranking).
+// (bot team), /botcoffeetable (season coffee ranking) and /botrecap26 (the sender's 2026).
 // Secrets: LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN.
 // Optional: LINE_GROUP_ID. When set, events from any other group are ignored.
+// Optional: LINE_MENTIONS (secret), JSON of FPL manager id -> LINE user id, the same value as the
+// bot's GitHub secret. /botrecap26 needs it to know which manager sent it.
 const SITE = "https://too-fast-too-curious.github.io/fpl-dashboard";
 const LINE = "https://api.line.me/v2/bot";
 const TIMEOUT_MS = 8000;
@@ -307,9 +309,62 @@ export function coffeeCard({ gw, rows }, portrait = "") {
   };
 }
 
+// ---- recap -----------------------------------------------------------------
+
+const RECAP_YEAR = 2026;
+const RECAP_FAILED = "🎬 โหลดรีแคปไม่สำเร็จ ลองใหม่อีกครั้งนะ";
+const RECAP_WHO = "🎬 บอทยังไม่รู้ว่าคุณคือทีมไหน บอกแอดมินให้เพิ่มคุณก่อนนะ";
+/** LINE user id -> FPL manager id, from the LINE_MENTIONS secret. Its value is never logged. */
+export function managersByUser(raw) {
+  if (!raw?.trim()) return new Map();
+  try {
+    return new Map(Object.entries(JSON.parse(raw)).map(([id, user]) => [user, id]));
+  } catch {
+    console.error("LINE_MENTIONS is not valid JSON");
+    return new Map();
+  }
+}
+
+/** The recap of the person who sent the command, with one of their titles drawn at random. */
+async function recapMessage(userId, mentions) {
+  try {
+    const { managers } = await getJson(`recap/${RECAP_YEAR}.json`);
+    const m = managers[managersByUser(mentions).get(userId)];
+    if (!m) return { type: "text", text: RECAP_WHO };
+    return recapCarousel(m, m.titles[Math.floor(Math.random() * m.titles.length)]);
+  } catch (e) {
+    console.error(`recap data failed (${e?.name ?? "Error"})`);
+    return { type: "text", text: RECAP_FAILED };
+  }
+}
+
+/** The site's recap cards as pictures (web/scripts/recap-images.mjs), the last one with `title` and a
+ *  button that sends the command for whoever taps it. */
+export function recapCarousel(m, title) {
+  const uri = `${SITE}/?p=${m.id}&recap=1&openExternalBrowser=1`;
+  const again = box("vertical", [text("🎲 สุ่มของฉัน", "xs", "#111111", { weight: "bold", align: "center" })],
+    { position: "absolute", offsetTop: "12px", offsetEnd: "12px", cornerRadius: "14px", paddingAll: "6px",
+      paddingStart: "10px", paddingEnd: "10px", backgroundColor: YELLOW,
+      action: { type: "message", label: "สุ่มของฉัน", text: "/botrecap26" } });
+  const card = (name, ...over) => ({ type: "bubble", size: "mega", body: box("vertical", [
+    { type: "image", url: `${SITE}/line/recap${RECAP_YEAR % 100}/${m.id}-${name}.jpg`, size: "full",
+      aspectRatio: "2:3", aspectMode: "cover", action: { type: "uri", label: "ดูบนเว็บ", uri } },
+    ...over], { paddingAll: "0px" }) });
+  return {
+    type: "flex",
+    altText: `🎬 รีแคป ${RECAP_YEAR} ของ ${m.team_name}`,
+    contents: { type: "carousel", contents: [
+      ...Array.from({ length: m.sold ? 9 : 8 }, (_, i) => card(i + 1)), card(`title-${title}`, again)] },
+  };
+}
+
 // ---- webhook ---------------------------------------------------------------
 
-const COMMANDS = { "/botpick": () => botpickMessage(), "/botcoffeetable": () => coffeeMessage() };
+const COMMANDS = {
+  "/botpick": () => botpickMessage(),
+  "/botcoffeetable": () => coffeeMessage(),
+  "/botrecap26": (source, env) => recapMessage(source.userId, env.LINE_MENTIONS),
+};
 
 export default {
   async fetch(request, env, ctx) {
@@ -331,7 +386,7 @@ export default {
       if (type !== "message" || message?.type !== "text" || !replyToken) continue;
       const command = message.text.trim().toLowerCase();
       if (Object.hasOwn(COMMANDS, command)) {
-        ctx.waitUntil(COMMANDS[command]().then((m) => reply(replyToken, m, token)));
+        ctx.waitUntil(COMMANDS[command](source, env).then((m) => reply(replyToken, m, token)));
       }
     }
     return new Response("ok");

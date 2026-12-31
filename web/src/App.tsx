@@ -254,6 +254,8 @@ function Dashboard({ data, updatedAt, reloadFailed, offline, onReload, supporter
           id={url.p!}
           gw={dataGw}
           supporters={supporters}
+          recapOpen={url.recap}
+          onRecapSeen={() => setUrl({ recap: null }, true)}
           onChange={(id) => setUrl({ p: id }, true)}
           onSquad={(id) => setUrl({ p: null, m: id })}
           onClose={closeSheet}

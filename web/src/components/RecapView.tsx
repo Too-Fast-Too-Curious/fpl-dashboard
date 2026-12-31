@@ -324,7 +324,7 @@ export function RecapView({ recap, id, supporters, onClose }: Props) {
       </Body>
     </Card>,
 
-    <Card key="title" look={`full rc-title${spinning ? ' spin' : ''}`}>
+    <Card key="title" title={titleId} look={`full rc-title${spinning ? ' spin' : ''}`}>
       <div className="rc-photo">{portrait}</div>
       <div className="rc-top">
         <Tag icon={Crown}>{t('recap.title_tag')}</Tag>
@@ -376,8 +376,8 @@ export function RecapView({ recap, id, supporters, onClose }: Props) {
   );
 }
 
-function Card({ look, label, children }: { look: string; label?: string; children: ReactNode }) {
-  return <article className={`rc-card rc-${look}`} aria-label={label}>{children}</article>;
+function Card({ look, label, title, children }: { look: string; label?: string; title?: string; children: ReactNode }) {
+  return <article className={`rc-card rc-${look}`} aria-label={label} data-title={title}>{children}</article>;
 }
 
 function Tag({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {

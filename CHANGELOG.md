@@ -7,6 +7,18 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-31
+
+### Added
+
+- LINE Worker: `/botrecap26` replies with a carousel of the sender's own 2026 recap, ending with a title drawn
+  at random. Needs the new Worker secret `LINE_MENTIONS`, the same value as the repository secret.
+- `?p=<manager id>&recap=1` opens a manager's recap directly.
+
+### Fixed
+
+- Recap: the captain list has its padding back, so the shirts and numbers no longer touch the edge.
+
 ## [1.11.0] - 2026-12-31
 
 ### Added
@@ -338,7 +350,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.9.1...v1.10.0
 [1.9.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.9.0...v1.9.1

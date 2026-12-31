@@ -11,6 +11,8 @@ export interface UrlUpdate {
   m?: number | null;
   /** Manager id of the open profile; null removes the param. */
   p?: number | null;
+  /** null removes `?recap=1`, which opens the recap of the profile in `p` (the button of the LINE card). */
+  recap?: null;
   /** Fixtures date filter (`YYYY-MM-DD`, `tbd` or `all`); null removes the param. */
   day?: string | null;
 }
@@ -74,6 +76,7 @@ export function applyUrlUpdate(search: string, next: UrlUpdate): string {
     if (next.p === null) p.delete('p');
     else p.set('p', String(next.p));
   }
+  if (next.recap === null) p.delete('recap');
   if (next.day !== undefined) {
     if (next.day === null) p.delete('day');
     else p.set('day', next.day);

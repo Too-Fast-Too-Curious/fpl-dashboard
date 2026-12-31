@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useId, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useId, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ChevronLeft,
@@ -38,6 +38,9 @@ interface Props {
   /** GW opened by the squad button. */
   gw: number;
   supporters: Supporters;
+  /** The recap is open from the start (`?recap=1`); `onRecapSeen` runs when the reader closes it. */
+  recapOpen?: boolean;
+  onRecapSeen?: () => void;
   /** Show another manager in the same sheet. */
   onChange: (id: number) => void;
   onSquad: (id: number) => void;
@@ -56,7 +59,7 @@ const BADGE_ICON: Readonly<Record<BadgeKind, LucideIcon>> = {
 };
 
 /** A manager's page: large portrait, season totals, badges, coffee record, records and every week. */
-export function ProfileSheet({ profiles, id, gw, supporters, onChange, onSquad, onClose }: Props) {
+export function ProfileSheet({ profiles, id, gw, supporters, recapOpen: startOpen = false, onRecapSeen, onChange, onSquad, onClose }: Props) {
   const t = useT();
   const { locale } = useLocale();
   const titleId = useId();
@@ -66,8 +69,11 @@ export function ProfileSheet({ profiles, id, gw, supporters, onChange, onSquad, 
   const go = (dir: 1 | -1) => onChange(list[(index + dir + list.length) % list.length]!.id);
   const swipe = useSwipe(go);
   const recap = useRecap();
-  const [recapOpen, setRecapOpen] = useState(false);
-  const closeRecap = useCallback(() => setRecapOpen(false), []);
+  const [recapOpen, setRecapOpen] = useState(startOpen);
+  const closeRecap = () => {
+    setRecapOpen(false);
+    if (startOpen) onRecapSeen?.();
+  };
   const p = list[index];
   if (!p) return null;
   const club = clubFor(supporters, p.id);
@@ -180,7 +186,7 @@ export function ProfileSheet({ profiles, id, gw, supporters, onChange, onSquad, 
           </button>
         </footer>
       </div>
-      {recapOpen && recap && (
+      {recapOpen && recap?.managers[p.id] && (
         <Suspense fallback={null}>
           <RecapView recap={recap} id={p.id} supporters={supporters} onClose={closeRecap} />
         </Suspense>
