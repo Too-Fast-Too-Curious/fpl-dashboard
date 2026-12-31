@@ -70,3 +70,14 @@ describe('profile (?p=)', () => {
     expect(result.current[0].p).toBeNull();
   });
 });
+
+describe('recap link (?recap=1)', () => {
+  it('is read from the URL and removed without touching the profile', () => {
+    window.history.replaceState(null, '', '/fpl-dashboard/?p=1001&recap=1');
+    const { result } = renderHook(() => useUrlState());
+    expect(result.current[0]).toMatchObject({ p: 1001, recap: true });
+    act(() => result.current[1]({ recap: null }, true));
+    expect(result.current[0]).toMatchObject({ p: 1001, recap: false });
+    expect(window.location.search).toBe('?p=1001');
+  });
+});

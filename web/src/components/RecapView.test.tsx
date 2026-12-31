@@ -37,6 +37,21 @@ describe('RecapView', () => {
     }
   });
 
+  it('is open at once from a ?recap=1 link, and closing it says so', async () => {
+    const id = ids[0]!;
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify(published)));
+    const data: LeagueData = {
+      league_name: 'Test', max_gw: 1, last_notified_gw: 1,
+      managers: [{ id, team_name: 'Team', player_name: 'M', history: { '1': { raw: 5, hit: 0, net: 5, total: 5 } } }],
+    };
+    const onRecapSeen = vi.fn();
+    render(<ProfileSheet profiles={buildProfiles(data)} id={id} gw={1} supporters={NO_SUPPORTERS} recapOpen onRecapSeen={onRecapSeen} onChange={() => {}} onSquad={() => {}} onClose={() => {}} />);
+    await screen.findByRole('dialog', { name: /รีแคป 2026/ });
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(document.querySelector('.rc-root')).toBeNull();
+    expect(onRecapSeen).toHaveBeenCalledOnce();
+  });
+
   it('opens from the profile, and Escape closes only the recap', async () => {
     const id = ids[0]!;
     vi.stubGlobal('fetch', async () => new Response(JSON.stringify(published)));
