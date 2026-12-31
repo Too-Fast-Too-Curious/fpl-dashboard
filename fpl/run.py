@@ -346,6 +346,20 @@ def _nothing_new(root, gw, fixtures):
     return all(files) and not any(export.needs_breakdown(f) for f in files)
 
 
+def _scores_corrected(api, root, gw, fixtures):
+    """FPL changed player scores after full time. A final GW file is frozen, so it is not checked;
+    an API error only postpones the check to the next run."""
+    cur = _has_squads(root, gw)
+    if cur is None or cur.get("final"):
+        return False
+    try:
+        live = {e["id"]: e for e in api.live(gw).get("elements", [])}
+    except FplError as exc:
+        log("Score correction check skipped (%s); will retry next run" % exc)
+        return False
+    return export.scores_changed(cur, fixtures, live)
+
+
 # ---- LINE send ---------------------------------------------------------------
 
 def _line_format(env):
@@ -497,7 +511,8 @@ def _run(env, api, line, root, now, clock, sent):
     sf_path = root / "data" / "season" / "fixtures.json"
     calendar_changed = _read_dict(sf_path) != season_fixtures
     if (not dry and not plans and not calendar_changed
-            and _nothing_new(root, gw, fixtures)):
+            and _nothing_new(root, gw, fixtures)
+            and not _scores_corrected(api, root, gw, fixtures)):
         log("Nothing new; exiting early")
         _bot_team(root, api, bootstrap, all_fixtures, gw, fixtures, now, clock)
         return

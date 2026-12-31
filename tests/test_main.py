@@ -115,6 +115,25 @@ class FakeApi:
         return []
 
 
+class ProvisionalApi(FakeApi):
+    """Every match of the current GW is played, none is confirmed; ``corrections`` maps an element
+    to the points FPL added or took away later."""
+
+    def __init__(self, *, corrections=None, **kw):
+        super().__init__(fixtures_state="all_done", **kw)
+        self.corrections = corrections or {}
+
+    def fixtures(self, gw):
+        return [dict(f, finished=f["finished"] and gw != self.current)
+                for f in super().fixtures(gw)]
+
+    def live(self, gw):
+        doc = super().live(gw)
+        for e in doc["elements"]:
+            e["stats"]["total_points"] += self.corrections.get(e["id"], 0)
+        return doc
+
+
 class FakeLine:
     Quota = Quota
 
@@ -714,6 +733,47 @@ class MainTest(unittest.TestCase):
         out = self.run_main(api2, FakeLine(), now=NIGHT)
         self.assertIn("Nothing new", out)
         self.assertEqual(snapshot, {p: p.read_bytes() for p in self.root.rglob("*.json")})
+
+    def _provisional_root(self):
+        """GW15 saved with every match played but not confirmed, as on the night of the last one."""
+        self.seed_state(last_notified=14)
+        for _ in range(4):
+            self.run_main(ProvisionalApi(), FakeLine(), now=NIGHT)
+        self.assertIn("Nothing new", self.run_main(ProvisionalApi(), FakeLine(), now=NIGHT))
+
+    def _saved_gw15(self):
+        return json.loads((self.root / "data" / "gw" / "15.json").read_text())
+
+    def test_score_correction_after_full_time_is_exported(self):
+        self._provisional_root()
+        before = self._saved_gw15()
+        out = self.run_main(ProvisionalApi(corrections={8: -2}), FakeLine(), now=NIGHT)
+        self.assertNotIn("Nothing new", out)
+        after = self._saved_gw15()
+        pts = [{p["el"]: p["pts"] for p in d["players"]} for d in (before, after)]
+        self.assertEqual(pts[1], {**pts[0], 8: pts[0][8] - 2})
+        nets = [{r["id"]: r["net"] for r in d["live"]["standings"]} for d in (before, after)]
+        self.assertEqual(nets[1], {m: net - 2 for m, net in nets[0].items()})
+        league = json.loads((self.root / "data" / "league.json").read_text())
+        for m in league["managers"]:
+            self.assertEqual(m["history"]["15"]["net"], nets[1][m["id"]])
+        out = self.run_main(ProvisionalApi(corrections={8: -2}), FakeLine(), now=NIGHT)
+        self.assertIn("Nothing new", out)  # settles again
+
+    def test_score_check_api_error_keeps_the_quiet_run(self):
+        self._provisional_root()
+        before = self._saved_gw15()
+        out = self.run_main(ProvisionalApi(fail="live"), FakeLine(), now=NIGHT)
+        self.assertIn("Score correction check skipped", out)
+        self.assertIn("Nothing new", out)
+        self.assertEqual(self._saved_gw15(), before)
+
+    def test_frozen_final_gw_is_not_checked_for_corrections(self):
+        self._settled_quiet_root()
+        api = FakeApi(fixtures_state="all_done", finished_events={15})
+        with mock.patch.object(bot, "_bot_team"):
+            self.assertIn("Nothing new", self.run_main(api, FakeLine(), now=NIGHT))
+        self.assertNotIn("live", api.calls)
 
     def _settled_quiet_root(self):
         self.seed_state(last_notified=14)
