@@ -200,8 +200,8 @@ export function compareGw(a, b) {
   return b.net - a.net || bc - ac || bv - av || bg - ag || b.raw - a.raw || a.id - b.id;
 }
 
-/** Cups per manager over the finished gameweeks, most free cups first, then fewest paid.
- *  Counts match seasonSummary in web/src/lib/league.ts; that one sorts by free minus paid. */
+/** Cups per manager over the finished gameweeks, by balance (free minus paid), then free cups.
+ *  Same counts and order as seasonSummary in web/src/lib/league.ts. */
 export function coffeeTable(league) {
   const gw = league.last_notified_gw > 0
     ? Math.min(league.last_notified_gw, league.max_gw) : league.max_gw;
@@ -214,8 +214,12 @@ export function coffeeTable(league) {
         rows.get(id)[zone] += 1;
       });
   }
-  return { gw, rows: [...rows.values()].sort((a, b) => b.free - a.free || a.paid - b.paid || a.id - b.id) };
+  return { gw, rows: [...rows.values()].map((r) => ({ ...r, balance: r.free - r.paid }))
+    .sort((a, b) => b.balance - a.balance || b.free - a.free || a.paid - b.paid) };
 }
+
+/** "+8", "0" or "-7". */
+const signed = (n) => (n > 0 ? `+${n}` : String(n));
 
 export async function coffeeMessage() {
   try {
@@ -239,7 +243,7 @@ async function portraitUrl(id) {
   }
 }
 
-/** The manager with the most free cups, on green, with the portrait on the right if there is one. */
+/** The manager with the best balance, on green, with the portrait on the right if there is one. */
 function coffeeHero(row, portrait) {
   const picture = portrait && box("vertical",
     [{ type: "image", url: portrait, size: "full", aspectRatio: "1:1", aspectMode: "cover" }],
@@ -249,13 +253,13 @@ function coffeeHero(row, portrait) {
     text("👑 เจ้าแห่งกาแฟฟรี", "xs", YELLOW, { weight: "bold" }),
     text(row.team, "lg", "#FFFFFF", { weight: "bold", wrap: true, maxLines: 2 }),
     { type: "text", color: "#FFFFFF", contents: [
-      { type: "span", text: String(row.free), size: "3xl", weight: "bold" },
+      { type: "span", text: signed(row.balance), size: "3xl", weight: "bold" },
       { type: "span", text: " แก้ว ☕", size: "sm", weight: "bold" }] },
   ], { backgroundColor: HERO, cornerRadius: "14px", paddingAll: "12px", spacing: "xs",
     ...(picture ? { height: PORTRAIT, paddingEnd: "110px", justifyContent: "center" } : {}) });
 }
 
-/** One manager: rank, team, a free/even/paid bar, and the free cups. */
+/** One manager: rank, team, a free/even/paid bar, and the balance. */
 function coffeeRow(row, i) {
   const bar = [[row.free, GREEN], [row.even, GREY], [row.paid, RED]].filter(([n]) => n > 0)
     .map(([n, color]) => box("vertical", [], { flex: n, height: "6px", backgroundColor: color }));
@@ -267,7 +271,7 @@ function coffeeRow(row, i) {
       box("horizontal", bar, { cornerRadius: "3px", margin: "sm" }),
       text(`ฟรี ${row.free} · เสมอตัว ${row.even} · จ่าย ${row.paid}`, "xxs", MUTED, { margin: "sm" }),
     ], { flex: 1 }),
-    text(`☕ ${row.free}`, "lg", GREEN, { weight: "bold", align: "end", flex: 0 }),
+    text(`☕ ${signed(row.balance)}`, "lg", row.balance > 0 ? GREEN : row.balance < 0 ? RED : MUTED, { weight: "bold", align: "end", flex: 0 }),
   ], { alignItems: "center", spacing: "md", backgroundColor: "#FFFFFF", cornerRadius: "8px",
     borderWidth: "1px", borderColor: "#E5E7EB", paddingAll: "8px" });
 }
@@ -279,13 +283,13 @@ export function coffeeCard({ gw, rows }, portrait = "") {
   return {
     type: "flex",
     altText: `☕ ตารางกาแฟ GW1–${gw} · ${rows.slice(0, 3)
-      .map((r, i) => `${i + 1}. ${r.team} ${r.free} แก้ว`).join(" · ")}`,
+      .map((r, i) => `${i + 1}. ${r.team} ${signed(r.balance)} แก้ว`).join(" · ")}`,
     contents: {
       type: "bubble",
       size: "mega",
       header: box("vertical", [
         text("☕ ตารางกาแฟ", "lg", "#FFFFFF", { weight: "bold" }),
-        text(`ใครกินฟรีไปกี่แก้ว · GW1–${gw}`, "xs", SUB, { margin: "xs" }),
+        text(`กินฟรี − จ่าย · GW1–${gw}`, "xs", SUB, { margin: "xs" }),
       ], { backgroundColor: NAVY, paddingAll: "12px" }),
       body: box("vertical", [
         coffeeHero(rows[0], portrait),

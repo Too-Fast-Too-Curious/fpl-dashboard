@@ -199,9 +199,9 @@ A small Cloudflare Worker, `fpl-line`, receives the LINE webhook. Its code is in
 - `/botpick` in the group: replies with the bot team for the next deadline, read from the published
   `data/bot/`. It is the card of the deadline reminder; `fpl/squadcard.py` and
   `worker/src/index.js` must give the same card (`tests/golden/squad-card.json`).
-- `/botcoffeetable` in the group: replies with how many free coffees each manager has had this season,
-  and how many they paid for, from the published `data/league.json`. Finished gameweeks only. It ranks by
-  free cups, then fewest paid; the dashboard's Season tab ranks by free minus paid, so the order can differ.
+- `/botcoffeetable` in the group: replies with each manager's season coffee balance (free minus paid)
+  and the free, even and paid counts, from the published `data/league.json`. Finished gameweeks only,
+  in the same order as the dashboard's Season tab.
 - ID collector: to tag people in the LINE group, the bot needs each manager's LINE user ID. The bot
   does not read them from Cloudflare: copy them by hand into the `LINE_MENTIONS` secret, matched to
   FPL manager ids.

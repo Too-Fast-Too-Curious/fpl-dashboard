@@ -144,12 +144,12 @@ test("/botcoffeetable replies once with the coffee card", async (t) => {
   assert.ok(JSON.stringify(m).includes("/line/1.jpg"));
 });
 
-test("coffee cups count finished gameweeks only, most free cups first", () => {
+test("coffee cups count finished gameweeks only, best balance first", () => {
   const { gw, rows } = coffeeTable(league());
   assert.equal(gw, 3);
-  assert.deepEqual(rows.map((r) => [r.id, r.free, r.even, r.paid]), [
-    [1, 2, 0, 1], [2, 2, 0, 1], [3, 2, 0, 1], [6, 1, 0, 2], [7, 1, 0, 2], [8, 1, 0, 2],
-    [4, 0, 3, 0], [5, 0, 3, 0]]);
+  assert.deepEqual(rows.map((r) => [r.id, r.free, r.even, r.paid, r.balance]), [
+    [1, 2, 0, 1, 1], [2, 2, 0, 1, 1], [3, 2, 0, 1, 1], [4, 0, 3, 0, 0], [5, 0, 3, 0, 0],
+    [6, 1, 0, 2, -1], [7, 1, 0, 2, -1], [8, 1, 0, 2, -1]]);
 });
 
 test("a manager with no record for a gameweek counts as zero points", () => {
@@ -178,8 +178,11 @@ test("the coffee card lists everyone, has no zero-width bar, and works without a
   assert.ok(s.includes("Team 6, Team 7, Team 8 (จ่าย 2 แก้ว)"));
   const bars = m.contents.body.contents.slice(1, 9).map((r) => r.contents[1].contents[1].contents);
   assert.deepEqual(bars.map((b) => b.map((x) => x.flex)),
-    [[2, 1], [2, 1], [2, 1], [1, 2], [1, 2], [1, 2], [3], [3]]);
-  assert.match(m.altText, /GW1–3 · 1\. Team 1 2 แก้ว/);
+    [[2, 1], [2, 1], [2, 1], [3], [3], [1, 2], [1, 2], [1, 2]]);
+  const cups = m.contents.body.contents.slice(1, 9).map((r) => [r.contents[2].text, r.contents[2].color]);
+  assert.deepEqual([cups[0], cups[3], cups[7]],
+    [["☕ +1", "#16A34A"], ["☕ 0", "#6B7280"], ["☕ -1", "#DC2626"]]);
+  assert.match(m.altText, /GW1–3 · 1\. Team 1 \+1 แก้ว/);
   assert.ok(Buffer.byteLength(JSON.stringify(m.contents)) < 30000);
 });
 
