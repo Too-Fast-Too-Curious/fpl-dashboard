@@ -7,6 +7,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-31
+
 ### Added
 
 - Profile: a "View Recap 2026" button opens a swipeable year recap (GW1-GW18): coffee, best week, player
@@ -336,7 +338,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Root `data.json` (replaced by `data/league.json`).
 - `update.yml` and `pages.yml` workflows.
 
-[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.9.1...v1.10.0
 [1.9.1]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/Too-Fast-Too-Curious/fpl-dashboard/compare/v1.8.3...v1.9.0
