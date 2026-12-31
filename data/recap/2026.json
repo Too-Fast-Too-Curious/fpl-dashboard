@@ -1,0 +1,2375 @@
+{
+  "schema_version": 1,
+  "year": 2026,
+  "first_gw": 1,
+  "last_gw": 18,
+  "bot_first_gw": 2,
+  "bot_simulated_to": 16,
+  "max_net": 113,
+  "clubs": {
+    "ARS": [
+      "#EF0107",
+      "#FFFFFF"
+    ],
+    "AVL": [
+      "#670E36",
+      "#FFFFFF"
+    ],
+    "BHA": [
+      "#0057B8",
+      "#FFFFFF"
+    ],
+    "BOU": [
+      "#B50E12",
+      "#FFFFFF"
+    ],
+    "BRE": [
+      "#E30613",
+      "#FFFFFF"
+    ],
+    "CHE": [
+      "#034694",
+      "#FFFFFF"
+    ],
+    "CRY": [
+      "#1B458F",
+      "#FFFFFF"
+    ],
+    "EVE": [
+      "#003399",
+      "#FFFFFF"
+    ],
+    "FUL": [
+      "#FFFFFF",
+      "#111111"
+    ],
+    "HUL": [
+      "#F5A12D",
+      "#111111"
+    ],
+    "IPS": [
+      "#3A64A3",
+      "#FFFFFF"
+    ],
+    "LEE": [
+      "#FFFFFF",
+      "#1D428A"
+    ],
+    "LIV": [
+      "#C8102E",
+      "#FFFFFF"
+    ],
+    "MCI": [
+      "#6CABDD",
+      "#111111"
+    ],
+    "MUN": [
+      "#DA291C",
+      "#FFFFFF"
+    ],
+    "NEW": [
+      "#241F20",
+      "#FFFFFF"
+    ],
+    "NFO": [
+      "#DD0000",
+      "#FFFFFF"
+    ],
+    "TOT": [
+      "#FFFFFF",
+      "#132257"
+    ]
+  },
+  "managers": {
+    "4841479": {
+      "id": 4841479,
+      "team_name": "bhahol",
+      "player_name": "Napat Bhahol",
+      "points": 1186,
+      "weeks": [
+        {
+          "gw": 1,
+          "net": 54,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 2,
+          "net": 95,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 3,
+          "net": 61,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 4,
+          "net": 87,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 5,
+          "net": 58,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 6,
+          "net": 71,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 7,
+          "net": 78,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 8,
+          "net": 43,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 9,
+          "net": 81,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 10,
+          "net": 66,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 11,
+          "net": 29,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 12,
+          "net": 45,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 13,
+          "net": 46,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 14,
+          "net": 44,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 15,
+          "net": 71,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 16,
+          "net": 102,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 17,
+          "net": 64,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 18,
+          "net": 91,
+          "rank": 1,
+          "zone": "free"
+        }
+      ],
+      "free": 11,
+      "even": 4,
+      "paid": 3,
+      "firsts": 4,
+      "streak": {
+        "weeks": 7,
+        "from": 4,
+        "to": 10
+      },
+      "paid_streak": 2,
+      "average": 65.9,
+      "best_points": 102,
+      "best_gw": 16,
+      "worst_points": 29,
+      "worst_gw": 11,
+      "hits": 0,
+      "captain_points": 99,
+      "victim": {
+        "id": 2962757,
+        "wins": 14
+      },
+      "rival": {
+        "id": 2575232,
+        "wins": 10
+      },
+      "bot_wins": 9,
+      "bot_draws": 1,
+      "bot_losses": 7,
+      "bot_diff": 77,
+      "top": [
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 18,
+          "pts": 233
+        },
+        {
+          "name": "Groß",
+          "club": "BHA",
+          "weeks": 15,
+          "pts": 91
+        },
+        {
+          "name": "Vuskovic",
+          "club": "BHA",
+          "weeks": 15,
+          "pts": 87
+        },
+        {
+          "name": "De Cuyper",
+          "club": "BHA",
+          "weeks": 12,
+          "pts": 70
+        },
+        {
+          "name": "Rogers",
+          "club": "CHE",
+          "weeks": 12,
+          "pts": 63
+        }
+      ],
+      "captains": [
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 13
+        },
+        {
+          "name": "N.Jackson",
+          "club": "AVL",
+          "weeks": 2
+        },
+        {
+          "name": "Palmer",
+          "club": "CHE",
+          "weeks": 1
+        },
+        {
+          "name": "Saka",
+          "club": "ARS",
+          "weeks": 1
+        },
+        {
+          "name": "João Pedro",
+          "club": "CHE",
+          "weeks": 1
+        }
+      ],
+      "captains_more": 0,
+      "captains_used": 5,
+      "captain_best": {
+        "pts": 13,
+        "gws": [
+          2,
+          7,
+          16
+        ]
+      },
+      "missed": 149,
+      "bench_points": 230,
+      "bench_worst": {
+        "gw": 11,
+        "pts": 22,
+        "players": [
+          {
+            "name": "Tzolakis",
+            "club": "HUL",
+            "pts": 10
+          },
+          {
+            "name": "Belloumi",
+            "club": "HUL",
+            "pts": 7
+          },
+          {
+            "name": "Affengruber",
+            "club": "FUL",
+            "pts": 4
+          },
+          {
+            "name": "Gonzalo",
+            "club": "FUL",
+            "pts": 1
+          }
+        ]
+      },
+      "sold": null,
+      "transfers": 15,
+      "blanks": 31,
+      "flop": {
+        "name": "Calafiori",
+        "weeks": 4
+      },
+      "fan": {
+        "club": "BHA",
+        "picks": 44
+      },
+      "secret": {
+        "name": "Vuskovic",
+        "pts": 86
+      },
+      "cards": 21,
+      "place": 1,
+      "captain_place": 7,
+      "missed_most": true,
+      "near": {
+        "pts": 1,
+        "gw": 3
+      },
+      "own_club": "LIV",
+      "own_picks": 9,
+      "swing": 73,
+      "preyed_on": 0,
+      "titles": [
+        "free",
+        "armband",
+        "boss",
+        "cheater",
+        "addict"
+      ]
+    },
+    "2480809": {
+      "id": 2480809,
+      "team_name": "Mandalorian",
+      "player_name": "Torton Rachatawitoon",
+      "points": 1059,
+      "weeks": [
+        {
+          "gw": 1,
+          "net": 65,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 2,
+          "net": 75,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 3,
+          "net": 42,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 4,
+          "net": 70,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 5,
+          "net": 47,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 6,
+          "net": 68,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 7,
+          "net": 78,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 8,
+          "net": 52,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 9,
+          "net": 49,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 10,
+          "net": 52,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 11,
+          "net": 54,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 12,
+          "net": 67,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 13,
+          "net": 47,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 14,
+          "net": 38,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 15,
+          "net": 60,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 16,
+          "net": 94,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 17,
+          "net": 44,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 18,
+          "net": 57,
+          "rank": 5,
+          "zone": "even"
+        }
+      ],
+      "free": 7,
+      "even": 6,
+      "paid": 5,
+      "firsts": 2,
+      "streak": {
+        "weeks": 2,
+        "from": 7,
+        "to": 8
+      },
+      "paid_streak": 2,
+      "average": 58.8,
+      "best_points": 94,
+      "best_gw": 16,
+      "worst_points": 38,
+      "worst_gw": 14,
+      "hits": 12,
+      "captain_points": 115,
+      "victim": {
+        "id": 2962757,
+        "wins": 12
+      },
+      "rival": {
+        "id": 4841479,
+        "wins": 5
+      },
+      "bot_wins": 8,
+      "bot_draws": 1,
+      "bot_losses": 8,
+      "bot_diff": -61,
+      "top": [
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 10,
+          "pts": 103
+        },
+        {
+          "name": "Ødegaard",
+          "club": "ARS",
+          "weeks": 18,
+          "pts": 87
+        },
+        {
+          "name": "De Cuyper",
+          "club": "BHA",
+          "weeks": 13,
+          "pts": 81
+        },
+        {
+          "name": "Wirtz",
+          "club": "LIV",
+          "weeks": 7,
+          "pts": 67
+        },
+        {
+          "name": "Calafiori",
+          "club": "ARS",
+          "weeks": 14,
+          "pts": 66
+        }
+      ],
+      "captains": [
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 6
+        },
+        {
+          "name": "Wirtz",
+          "club": "LIV",
+          "weeks": 2
+        },
+        {
+          "name": "B.Fernandes",
+          "club": "MUN",
+          "weeks": 2
+        },
+        {
+          "name": "Calafiori",
+          "club": "ARS",
+          "weeks": 1
+        },
+        {
+          "name": "João Pedro",
+          "club": "CHE",
+          "weeks": 1
+        }
+      ],
+      "captains_more": 6,
+      "captains_used": 11,
+      "captain_best": {
+        "pts": 14,
+        "gws": [
+          11
+        ]
+      },
+      "missed": 113,
+      "bench_points": 235,
+      "bench_worst": {
+        "gw": 4,
+        "pts": 30,
+        "players": [
+          {
+            "name": "Bogle",
+            "club": "LEE",
+            "pts": 15
+          },
+          {
+            "name": "Tarkowski",
+            "club": "EVE",
+            "pts": 8
+          },
+          {
+            "name": "Scott",
+            "club": "BOU",
+            "pts": 4
+          },
+          {
+            "name": "Kelleher",
+            "club": "BRE",
+            "pts": 3
+          }
+        ]
+      },
+      "sold": {
+        "gw": 15,
+        "loss": 15,
+        "out": [
+          {
+            "name": "Manzambi",
+            "club": "AVL",
+            "pts": 11
+          },
+          {
+            "name": "Rogers",
+            "club": "CHE",
+            "pts": 10
+          }
+        ],
+        "in": [
+          {
+            "name": "Barnes",
+            "club": "NEW",
+            "pts": 3
+          },
+          {
+            "name": "B.Fernandes",
+            "club": "MUN",
+            "pts": 3
+          }
+        ]
+      },
+      "transfers": 18,
+      "blanks": 34,
+      "flop": {
+        "name": "Calafiori",
+        "weeks": 6
+      },
+      "fan": {
+        "club": "ARS",
+        "picks": 46
+      },
+      "secret": {
+        "name": "Ødegaard",
+        "pts": 25
+      },
+      "cards": 21,
+      "place": 2,
+      "captain_place": 3,
+      "missed_most": false,
+      "near": {
+        "pts": 1,
+        "gw": 6
+      },
+      "own_club": "MUN",
+      "own_picks": 9,
+      "swing": 56,
+      "preyed_on": 0,
+      "titles": [
+        "undecided",
+        "cheater",
+        "floating",
+        "sold"
+      ]
+    },
+    "7523204": {
+      "id": 7523204,
+      "team_name": "TreatMeAcoffeePlease",
+      "player_name": "Kevin Deboyd",
+      "points": 1055,
+      "weeks": [
+        {
+          "gw": 1,
+          "net": 59,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 2,
+          "net": 70,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 3,
+          "net": 73,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 4,
+          "net": 73,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 5,
+          "net": 37,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 6,
+          "net": 83,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 7,
+          "net": 64,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 8,
+          "net": 34,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 9,
+          "net": 65,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 10,
+          "net": 53,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 11,
+          "net": 50,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 12,
+          "net": 56,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 13,
+          "net": 68,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 14,
+          "net": 37,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 15,
+          "net": 44,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 16,
+          "net": 83,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 17,
+          "net": 48,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 18,
+          "net": 58,
+          "rank": 4,
+          "zone": "even"
+        }
+      ],
+      "free": 6,
+      "even": 5,
+      "paid": 7,
+      "firsts": 3,
+      "streak": {
+        "weeks": 3,
+        "from": 11,
+        "to": 13
+      },
+      "paid_streak": 2,
+      "average": 58.6,
+      "best_points": 83,
+      "best_gw": 6,
+      "worst_points": 34,
+      "worst_gw": 8,
+      "hits": 4,
+      "captain_points": 104,
+      "victim": {
+        "id": 8145626,
+        "wins": 12
+      },
+      "rival": {
+        "id": 4841479,
+        "wins": 6
+      },
+      "bot_wins": 5,
+      "bot_draws": 1,
+      "bot_losses": 11,
+      "bot_diff": -59,
+      "top": [
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 18,
+          "pts": 214
+        },
+        {
+          "name": "De Cuyper",
+          "club": "BHA",
+          "weeks": 14,
+          "pts": 85
+        },
+        {
+          "name": "Raya",
+          "club": "ARS",
+          "weeks": 14,
+          "pts": 68
+        },
+        {
+          "name": "Wirtz",
+          "club": "LIV",
+          "weeks": 8,
+          "pts": 68
+        },
+        {
+          "name": "Groß",
+          "club": "BHA",
+          "weeks": 13,
+          "pts": 61
+        }
+      ],
+      "captains": [
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 13
+        },
+        {
+          "name": "Isak",
+          "club": "LIV",
+          "weeks": 2
+        },
+        {
+          "name": "Wirtz",
+          "club": "LIV",
+          "weeks": 2
+        },
+        {
+          "name": "Havertz",
+          "club": "ARS",
+          "weeks": 1
+        }
+      ],
+      "captains_more": 0,
+      "captains_used": 4,
+      "captain_best": {
+        "pts": 13,
+        "gws": [
+          2,
+          7
+        ]
+      },
+      "missed": 108,
+      "bench_points": 173,
+      "bench_worst": {
+        "gw": 14,
+        "pts": 27,
+        "players": [
+          {
+            "name": "Tzolakis",
+            "club": "HUL",
+            "pts": 11
+          },
+          {
+            "name": "Egan",
+            "club": "HUL",
+            "pts": 8
+          },
+          {
+            "name": "Ajayi",
+            "club": "HUL",
+            "pts": 8
+          },
+          {
+            "name": "Gakpo",
+            "club": "LIV",
+            "pts": 0
+          }
+        ]
+      },
+      "sold": null,
+      "transfers": 16,
+      "blanks": 39,
+      "flop": {
+        "name": "Gvardiol",
+        "weeks": 6
+      },
+      "fan": {
+        "club": "MCI",
+        "picks": 45
+      },
+      "secret": {
+        "name": "Dunk",
+        "pts": 22
+      },
+      "cards": 20,
+      "place": 3,
+      "captain_place": 6,
+      "missed_most": false,
+      "near": {
+        "pts": 1,
+        "gw": 1
+      },
+      "own_club": "LIV",
+      "own_picks": 30,
+      "swing": 49,
+      "preyed_on": 0,
+      "titles": [
+        "calm",
+        "addict",
+        "almost",
+        "flop"
+      ]
+    },
+    "165116": {
+      "id": 165116,
+      "team_name": "Flamefox",
+      "player_name": "Flamefox Fox",
+      "points": 1043,
+      "weeks": [
+        {
+          "gw": 1,
+          "net": 58,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 2,
+          "net": 113,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 3,
+          "net": 60,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 4,
+          "net": 86,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 5,
+          "net": 44,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 6,
+          "net": 69,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 7,
+          "net": 50,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 8,
+          "net": 30,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 9,
+          "net": 42,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 10,
+          "net": 47,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 11,
+          "net": 33,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 12,
+          "net": 46,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 13,
+          "net": 36,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 14,
+          "net": 69,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 15,
+          "net": 59,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 16,
+          "net": 66,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 17,
+          "net": 70,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 18,
+          "net": 65,
+          "rank": 3,
+          "zone": "free"
+        }
+      ],
+      "free": 5,
+      "even": 6,
+      "paid": 7,
+      "firsts": 3,
+      "streak": {
+        "weeks": 2,
+        "from": 17,
+        "to": 18
+      },
+      "paid_streak": 4,
+      "average": 57.9,
+      "best_points": 113,
+      "best_gw": 2,
+      "worst_points": 30,
+      "worst_gw": 8,
+      "hits": 16,
+      "captain_points": 116,
+      "victim": {
+        "id": 2962757,
+        "wins": 12
+      },
+      "rival": {
+        "id": 4841479,
+        "wins": 6
+      },
+      "bot_wins": 7,
+      "bot_draws": 0,
+      "bot_losses": 10,
+      "bot_diff": -70,
+      "top": [
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 15,
+          "pts": 173
+        },
+        {
+          "name": "De Cuyper",
+          "club": "BHA",
+          "weeks": 14,
+          "pts": 87
+        },
+        {
+          "name": "Rogers",
+          "club": "CHE",
+          "weeks": 14,
+          "pts": 75
+        },
+        {
+          "name": "João Pedro",
+          "club": "CHE",
+          "weeks": 8,
+          "pts": 69
+        },
+        {
+          "name": "B.Fernandes",
+          "club": "MUN",
+          "weeks": 4,
+          "pts": 66
+        }
+      ],
+      "captains": [
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 10
+        },
+        {
+          "name": "Palmer",
+          "club": "CHE",
+          "weeks": 2
+        },
+        {
+          "name": "Wirtz",
+          "club": "LIV",
+          "weeks": 2
+        },
+        {
+          "name": "B.Fernandes",
+          "club": "MUN",
+          "weeks": 1
+        },
+        {
+          "name": "Saka",
+          "club": "ARS",
+          "weeks": 1
+        }
+      ],
+      "captains_more": 2,
+      "captains_used": 7,
+      "captain_best": {
+        "pts": 23,
+        "gws": [
+          2
+        ]
+      },
+      "missed": 116,
+      "bench_points": 205,
+      "bench_worst": {
+        "gw": 9,
+        "pts": 27,
+        "players": [
+          {
+            "name": "Verbruggen",
+            "club": "BHA",
+            "pts": 11
+          },
+          {
+            "name": "De Cuyper",
+            "club": "BHA",
+            "pts": 9
+          },
+          {
+            "name": "Calafiori",
+            "club": "ARS",
+            "pts": 6
+          },
+          {
+            "name": "Yalcouyé",
+            "club": "BHA",
+            "pts": 1
+          }
+        ]
+      },
+      "sold": null,
+      "transfers": 19,
+      "blanks": 42,
+      "flop": {
+        "name": "Davis",
+        "weeks": 9
+      },
+      "fan": {
+        "club": "CHE",
+        "picks": 37
+      },
+      "secret": {
+        "name": "Palmer",
+        "pts": 33
+      },
+      "cards": 23,
+      "place": 4,
+      "captain_place": 2,
+      "missed_most": false,
+      "near": {
+        "pts": 0,
+        "gw": 6
+      },
+      "own_club": "LIV",
+      "own_picks": 13,
+      "swing": 83,
+      "preyed_on": 1,
+      "titles": [
+        "record",
+        "rollercoaster",
+        "tiebreak",
+        "regular"
+      ]
+    },
+    "8145626": {
+      "id": 8145626,
+      "team_name": "PLa7MaKeR",
+      "player_name": "Natchanon Ruayruengrung",
+      "points": 1032,
+      "weeks": [
+        {
+          "gw": 1,
+          "net": 42,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 2,
+          "net": 108,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 3,
+          "net": 62,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 4,
+          "net": 65,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 5,
+          "net": 32,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 6,
+          "net": 69,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 7,
+          "net": 61,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 8,
+          "net": 38,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 9,
+          "net": 51,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 10,
+          "net": 62,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 11,
+          "net": 48,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 12,
+          "net": 55,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 13,
+          "net": 48,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 14,
+          "net": 37,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 15,
+          "net": 72,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 16,
+          "net": 84,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 17,
+          "net": 61,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 18,
+          "net": 37,
+          "rank": 8,
+          "zone": "pay"
+        }
+      ],
+      "free": 7,
+      "even": 6,
+      "paid": 5,
+      "firsts": 0,
+      "streak": {
+        "weeks": 2,
+        "from": 2,
+        "to": 3
+      },
+      "paid_streak": 2,
+      "average": 57.3,
+      "best_points": 108,
+      "best_gw": 2,
+      "worst_points": 32,
+      "worst_gw": 5,
+      "hits": 0,
+      "captain_points": 128,
+      "victim": {
+        "id": 2962757,
+        "wins": 13
+      },
+      "rival": {
+        "id": 4841479,
+        "wins": 6
+      },
+      "bot_wins": 6,
+      "bot_draws": 0,
+      "bot_losses": 11,
+      "bot_diff": -65,
+      "top": [
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 17,
+          "pts": 192
+        },
+        {
+          "name": "De Cuyper",
+          "club": "BHA",
+          "weeks": 14,
+          "pts": 93
+        },
+        {
+          "name": "Groß",
+          "club": "BHA",
+          "weeks": 11,
+          "pts": 61
+        },
+        {
+          "name": "Wirtz",
+          "club": "LIV",
+          "weeks": 7,
+          "pts": 60
+        },
+        {
+          "name": "B.Fernandes",
+          "club": "MUN",
+          "weeks": 4,
+          "pts": 54
+        }
+      ],
+      "captains": [
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 10
+        },
+        {
+          "name": "B.Fernandes",
+          "club": "MUN",
+          "weeks": 2
+        },
+        {
+          "name": "Wirtz",
+          "club": "LIV",
+          "weeks": 2
+        },
+        {
+          "name": "Ødegaard",
+          "club": "ARS",
+          "weeks": 1
+        },
+        {
+          "name": "Groß",
+          "club": "BHA",
+          "weeks": 1
+        }
+      ],
+      "captains_more": 2,
+      "captains_used": 7,
+      "captain_best": {
+        "pts": 23,
+        "gws": [
+          2
+        ]
+      },
+      "missed": 84,
+      "bench_points": 230,
+      "bench_worst": {
+        "gw": 15,
+        "pts": 26,
+        "players": [
+          {
+            "name": "Tzolakis",
+            "club": "HUL",
+            "pts": 10
+          },
+          {
+            "name": "Hill",
+            "club": "BOU",
+            "pts": 8
+          },
+          {
+            "name": "Bogle",
+            "club": "LEE",
+            "pts": 6
+          },
+          {
+            "name": "Tavernier",
+            "club": "BOU",
+            "pts": 2
+          }
+        ]
+      },
+      "sold": {
+        "gw": 16,
+        "loss": 16,
+        "out": [
+          {
+            "name": "Barnes",
+            "club": "NEW",
+            "pts": 18
+          },
+          {
+            "name": "Van Hecke",
+            "club": "TOT",
+            "pts": 3
+          }
+        ],
+        "in": [
+          {
+            "name": "Ødegaard",
+            "club": "ARS",
+            "pts": 2
+          },
+          {
+            "name": "Gabriel",
+            "club": "ARS",
+            "pts": 3
+          }
+        ]
+      },
+      "transfers": 16,
+      "blanks": 33,
+      "flop": {
+        "name": "Gvardiol",
+        "weeks": 4
+      },
+      "fan": {
+        "club": "BHA",
+        "picks": 32
+      },
+      "secret": {
+        "name": "Gabriel",
+        "pts": 26
+      },
+      "cards": 25,
+      "place": 5,
+      "captain_place": 1,
+      "missed_most": false,
+      "near": {
+        "pts": 1,
+        "gw": 12
+      },
+      "own_club": "MUN",
+      "own_picks": 10,
+      "swing": 76,
+      "preyed_on": 1,
+      "titles": [
+        "captain",
+        "cards",
+        "bridesmaid",
+        "thrifty"
+      ]
+    },
+    "2575232": {
+      "id": 2575232,
+      "team_name": "Narongrit's Team",
+      "player_name": "Narongrit Tuntivarachai",
+      "points": 1003,
+      "weeks": [
+        {
+          "gw": 1,
+          "net": 60,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 2,
+          "net": 69,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 3,
+          "net": 62,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 4,
+          "net": 50,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 5,
+          "net": 58,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 6,
+          "net": 56,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 7,
+          "net": 69,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 8,
+          "net": 53,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 9,
+          "net": 24,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 10,
+          "net": 66,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 11,
+          "net": 30,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 12,
+          "net": 32,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 13,
+          "net": 58,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 14,
+          "net": 38,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 15,
+          "net": 79,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 16,
+          "net": 66,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 17,
+          "net": 54,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 18,
+          "net": 79,
+          "rank": 2,
+          "zone": "free"
+        }
+      ],
+      "free": 9,
+      "even": 2,
+      "paid": 7,
+      "firsts": 2,
+      "streak": {
+        "weeks": 2,
+        "from": 7,
+        "to": 8
+      },
+      "paid_streak": 2,
+      "average": 55.7,
+      "best_points": 79,
+      "best_gw": 15,
+      "worst_points": 24,
+      "worst_gw": 9,
+      "hits": 24,
+      "captain_points": 105,
+      "victim": {
+        "id": 165116,
+        "wins": 10
+      },
+      "rival": {
+        "id": 2480809,
+        "wins": 8
+      },
+      "bot_wins": 5,
+      "bot_draws": 0,
+      "bot_losses": 12,
+      "bot_diff": -112,
+      "top": [
+        {
+          "name": "Isak",
+          "club": "LIV",
+          "weeks": 14,
+          "pts": 94
+        },
+        {
+          "name": "Wirtz",
+          "club": "LIV",
+          "weeks": 11,
+          "pts": 70
+        },
+        {
+          "name": "Barnes",
+          "club": "NEW",
+          "weeks": 11,
+          "pts": 64
+        },
+        {
+          "name": "Calafiori",
+          "club": "ARS",
+          "weeks": 12,
+          "pts": 57
+        },
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 5,
+          "pts": 57
+        }
+      ],
+      "captains": [
+        {
+          "name": "Isak",
+          "club": "LIV",
+          "weeks": 4
+        },
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 3
+        },
+        {
+          "name": "Palmer",
+          "club": "CHE",
+          "weeks": 2
+        },
+        {
+          "name": "Wirtz",
+          "club": "LIV",
+          "weeks": 2
+        },
+        {
+          "name": "Tzolis",
+          "club": "ARS",
+          "weeks": 1
+        }
+      ],
+      "captains_more": 6,
+      "captains_used": 11,
+      "captain_best": {
+        "pts": 14,
+        "gws": [
+          16
+        ]
+      },
+      "missed": 96,
+      "bench_points": 278,
+      "bench_worst": {
+        "gw": 16,
+        "pts": 40,
+        "players": [
+          {
+            "name": "Barnes",
+            "club": "NEW",
+            "pts": 18
+          },
+          {
+            "name": "Verbruggen",
+            "club": "BHA",
+            "pts": 8
+          },
+          {
+            "name": "Hall",
+            "club": "NEW",
+            "pts": 7
+          },
+          {
+            "name": "Bogle",
+            "club": "LEE",
+            "pts": 7
+          }
+        ]
+      },
+      "sold": {
+        "gw": 2,
+        "loss": 16,
+        "out": [
+          {
+            "name": "B.Fernandes",
+            "club": "MUN",
+            "pts": 23
+          }
+        ],
+        "in": [
+          {
+            "name": "Palmer",
+            "club": "CHE",
+            "pts": 7
+          }
+        ]
+      },
+      "transfers": 21,
+      "blanks": 37,
+      "flop": {
+        "name": "Calafiori",
+        "weeks": 4
+      },
+      "fan": {
+        "club": "LIV",
+        "picks": 35
+      },
+      "secret": {
+        "name": "Isak",
+        "pts": 36
+      },
+      "cards": 22,
+      "place": 6,
+      "captain_place": 5,
+      "missed_most": false,
+      "near": {
+        "pts": 2,
+        "gw": 14
+      },
+      "own_club": "LIV",
+      "own_picks": 35,
+      "swing": 55,
+      "preyed_on": 1,
+      "titles": [
+        "bench",
+        "hits",
+        "trader",
+        "undecided",
+        "loyal"
+      ]
+    },
+    "5082652": {
+      "id": 5082652,
+      "team_name": "Lanesra",
+      "player_name": "Aukrit Jitsangawong",
+      "points": 1002,
+      "weeks": [
+        {
+          "gw": 1,
+          "net": 55,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 2,
+          "net": 84,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 3,
+          "net": 48,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 4,
+          "net": 90,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 5,
+          "net": 37,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 6,
+          "net": 64,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 7,
+          "net": 42,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 8,
+          "net": 37,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 9,
+          "net": 50,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 10,
+          "net": 68,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 11,
+          "net": 22,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 12,
+          "net": 64,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 13,
+          "net": 46,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 14,
+          "net": 40,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 15,
+          "net": 80,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 16,
+          "net": 70,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 17,
+          "net": 57,
+          "rank": 4,
+          "zone": "even"
+        },
+        {
+          "gw": 18,
+          "net": 48,
+          "rank": 6,
+          "zone": "pay"
+        }
+      ],
+      "free": 5,
+      "even": 4,
+      "paid": 9,
+      "firsts": 2,
+      "streak": {
+        "weeks": 2,
+        "from": 14,
+        "to": 15
+      },
+      "paid_streak": 3,
+      "average": 55.7,
+      "best_points": 90,
+      "best_gw": 4,
+      "worst_points": 22,
+      "worst_gw": 11,
+      "hits": 12,
+      "captain_points": 107,
+      "victim": {
+        "id": 2962757,
+        "wins": 11
+      },
+      "rival": {
+        "id": 4841479,
+        "wins": 5
+      },
+      "bot_wins": 4,
+      "bot_draws": 1,
+      "bot_losses": 12,
+      "bot_diff": -108,
+      "top": [
+        {
+          "name": "N.Jackson",
+          "club": "AVL",
+          "weeks": 12,
+          "pts": 102
+        },
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 11,
+          "pts": 97
+        },
+        {
+          "name": "Raya",
+          "club": "ARS",
+          "weeks": 16,
+          "pts": 77
+        },
+        {
+          "name": "De Cuyper",
+          "club": "BHA",
+          "weeks": 12,
+          "pts": 64
+        },
+        {
+          "name": "Mbeumo",
+          "club": "MUN",
+          "weeks": 15,
+          "pts": 60
+        }
+      ],
+      "captains": [
+        {
+          "name": "João Pedro",
+          "club": "CHE",
+          "weeks": 4
+        },
+        {
+          "name": "Evanilson",
+          "club": "BOU",
+          "weeks": 4
+        },
+        {
+          "name": "N.Jackson",
+          "club": "AVL",
+          "weeks": 3
+        },
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 3
+        },
+        {
+          "name": "Saka",
+          "club": "ARS",
+          "weeks": 2
+        }
+      ],
+      "captains_more": 2,
+      "captains_used": 7,
+      "captain_best": {
+        "pts": 20,
+        "gws": [
+          15
+        ]
+      },
+      "missed": 109,
+      "bench_points": 134,
+      "bench_worst": {
+        "gw": 4,
+        "pts": 25,
+        "players": [
+          {
+            "name": "Emersonn",
+            "club": "IPS",
+            "pts": 12
+          },
+          {
+            "name": "Gvardiol",
+            "club": "MCI",
+            "pts": 11
+          },
+          {
+            "name": "Aina",
+            "club": "NFO",
+            "pts": 2
+          },
+          {
+            "name": "Dubravka",
+            "club": "TOT",
+            "pts": 0
+          }
+        ]
+      },
+      "sold": {
+        "gw": 3,
+        "loss": 8,
+        "out": [
+          {
+            "name": "Ødegaard",
+            "club": "ARS",
+            "pts": 10
+          }
+        ],
+        "in": [
+          {
+            "name": "Saka",
+            "club": "ARS",
+            "pts": 2
+          }
+        ]
+      },
+      "transfers": 18,
+      "blanks": 43,
+      "flop": {
+        "name": "Calafiori",
+        "weeks": 7
+      },
+      "fan": {
+        "club": "ARS",
+        "picks": 40
+      },
+      "secret": {
+        "name": "Gibbs-White",
+        "pts": 41
+      },
+      "cards": 21,
+      "place": 7,
+      "captain_place": 4,
+      "missed_most": false,
+      "near": {
+        "pts": 1,
+        "gw": 9
+      },
+      "own_club": "ARS",
+      "own_picks": 40,
+      "swing": 68,
+      "preyed_on": 0,
+      "titles": [
+        "cold",
+        "blanks",
+        "bot",
+        "loyal"
+      ]
+    },
+    "2962757": {
+      "id": 2962757,
+      "team_name": "BuyMeACoffee",
+      "player_name": "PK S",
+      "points": 969,
+      "weeks": [
+        {
+          "gw": 1,
+          "net": 68,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 2,
+          "net": 107,
+          "rank": 3,
+          "zone": "free"
+        },
+        {
+          "gw": 3,
+          "net": 37,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 4,
+          "net": 63,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 5,
+          "net": 42,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 6,
+          "net": 58,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 7,
+          "net": 50,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 8,
+          "net": 27,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 9,
+          "net": 44,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 10,
+          "net": 54,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 11,
+          "net": 31,
+          "rank": 5,
+          "zone": "even"
+        },
+        {
+          "gw": 12,
+          "net": 38,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 13,
+          "net": 41,
+          "rank": 7,
+          "zone": "pay"
+        },
+        {
+          "gw": 14,
+          "net": 36,
+          "rank": 8,
+          "zone": "pay"
+        },
+        {
+          "gw": 15,
+          "net": 81,
+          "rank": 1,
+          "zone": "free"
+        },
+        {
+          "gw": 16,
+          "net": 97,
+          "rank": 2,
+          "zone": "free"
+        },
+        {
+          "gw": 17,
+          "net": 52,
+          "rank": 6,
+          "zone": "pay"
+        },
+        {
+          "gw": 18,
+          "net": 43,
+          "rank": 7,
+          "zone": "pay"
+        }
+      ],
+      "free": 4,
+      "even": 3,
+      "paid": 11,
+      "firsts": 2,
+      "streak": {
+        "weeks": 2,
+        "from": 1,
+        "to": 2
+      },
+      "paid_streak": 4,
+      "average": 53.8,
+      "best_points": 107,
+      "best_gw": 2,
+      "worst_points": 27,
+      "worst_gw": 8,
+      "hits": 20,
+      "captain_points": 94,
+      "victim": {
+        "id": 2575232,
+        "wins": 9
+      },
+      "rival": {
+        "id": 4841479,
+        "wins": 4
+      },
+      "bot_wins": 4,
+      "bot_draws": 0,
+      "bot_losses": 13,
+      "bot_diff": -154,
+      "top": [
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 10,
+          "pts": 109
+        },
+        {
+          "name": "De Cuyper",
+          "club": "BHA",
+          "weeks": 16,
+          "pts": 100
+        },
+        {
+          "name": "João Pedro",
+          "club": "CHE",
+          "weeks": 7,
+          "pts": 66
+        },
+        {
+          "name": "B.Fernandes",
+          "club": "MUN",
+          "weeks": 3,
+          "pts": 52
+        },
+        {
+          "name": "Groß",
+          "club": "BHA",
+          "weeks": 11,
+          "pts": 50
+        }
+      ],
+      "captains": [
+        {
+          "name": "Haaland",
+          "club": "MCI",
+          "weeks": 8
+        },
+        {
+          "name": "João Pedro",
+          "club": "CHE",
+          "weeks": 4
+        },
+        {
+          "name": "B.Fernandes",
+          "club": "MUN",
+          "weeks": 2
+        },
+        {
+          "name": "Cherki",
+          "club": "MCI",
+          "weeks": 1
+        },
+        {
+          "name": "Kostoulas",
+          "club": "BHA",
+          "weeks": 1
+        }
+      ],
+      "captains_more": 2,
+      "captains_used": 7,
+      "captain_best": {
+        "pts": 23,
+        "gws": [
+          2
+        ]
+      },
+      "missed": 124,
+      "bench_points": 183,
+      "bench_worst": {
+        "gw": 3,
+        "pts": 25,
+        "players": [
+          {
+            "name": "Mitchell",
+            "club": "CRY",
+            "pts": 15
+          },
+          {
+            "name": "Pedro Porro",
+            "club": "TOT",
+            "pts": 7
+          },
+          {
+            "name": "Lammens",
+            "club": "MUN",
+            "pts": 2
+          },
+          {
+            "name": "Calvert-Lewin",
+            "club": "LEE",
+            "pts": 1
+          }
+        ]
+      },
+      "sold": {
+        "gw": 10,
+        "loss": 8,
+        "out": [
+          {
+            "name": "Ødegaard",
+            "club": "ARS",
+            "pts": 11
+          }
+        ],
+        "in": [
+          {
+            "name": "Tavernier",
+            "club": "BOU",
+            "pts": 3
+          }
+        ]
+      },
+      "transfers": 21,
+      "blanks": 40,
+      "flop": {
+        "name": "Calafiori",
+        "weeks": 7
+      },
+      "fan": {
+        "club": "BHA",
+        "picks": 34
+      },
+      "secret": {
+        "name": "Neto",
+        "pts": 27
+      },
+      "cards": 23,
+      "place": 8,
+      "captain_place": 8,
+      "missed_most": false,
+      "near": {
+        "pts": 4,
+        "gw": 14
+      },
+      "own_club": "LIV",
+      "own_picks": 12,
+      "swing": 80,
+      "preyed_on": 5,
+      "titles": [
+        "sponsor",
+        "prey",
+        "bot",
+        "trader",
+        "regular"
+      ]
+    }
+  }
+}
