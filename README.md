@@ -202,11 +202,10 @@ A small Cloudflare Worker, `fpl-line`, receives the LINE webhook. Its code is in
 - `/botcoffeetable` in the group: replies with each manager's season coffee balance (free minus paid)
   and the free, even and paid counts, from the published `data/league.json`. Finished gameweeks only,
   in the same order as the dashboard's Season tab.
-- `/botrecap26` in the group: a card with the manager's portrait, a title drawn at random and a button that
-  opens their 2026 recap on the site, from the published `data/recap/2026.json`. Alone it is the sender's own;
-  `/botrecap26 @someone` or `/botrecap26 <team name>` is someone else's, and the card says who asked. To know
-  people it needs the optional Worker secret `LINE_MENTIONS`, the same JSON as the repository secret; without
-  it only team names work. An asker who is not in it is shown by their LINE display name.
+- `/botrecap26` in the group: a carousel of the sender's own 2026 recap, ending with a title drawn at random.
+  It takes no input. The cards are pictures in `web/public/line/recap26/`, drawn from the site by
+  `web/scripts/recap-images.mjs`; a tap opens the recap on the site. To know who sent it, the Worker needs
+  the secret `LINE_MENTIONS`, the same JSON as the repository secret; people not in it are asked to be added.
 - ID collector: to tag people in the LINE group, the bot needs each manager's LINE user ID. The bot
   does not read them from Cloudflare: copy them by hand into the `LINE_MENTIONS` secret, matched to
   FPL manager ids.
