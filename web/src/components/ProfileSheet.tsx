@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useCallback, useId, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ChevronLeft,
@@ -10,6 +10,7 @@ import {
   Repeat,
   Ruler,
   Snowflake,
+  Sparkles,
   Trophy,
   Wallet,
   X,
@@ -19,6 +20,7 @@ import { useLocale, useT } from '../i18n/I18nProvider';
 import { formatNumber, formatSigned } from '../i18n/format';
 import { FORM_LETTER, type Zone } from '../lib/league';
 import type { BadgeKind, Profile, Profiles } from '../lib/profile';
+import { useRecap } from '../lib/recap';
 import { clubFor, type Supporters } from '../lib/supporters';
 import { useSheet } from '../lib/useSheet';
 import { useSwipe } from '../lib/useSwipe';
@@ -26,6 +28,9 @@ import { ManagerFull } from './ManagerIcon';
 import { ProfileShare } from './ProfileShare';
 import { zoneText } from './zones';
 import './profileSheet.css';
+import './recap.css';
+
+const RecapView = lazy(() => import('./RecapView').then((m) => ({ default: m.RecapView })));
 
 interface Props {
   profiles: Profiles;
@@ -60,6 +65,9 @@ export function ProfileSheet({ profiles, id, gw, supporters, onChange, onSquad, 
   const index = list.findIndex((p) => p.id === id);
   const go = (dir: 1 | -1) => onChange(list[(index + dir + list.length) % list.length]!.id);
   const swipe = useSwipe(go);
+  const recap = useRecap();
+  const [recapOpen, setRecapOpen] = useState(false);
+  const closeRecap = useCallback(() => setRecapOpen(false), []);
   const p = list[index];
   if (!p) return null;
   const club = clubFor(supporters, p.id);
@@ -116,6 +124,16 @@ export function ProfileSheet({ profiles, id, gw, supporters, onChange, onSquad, 
                   <span className="num">GW1–GW{upTo}</span>
                 </span>
               </div>
+              {recap?.managers[p.id] && (
+                <button type="button" className="rc-open" onClick={() => setRecapOpen(true)}>
+                  <Sparkles size={26} aria-hidden="true" />
+                  <span>
+                    <b>{t('recap.open', { year: recap.year })}</b>
+                    <small>{t('recap.open_sub')}</small>
+                  </span>
+                  <ChevronRight size={24} aria-hidden="true" />
+                </button>
+              )}
               {p.badges.length > 0 && (
                 <ul className="pf-badges" aria-label={t('profile.badges')}>
                   {p.badges.map((b) => {
@@ -162,6 +180,11 @@ export function ProfileSheet({ profiles, id, gw, supporters, onChange, onSquad, 
           </button>
         </footer>
       </div>
+      {recapOpen && recap && (
+        <Suspense fallback={null}>
+          <RecapView recap={recap} id={p.id} supporters={supporters} onClose={closeRecap} />
+        </Suspense>
+      )}
     </div>,
     document.body,
   );

@@ -7,6 +7,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Profile: a "View Recap 2026" button opens a swipeable year recap (GW1-GW18): coffee, best week, player
+  of the year, captains, bench, rivals, the bot, the worst sale and odd stats. The last card draws a title
+  at random from the ones that are true for that manager.
+- `data/recap/2026.json`, written once by `python3 -m fpl.recap`; later gameweeks do not change it.
+
 ## [1.10.0] - 2026-12-31
 
 ### Added
