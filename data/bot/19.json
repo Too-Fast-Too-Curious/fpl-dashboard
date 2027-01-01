@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2027-01-02T02:37:33+07:00",
+  "updated_at": "2027-01-02T03:04:29+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -113,7 +113,7 @@
       "away": 9,
       "home_score": null,
       "away_score": null,
-      "status": "pre",
+      "status": "live",
       "minutes": 0,
       "goals": [],
       "assists": [],

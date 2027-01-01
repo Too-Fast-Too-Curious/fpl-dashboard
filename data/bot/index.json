@@ -16,7 +16,7 @@
       "predicted": 66.3,
       "points": 0,
       "final": false,
-      "started": false,
+      "started": true,
       "simulated": false
     },
     {
@@ -191,7 +191,7 @@
         "predicted": 66.7,
         "points": 0,
         "final": false,
-        "started": false,
+        "started": true,
         "simulated": false,
         "folder": "a"
       },
@@ -383,7 +383,7 @@
         "predicted": 66.3,
         "points": 0,
         "final": false,
-        "started": false,
+        "started": true,
         "simulated": false,
         "folder": ""
       },
