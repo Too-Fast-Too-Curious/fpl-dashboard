@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2027-01-01T21:37:44+07:00",
+  "updated_at": "2027-01-02T00:07:45+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -255,6 +255,22 @@
       "st": {}
     },
     {
+      "el": 4,
+      "name": "Gabriel",
+      "team": 1,
+      "pos": 2,
+      "code": 226597,
+      "pts": 0,
+      "min": 0,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [],
+      "exp": [],
+      "st": {}
+    },
+    {
       "el": 15,
       "name": "Ødegaard",
       "team": 1,
@@ -267,40 +283,6 @@
       ],
       "captains": [],
       "bench": [],
-      "exp": [],
-      "st": {}
-    },
-    {
-      "el": 26,
-      "name": "Havertz",
-      "team": 1,
-      "pos": 4,
-      "code": 219847,
-      "pts": 0,
-      "min": 0,
-      "owners": [
-        0
-      ],
-      "captains": [],
-      "bench": [],
-      "exp": [],
-      "st": {}
-    },
-    {
-      "el": 109,
-      "name": "Verbruggen",
-      "team": 5,
-      "pos": 1,
-      "code": 489639,
-      "pts": 0,
-      "min": 0,
-      "owners": [
-        0
-      ],
-      "captains": [],
-      "bench": [
-        0
-      ],
       "exp": [],
       "st": {}
     },
@@ -319,6 +301,42 @@
         0
       ],
       "bench": [],
+      "exp": [],
+      "st": {}
+    },
+    {
+      "el": 167,
+      "name": "Delap",
+      "team": 18,
+      "pos": 4,
+      "code": 463034,
+      "pts": 0,
+      "min": 0,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [
+        0
+      ],
+      "exp": [],
+      "st": {}
+    },
+    {
+      "el": 300,
+      "name": "Walton",
+      "team": 12,
+      "pos": 1,
+      "code": 108813,
+      "pts": 0,
+      "min": 0,
+      "owners": [
+        0
+      ],
+      "captains": [],
+      "bench": [
+        0
+      ],
       "exp": [],
       "st": {}
     },
@@ -419,22 +437,6 @@
       "st": {}
     },
     {
-      "el": 533,
-      "name": "Mukiele",
-      "team": 20,
-      "pos": 2,
-      "code": 200834,
-      "pts": 0,
-      "min": 0,
-      "owners": [
-        0
-      ],
-      "captains": [],
-      "bench": [],
-      "exp": [],
-      "st": {}
-    },
-    {
       "el": 534,
       "name": "Hume",
       "team": 20,
@@ -464,9 +466,7 @@
         0
       ],
       "captains": [],
-      "bench": [
-        0
-      ],
+      "bench": [],
       "exp": [],
       "st": {}
     },
@@ -500,91 +500,91 @@
           "vc": false
         },
         {
-          "el": 362,
+          "el": 4,
           "pos": 2,
           "mult": 1,
           "c": false,
           "vc": false
         },
         {
-          "el": 334,
+          "el": 362,
           "pos": 3,
           "mult": 1,
           "c": false,
           "vc": false
         },
         {
-          "el": 533,
+          "el": 334,
           "pos": 4,
           "mult": 1,
           "c": false,
           "vc": false
         },
         {
-          "el": 124,
+          "el": 539,
           "pos": 5,
+          "mult": 1,
+          "c": false,
+          "vc": false
+        },
+        {
+          "el": 124,
+          "pos": 6,
           "mult": 2,
           "c": true,
           "vc": false
         },
         {
           "el": 366,
-          "pos": 6,
+          "pos": 7,
           "mult": 1,
           "c": false,
           "vc": true
         },
         {
           "el": 368,
-          "pos": 7,
-          "mult": 1,
-          "c": false,
-          "vc": false
-        },
-        {
-          "el": 15,
           "pos": 8,
           "mult": 1,
           "c": false,
           "vc": false
         },
         {
-          "el": 480,
+          "el": 15,
           "pos": 9,
           "mult": 1,
           "c": false,
           "vc": false
         },
         {
-          "el": 411,
+          "el": 480,
           "pos": 10,
           "mult": 1,
           "c": false,
           "vc": false
         },
         {
-          "el": 26,
+          "el": 411,
           "pos": 11,
           "mult": 1,
           "c": false,
           "vc": false
         },
         {
-          "el": 109,
+          "el": 300,
           "pos": 12,
           "mult": 0,
           "c": false,
           "vc": false
         },
         {
-          "el": 539,
+          "el": 534,
           "pos": 13,
           "mult": 0,
           "c": false,
           "vc": false
         },
         {
-          "el": 534,
+          "el": 167,
           "pos": 14,
           "mult": 0,
           "c": false,
@@ -628,27 +628,27 @@
   },
   "bot": {
     "model": "B",
-    "picked_at": "2027-01-01T21:37:44+07:00",
+    "picked_at": "2027-01-02T00:07:45+07:00",
     "deadline": "2027-01-01T18:30:00Z",
-    "formation": "3-5-2",
-    "cost": 998,
-    "predicted": 65.8,
+    "formation": "4-5-1",
+    "cost": 1000,
+    "predicted": 66.2,
     "odds": true,
     "xp": {
       "1": 4.3,
+      "4": 5.3,
       "362": 5.0,
       "334": 5.0,
-      "533": 4.5,
+      "539": 4.5,
       "124": 6.2,
       "366": 6.1,
-      "368": 6.0,
+      "368": 6.1,
       "15": 5.9,
       "480": 5.5,
       "411": 6.0,
-      "26": 5.0,
-      "109": 3.6,
-      "539": 4.5,
+      "300": 2.3,
       "534": 4.4,
+      "167": 4.1,
       "693": 3.8
     },
     "why": {
@@ -658,6 +658,15 @@
         "attack": -0.4,
         "defence": 0.5,
         "actions": 0.0,
+        "owned": 0.9,
+        "transfers": 0.0
+      },
+      "4": {
+        "base": 0.4,
+        "playing": 1.8,
+        "attack": 0.2,
+        "defence": 1.4,
+        "actions": 0.6,
         "owned": 0.9,
         "transfers": 0.0
       },
@@ -679,14 +688,14 @@
         "owned": 0.7,
         "transfers": 0.1
       },
-      "533": {
+      "539": {
         "base": 0.4,
-        "playing": 1.9,
+        "playing": 1.8,
         "attack": 0.3,
         "defence": 0.8,
-        "actions": 0.9,
-        "owned": 0.2,
-        "transfers": 0.0
+        "actions": 0.8,
+        "owned": 0.3,
+        "transfers": 0.1
       },
       "124": {
         "base": 0.6,
@@ -709,7 +718,7 @@
       "368": {
         "base": 0.6,
         "playing": 1.7,
-        "attack": 1.3,
+        "attack": 1.4,
         "defence": 0.7,
         "actions": 0.4,
         "owned": 1.2,
@@ -729,45 +738,27 @@
         "playing": 1.7,
         "attack": 1.5,
         "defence": 0.6,
-        "actions": 0.1,
-        "owned": 1.0,
+        "actions": 0.0,
+        "owned": 1.1,
         "transfers": 0.0
       },
       "411": {
         "base": 0.7,
-        "playing": 1.9,
+        "playing": 2.0,
         "attack": 1.7,
         "defence": -0.3,
         "actions": 0.0,
-        "owned": 2.0,
+        "owned": 1.9,
         "transfers": 0.0
       },
-      "26": {
-        "base": 0.7,
-        "playing": 1.6,
-        "attack": 2.0,
-        "defence": -0.1,
+      "300": {
+        "base": 0.1,
+        "playing": 3.3,
+        "attack": -0.1,
+        "defence": -1.1,
         "actions": 0.0,
-        "owned": 0.7,
-        "transfers": 0.1
-      },
-      "109": {
-        "base": 0.0,
-        "playing": 3.2,
-        "attack": -0.3,
-        "defence": -0.1,
-        "actions": 0.0,
-        "owned": 0.8,
+        "owned": 0.1,
         "transfers": 0.0
-      },
-      "539": {
-        "base": 0.4,
-        "playing": 1.8,
-        "attack": 0.3,
-        "defence": 0.8,
-        "actions": 0.8,
-        "owned": 0.3,
-        "transfers": 0.1
       },
       "534": {
         "base": 0.4,
@@ -778,31 +769,40 @@
         "owned": 0.4,
         "transfers": 0.1
       },
+      "167": {
+        "base": 0.7,
+        "playing": 1.8,
+        "attack": 1.2,
+        "defence": -0.2,
+        "actions": 0.0,
+        "owned": 0.4,
+        "transfers": 0.2
+      },
       "693": {
         "base": 0.7,
         "playing": 1.7,
         "attack": 1.5,
-        "defence": -0.2,
+        "defence": -0.3,
         "actions": 0.0,
         "owned": 0.0,
-        "transfers": 0.1
+        "transfers": 0.2
       }
     },
     "costs": {
       "1": 62,
+      "4": 84,
       "362": 54,
       "334": 56,
-      "533": 53,
+      "539": 39,
       "124": 64,
       "366": 81,
       "368": 69,
       "15": 69,
       "480": 79,
       "411": 159,
-      "26": 76,
-      "109": 50,
-      "539": 39,
+      "300": 44,
       "534": 42,
+      "167": 53,
       "693": 45
     },
     "matches": {
