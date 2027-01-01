@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2027-01-02T04:55:43+07:00",
+  "updated_at": "2027-01-02T05:01:42+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -113,7 +113,7 @@
       "away": 9,
       "home_score": 3,
       "away_score": 1,
-      "status": "live",
+      "status": "ft_provisional",
       "minutes": 90,
       "goals": [
         [
@@ -476,9 +476,9 @@
       ],
       "st": {
         "bps": 14,
-        "defensive_contribution": 8,
+        "defensive_contribution": 9,
         "expected_assists": 0.02,
-        "expected_goals_conceded": 0.68
+        "expected_goals_conceded": 0.71
       }
     },
     {
@@ -821,7 +821,7 @@
     }
   },
   "live": {
-    "finished_fixtures": 0,
+    "finished_fixtures": 1,
     "total_fixtures": 10,
     "provisional": true,
     "standings": [
