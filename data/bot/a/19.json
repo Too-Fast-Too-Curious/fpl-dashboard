@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2027-01-01T06:07:42+07:00",
+  "updated_at": "2027-01-01T21:37:44+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -471,11 +471,11 @@
       "st": {}
     },
     {
-      "el": 598,
-      "name": "Elvedi",
-      "team": 13,
+      "el": 539,
+      "name": "O'Nien",
+      "team": 20,
       "pos": 2,
-      "code": 173774,
+      "code": 167512,
       "pts": 0,
       "min": 0,
       "owners": [
@@ -591,7 +591,7 @@
           "vc": false
         },
         {
-          "el": 598,
+          "el": 539,
           "pos": 15,
           "mult": 0,
           "c": false,
@@ -628,28 +628,28 @@
   },
   "bot": {
     "model": "A",
-    "picked_at": "2027-01-01T06:07:42+07:00",
+    "picked_at": "2027-01-01T21:37:44+07:00",
     "deadline": "2027-01-01T18:30:00Z",
     "formation": "3-5-2",
-    "cost": 998,
-    "predicted": 66.2,
+    "cost": 994,
+    "predicted": 66.5,
     "odds": false,
     "xp": {
       "1": 4.3,
       "115": 5.3,
-      "330": 4.3,
-      "9": 4.2,
+      "330": 4.4,
+      "9": 4.3,
       "124": 6.8,
       "366": 6.0,
-      "480": 5.8,
+      "480": 5.9,
       "15": 5.8,
       "368": 5.6,
       "411": 6.1,
       "346": 5.2,
-      "109": 3.8,
-      "167": 4.1,
-      "534": 4.0,
-      "598": 3.9
+      "109": 3.7,
+      "167": 4.2,
+      "534": 4.1,
+      "539": 3.6
     },
     "why": {
       "1": {
@@ -677,7 +677,7 @@
         "defence": -1.6,
         "actions": 0.0,
         "owned": 0.7,
-        "transfers": 0.0
+        "transfers": 0.1
       },
       "9": {
         "base": 0.5,
@@ -686,7 +686,7 @@
         "defence": -1.2,
         "actions": 0.0,
         "owned": 0.2,
-        "transfers": 0.5
+        "transfers": 0.6
       },
       "124": {
         "base": 0.6,
@@ -700,16 +700,16 @@
       "366": {
         "base": 0.6,
         "playing": 1.9,
-        "attack": 1.8,
+        "attack": 1.7,
         "defence": 0.1,
         "actions": 0.0,
-        "owned": 1.5,
+        "owned": 1.6,
         "transfers": 0.1
       },
       "480": {
         "base": 0.6,
         "playing": 2.1,
-        "attack": 2.1,
+        "attack": 2.2,
         "defence": 0.1,
         "actions": 0.0,
         "owned": 0.9,
@@ -719,10 +719,10 @@
         "base": 0.6,
         "playing": 2.1,
         "attack": 1.6,
-        "defence": 0.3,
+        "defence": 0.2,
         "actions": 0.0,
         "owned": 1.2,
-        "transfers": 0.0
+        "transfers": 0.1
       },
       "368": {
         "base": 0.6,
@@ -745,15 +745,15 @@
       "346": {
         "base": 0.7,
         "playing": 2.6,
-        "attack": 0.8,
+        "attack": 0.7,
         "defence": -0.4,
         "actions": 0.0,
-        "owned": 1.4,
+        "owned": 1.5,
         "transfers": 0.1
       },
       "109": {
         "base": 0.0,
-        "playing": 2.7,
+        "playing": 2.6,
         "attack": 0.0,
         "defence": 0.1,
         "actions": 0.0,
@@ -767,7 +767,7 @@
         "defence": -0.4,
         "actions": 0.0,
         "owned": 0.4,
-        "transfers": 0.2
+        "transfers": 0.3
       },
       "534": {
         "base": 0.5,
@@ -776,25 +776,25 @@
         "defence": -2.0,
         "actions": 0.0,
         "owned": 0.4,
-        "transfers": 0.1
+        "transfers": 0.2
       },
-      "598": {
+      "539": {
         "base": 0.5,
-        "playing": 3.8,
-        "attack": 0.4,
-        "defence": -1.7,
+        "playing": 4.1,
+        "attack": 0.6,
+        "defence": -2.0,
         "actions": 0.0,
         "owned": 0.3,
-        "transfers": 0.6
+        "transfers": 0.1
       }
     },
     "costs": {
       "1": 62,
       "115": 59,
-      "330": 49,
+      "330": 50,
       "9": 52,
       "124": 64,
-      "366": 80,
+      "366": 81,
       "480": 79,
       "15": 69,
       "368": 69,
@@ -803,7 +803,7 @@
       "109": 50,
       "167": 53,
       "534": 42,
-      "598": 45
+      "539": 39
     }
   }
 }
