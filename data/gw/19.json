@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2027-01-02T03:52:50+07:00",
+  "updated_at": "2027-01-02T04:07:46+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -114,7 +114,7 @@
       "home_score": 3,
       "away_score": 0,
       "status": "live",
-      "minutes": 45,
+      "minutes": 46,
       "goals": [
         [
           336,
@@ -1097,7 +1097,7 @@
       "pos": 2,
       "code": 17761,
       "pts": 0,
-      "min": 45,
+      "min": 46,
       "owners": [
         2962757
       ],
@@ -1109,7 +1109,7 @@
           "s": [
             [
               "minutes",
-              45,
+              46,
               1
             ],
             [
@@ -1123,7 +1123,7 @@
       "st": {
         "bps": -8,
         "defensive_contribution": 3,
-        "expected_goals_conceded": 1.73
+        "expected_goals_conceded": 1.72
       }
     },
     {
@@ -1283,7 +1283,7 @@
       "pos": 2,
       "code": 226182,
       "pts": 4,
-      "min": 45,
+      "min": 46,
       "owners": [
         2480809,
         2575232,
@@ -1300,7 +1300,7 @@
           "s": [
             [
               "minutes",
-              45,
+              46,
               1
             ],
             [
@@ -1326,7 +1326,7 @@
       "pos": 2,
       "code": 522047,
       "pts": 1,
-      "min": 45,
+      "min": 46,
       "owners": [
         4841479,
         5082652
@@ -1339,7 +1339,7 @@
           "s": [
             [
               "minutes",
-              45,
+              46,
               1
             ]
           ]
@@ -1359,7 +1359,7 @@
       "pos": 4,
       "code": 177815,
       "pts": 11,
-      "min": 45,
+      "min": 46,
       "owners": [
         2480809,
         2575232,
@@ -1376,7 +1376,7 @@
           "s": [
             [
               "minutes",
-              45,
+              46,
               1
             ],
             [
@@ -1400,7 +1400,7 @@
       "st": {
         "bps": 37,
         "defensive_contribution": 2,
-        "expected_goals": 1.27,
+        "expected_goals": 1.25,
         "expected_assists": 0.01,
         "expected_goals_conceded": 0.18
       }
