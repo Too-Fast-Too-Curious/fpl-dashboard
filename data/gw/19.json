@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2027-01-02T04:45:11+07:00",
+  "updated_at": "2027-01-02T04:50:15+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -114,7 +114,7 @@
       "home_score": 3,
       "away_score": 1,
       "status": "live",
-      "minutes": 83,
+      "minutes": 89,
       "goals": [
         [
           336,
@@ -1101,7 +1101,7 @@
       "pos": 2,
       "code": 17761,
       "pts": 1,
-      "min": 83,
+      "min": 89,
       "owners": [
         2962757
       ],
@@ -1113,7 +1113,7 @@
           "s": [
             [
               "minutes",
-              83,
+              89,
               2
             ],
             [
@@ -1125,10 +1125,10 @@
         }
       ],
       "st": {
-        "bps": -2,
-        "defensive_contribution": 6,
+        "bps": 1,
+        "defensive_contribution": 7,
         "expected_assists": 0.03,
-        "expected_goals_conceded": 2.37
+        "expected_goals_conceded": 2.41
       }
     },
     {
@@ -1288,7 +1288,7 @@
       "pos": 2,
       "code": 226182,
       "pts": 4,
-      "min": 83,
+      "min": 89,
       "owners": [
         2480809,
         2575232,
@@ -1305,7 +1305,7 @@
           "s": [
             [
               "minutes",
-              83,
+              89,
               2
             ],
             [
@@ -1322,7 +1322,7 @@
         }
       ],
       "st": {
-        "bps": 16,
+        "bps": 20,
         "defensive_contribution": 8,
         "expected_goals": 0.08,
         "expected_assists": 0.09,
@@ -1336,7 +1336,7 @@
       "pos": 2,
       "code": 522047,
       "pts": 2,
-      "min": 83,
+      "min": 89,
       "owners": [
         4841479,
         5082652
@@ -1349,7 +1349,7 @@
           "s": [
             [
               "minutes",
-              83,
+              89,
               2
             ]
           ]
@@ -1369,7 +1369,7 @@
       "pos": 4,
       "code": 177815,
       "pts": 12,
-      "min": 83,
+      "min": 89,
       "owners": [
         2480809,
         2575232,
@@ -1386,7 +1386,7 @@
           "s": [
             [
               "minutes",
-              83,
+              89,
               2
             ],
             [
