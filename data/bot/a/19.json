@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2027-01-02T03:04:29+07:00",
+  "updated_at": "2027-01-02T03:09:38+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -111,10 +111,10 @@
       "ko": "2027-01-01T20:00:00Z",
       "home": 13,
       "away": 9,
-      "home_score": null,
-      "away_score": null,
+      "home_score": 0,
+      "away_score": 0,
       "status": "live",
-      "minutes": 0,
+      "minutes": 8,
       "goals": [],
       "assists": [],
       "bonus": []
@@ -439,8 +439,8 @@
       "team": 13,
       "pos": 2,
       "code": 226182,
-      "pts": 0,
-      "min": 0,
+      "pts": 1,
+      "min": 7,
       "owners": [
         0
       ],
@@ -452,13 +452,16 @@
           "s": [
             [
               "minutes",
-              0,
-              0
+              7,
+              1
             ]
           ]
         }
       ],
-      "st": {}
+      "st": {
+        "bps": 3,
+        "defensive_contribution": 1
+      }
     },
     {
       "el": 346,
@@ -466,8 +469,8 @@
       "team": 13,
       "pos": 4,
       "code": 177815,
-      "pts": 0,
-      "min": 0,
+      "pts": 1,
+      "min": 7,
       "owners": [
         0
       ],
@@ -479,13 +482,16 @@
           "s": [
             [
               "minutes",
-              0,
-              0
+              7,
+              1
             ]
           ]
         }
       ],
-      "st": {}
+      "st": {
+        "bps": 3,
+        "defensive_contribution": 1
+      }
     },
     {
       "el": 366,
@@ -779,9 +785,9 @@
     "standings": [
       {
         "id": 0,
-        "raw": 0,
+        "raw": 2,
         "hit": 0,
-        "net": 0,
+        "net": 2,
         "captain_points": 0,
         "tb": [
           0,
