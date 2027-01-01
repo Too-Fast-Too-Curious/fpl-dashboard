@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2027-01-02T04:13:07+07:00",
+  "updated_at": "2027-01-02T04:18:33+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -114,7 +114,7 @@
       "home_score": 3,
       "away_score": 0,
       "status": "live",
-      "minutes": 52,
+      "minutes": 56,
       "goals": [
         [
           336,
@@ -452,7 +452,7 @@
       "pos": 2,
       "code": 522047,
       "pts": 1,
-      "min": 52,
+      "min": 57,
       "owners": [
         0
       ],
@@ -464,14 +464,14 @@
           "s": [
             [
               "minutes",
-              52,
+              57,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 16,
+        "bps": 14,
         "defensive_contribution": 5,
         "expected_assists": 0.01,
         "expected_goals_conceded": 0.18
