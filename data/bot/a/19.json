@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2027-01-02T04:34:25+07:00",
+  "updated_at": "2027-01-02T04:39:52+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -114,7 +114,7 @@
       "home_score": 3,
       "away_score": 0,
       "status": "live",
-      "minutes": 72,
+      "minutes": 78,
       "goals": [
         [
           336,
@@ -490,8 +490,8 @@
       "team": 13,
       "pos": 2,
       "code": 226182,
-      "pts": 11,
-      "min": 72,
+      "pts": 10,
+      "min": 78,
       "owners": [
         0
       ],
@@ -503,7 +503,7 @@
           "s": [
             [
               "minutes",
-              72,
+              78,
               2
             ],
             [
@@ -517,6 +517,11 @@
               4
             ],
             [
+              "yellow_cards",
+              1,
+              -1
+            ],
+            [
               "bonus",
               2,
               2
@@ -525,11 +530,11 @@
         }
       ],
       "st": {
-        "bps": 33,
-        "defensive_contribution": 7,
-        "expected_goals": 0.04,
+        "bps": 31,
+        "defensive_contribution": 8,
+        "expected_goals": 0.08,
         "expected_assists": 0.09,
-        "expected_goals_conceded": 0.52
+        "expected_goals_conceded": 0.63
       }
     },
     {
@@ -539,7 +544,7 @@
       "pos": 4,
       "code": 177815,
       "pts": 12,
-      "min": 72,
+      "min": 78,
       "owners": [
         0
       ],
@@ -551,7 +556,7 @@
           "s": [
             [
               "minutes",
-              72,
+              78,
               2
             ],
             [
@@ -577,7 +582,7 @@
         "defensive_contribution": 4,
         "expected_goals": 1.31,
         "expected_assists": 0.01,
-        "expected_goals_conceded": 0.52
+        "expected_goals_conceded": 0.63
       }
     },
     {
@@ -872,9 +877,9 @@
     "standings": [
       {
         "id": 0,
-        "raw": 23,
+        "raw": 22,
         "hit": 0,
-        "net": 23,
+        "net": 22,
         "captain_points": 0,
         "tb": [
           0,
