@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2027-01-02T03:47:44+07:00",
+  "updated_at": "2027-01-02T03:52:50+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -130,6 +130,10 @@
         ]
       ],
       "assists": [
+        [
+          330,
+          1
+        ],
         [
           345,
           1
@@ -447,7 +451,7 @@
       "team": 13,
       "pos": 2,
       "code": 522047,
-      "pts": 2,
+      "pts": 1,
       "min": 45,
       "owners": [
         0
@@ -461,11 +465,6 @@
             [
               "minutes",
               45,
-              1
-            ],
-            [
-              "bonus",
-              1,
               1
             ]
           ]
@@ -824,9 +823,9 @@
     "standings": [
       {
         "id": 0,
-        "raw": 2,
+        "raw": 1,
         "hit": 0,
-        "net": 2,
+        "net": 1,
         "captain_points": 0,
         "tb": [
           0,
