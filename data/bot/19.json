@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2027-01-02T21:09:54+07:00",
+  "updated_at": "2027-01-02T21:15:15+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -167,10 +167,10 @@
       "ko": "2027-01-02T12:30:00Z",
       "home": 5,
       "away": 16,
-      "home_score": 3,
+      "home_score": 4,
       "away_score": 2,
       "status": "live",
-      "minutes": 80,
+      "minutes": 86,
       "goals": [
         [
           115,
@@ -178,6 +178,10 @@
         ],
         [
           123,
+          1
+        ],
+        [
+          124,
           1
         ],
         [
@@ -192,6 +196,10 @@
       "assists": [
         [
           113,
+          1
+        ],
+        [
+          115,
           1
         ],
         [
@@ -217,12 +225,12 @@
           3
         ],
         [
-          427,
+          124,
           2
         ],
         [
-          415,
-          1
+          427,
+          2
         ]
       ]
     },
@@ -419,8 +427,8 @@
       "team": 5,
       "pos": 3,
       "code": 60307,
-      "pts": 2,
-      "min": 80,
+      "pts": 9,
+      "min": 86,
       "owners": [
         0
       ],
@@ -434,16 +442,27 @@
           "s": [
             [
               "minutes",
-              80,
+              86,
+              2
+            ],
+            [
+              "goals_scored",
+              1,
+              5
+            ],
+            [
+              "bonus",
+              2,
               2
             ]
           ]
         }
       ],
       "st": {
-        "bps": 13,
+        "bps": 33,
         "defensive_contribution": 2,
-        "expected_assists": 0.55,
+        "expected_goals": 0.1,
+        "expected_assists": 0.56,
         "expected_goals_conceded": 1.32
       }
     },
@@ -883,14 +902,14 @@
     "standings": [
       {
         "id": 0,
-        "raw": 6,
+        "raw": 20,
         "hit": 0,
-        "net": 6,
-        "captain_points": 4,
+        "net": 20,
+        "captain_points": 18,
         "tb": [
-          2,
+          9,
           0,
-          0
+          1
         ]
       }
     ]
