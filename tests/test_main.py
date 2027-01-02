@@ -531,6 +531,28 @@ class MainTest(unittest.TestCase):
         for user in users.values():
             self.assertNotIn(user, out.getvalue() + str(logged) + files)
 
+    def test_logs_managers_missing_from_line_mentions(self):
+        self.seed_state(last_notified=14)
+        api = FakeApi(finished_events={15}, fixtures_state="all_done")
+        self.run_main(api, FakeLine())  # writes league.json
+        league = json.loads((self.root / "data" / "league.json").read_text(encoding="utf-8"))
+        managers, total = league["managers"], len(league["managers"])
+        users = {str(m["id"]): "U%032x" % m["id"] for m in managers}
+        missing = managers[0]
+        partial = {k: v for k, v in users.items() if k != str(missing["id"])}
+        for mapping, expected in (
+                (users, "%d/%d managers mapped; missing: none" % (total, total)),
+                (partial, "%d/%d managers mapped; missing: %s\n" % (
+                    total - 1, total, missing["team_name"]))):
+            line = FakeLine()
+            out = self.run_main(api, line, env=dict(
+                self.env, LINE_MENTIONS=json.dumps(mapping)))
+            self.assertIn("LINE_MENTIONS: " + expected, out)
+            self.assertEqual(line.pushed, [])  # the check itself never sends
+            for user in users.values():
+                self.assertNotIn(user, out)
+        self.assertNotIn("managers mapped", self.run_main(api, FakeLine()))  # tagging off
+
     def test_quota_tight_skips_live_keeps_final(self):
         self.seed_state(last_notified=13)
         line = FakeLine(quota=Quota(limit=200, used=145, members=10))

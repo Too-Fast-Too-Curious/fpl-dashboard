@@ -189,7 +189,8 @@ line teases; in the final message, only the top 3, who are asked to choose a cof
 manager ids to LINE user ids, for example `{"1234567": "U<32 hex characters>"}`. People who are not
 in it are shown by team name only. The ids must come from the same LINE provider as the bot. They
 are personal data: keep them in the secret only. If LINE rejects the tags with HTTP 400, the
-message is sent again without them. To turn tagging off, delete the secret.
+message is sent again without them. Each bot run logs how many managers are mapped and the team names
+that are missing, never the LINE IDs. To turn tagging off, delete the secret.
 
 ### LINE Worker (`/botpick`, `/botcoffeetable`, `/botrecap26` and ID collector)
 
