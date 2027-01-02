@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2027-01-02T19:34:46+07:00",
+  "updated_at": "2027-01-02T19:39:59+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -170,7 +170,7 @@
       "home_score": 0,
       "away_score": 0,
       "status": "live",
-      "minutes": 3,
+      "minutes": 6,
       "goals": [],
       "assists": [],
       "bonus": []
@@ -776,7 +776,7 @@
       "pos": 1,
       "code": 489639,
       "pts": 1,
-      "min": 3,
+      "min": 9,
       "owners": [
         165116,
         2575232,
@@ -796,7 +796,7 @@
           "s": [
             [
               "minutes",
-              3,
+              9,
               1
             ]
           ]
@@ -804,7 +804,7 @@
       ],
       "st": {
         "bps": 3,
-        "expected_goals_conceded": 0.08
+        "expected_goals_conceded": 0.11
       }
     },
     {
@@ -842,8 +842,8 @@
       "team": 5,
       "pos": 2,
       "code": 465730,
-      "pts": 1,
-      "min": 3,
+      "pts": 7,
+      "min": 9,
       "owners": [
         165116,
         2480809,
@@ -862,16 +862,21 @@
           "s": [
             [
               "minutes",
-              3,
+              9,
               1
+            ],
+            [
+              "goals_scored",
+              1,
+              6
             ]
           ]
         }
       ],
       "st": {
-        "bps": 2,
+        "bps": 19,
         "expected_goals": 0.07,
-        "expected_goals_conceded": 0.08
+        "expected_goals_conceded": 0.11
       }
     },
     {
@@ -881,7 +886,7 @@
       "pos": 3,
       "code": 532529,
       "pts": 1,
-      "min": 3,
+      "min": 9,
       "owners": [],
       "captains": [],
       "bench": [],
@@ -891,7 +896,7 @@
           "s": [
             [
               "minutes",
-              3,
+              9,
               1
             ]
           ]
@@ -899,7 +904,7 @@
       ],
       "st": {
         "bps": 3,
-        "expected_goals_conceded": 0.08
+        "expected_goals_conceded": 0.11
       }
     },
     {
@@ -909,7 +914,7 @@
       "pos": 3,
       "code": 60307,
       "pts": 1,
-      "min": 3,
+      "min": 9,
       "owners": [
         2480809,
         2575232,
@@ -926,7 +931,7 @@
           "s": [
             [
               "minutes",
-              3,
+              9,
               1
             ]
           ]
@@ -934,7 +939,7 @@
       ],
       "st": {
         "bps": 3,
-        "expected_goals_conceded": 0.08
+        "expected_goals_conceded": 0.11
       }
     },
     {
@@ -944,7 +949,7 @@
       "pos": 3,
       "code": 514254,
       "pts": 1,
-      "min": 3,
+      "min": 9,
       "owners": [
         165116
       ],
@@ -958,15 +963,17 @@
           "s": [
             [
               "minutes",
-              3,
+              9,
               1
             ]
           ]
         }
       ],
       "st": {
-        "bps": 3,
-        "expected_goals_conceded": 0.08
+        "bps": 2,
+        "expected_goals": 0.05,
+        "expected_assists": 0.02,
+        "expected_goals_conceded": 0.11
       }
     },
     {
@@ -1652,7 +1659,7 @@
       "pos": 3,
       "code": 141746,
       "pts": 1,
-      "min": 3,
+      "min": 9,
       "owners": [
         2575232
       ],
@@ -1664,7 +1671,7 @@
           "s": [
             [
               "minutes",
-              3,
+              9,
               1
             ]
           ]
@@ -1672,7 +1679,8 @@
       ],
       "st": {
         "bps": 3,
-        "expected_goals_conceded": 0.07
+        "defensive_contribution": 1,
+        "expected_goals_conceded": 0.12
       }
     },
     {
@@ -1772,7 +1780,7 @@
       "pos": 2,
       "code": 610799,
       "pts": 1,
-      "min": 3,
+      "min": 9,
       "owners": [
         4841479
       ],
@@ -1786,7 +1794,7 @@
           "s": [
             [
               "minutes",
-              3,
+              9,
               1
             ]
           ]
@@ -1794,7 +1802,7 @@
       ],
       "st": {
         "bps": 3,
-        "expected_goals_conceded": 0.08
+        "expected_goals_conceded": 0.11
       }
     },
     {
@@ -2854,98 +2862,98 @@
     "standings": [
       {
         "id": 2575232,
-        "raw": 19,
+        "raw": 25,
         "hit": 0,
-        "net": 19,
+        "net": 25,
         "captain_points": 0,
         "tb": [
           0,
           1,
-          1
+          2
         ]
       },
       {
         "id": 8145626,
-        "raw": 18,
+        "raw": 24,
         "hit": 0,
-        "net": 18,
+        "net": 24,
         "captain_points": 0,
         "tb": [
           0,
           12,
-          1
+          2
         ]
       },
       {
         "id": 4841479,
-        "raw": 16,
+        "raw": 22,
         "hit": 0,
-        "net": 16,
+        "net": 22,
         "captain_points": 0,
         "tb": [
           0,
           0,
-          1
+          2
         ]
       },
       {
         "id": 5082652,
-        "raw": 15,
+        "raw": 21,
         "hit": 0,
-        "net": 15,
+        "net": 21,
         "captain_points": 0,
         "tb": [
           0,
           12,
-          1
+          2
         ]
       },
       {
         "id": 2962757,
-        "raw": 15,
+        "raw": 21,
         "hit": 0,
-        "net": 15,
+        "net": 21,
         "captain_points": 0,
         "tb": [
           0,
           0,
-          1
+          2
         ]
       },
       {
         "id": 2480809,
-        "raw": 18,
+        "raw": 24,
         "hit": 4,
-        "net": 14,
+        "net": 20,
         "captain_points": 0,
         "tb": [
           0,
           12,
-          1
+          2
         ]
       },
       {
         "id": 7523204,
-        "raw": 3,
+        "raw": 9,
         "hit": 0,
-        "net": 3,
+        "net": 9,
         "captain_points": 0,
         "tb": [
           0,
           0,
-          0
+          1
         ]
       },
       {
         "id": 165116,
-        "raw": 2,
+        "raw": 8,
         "hit": 0,
-        "net": 2,
+        "net": 8,
         "captain_points": 0,
         "tb": [
           0,
           0,
-          0
+          1
         ]
       }
     ]
