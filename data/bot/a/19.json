@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2027-01-03T01:18:53+07:00",
+  "updated_at": "2027-01-03T01:29:44+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -225,8 +225,8 @@
           2
         ],
         [
-          127,
-          1
+          124,
+          2
         ],
         [
           415,
@@ -711,7 +711,7 @@
       "st": {
         "bps": 7,
         "saves": 3,
-        "expected_goals_conceded": 1.54
+        "expected_goals_conceded": 1.53
       }
     },
     {
@@ -762,9 +762,9 @@
       "st": {
         "bps": 36,
         "defensive_contribution": 2,
-        "expected_goals": 0.5,
+        "expected_goals": 0.54,
         "expected_assists": 0.14,
-        "expected_goals_conceded": 1.54
+        "expected_goals_conceded": 1.53
       }
     },
     {
@@ -773,7 +773,7 @@
       "team": 5,
       "pos": 3,
       "code": 60307,
-      "pts": 7,
+      "pts": 9,
       "min": 90,
       "owners": [
         0
@@ -795,16 +795,21 @@
               "goals_scored",
               1,
               5
+            ],
+            [
+              "bonus",
+              2,
+              2
             ]
           ]
         }
       ],
       "st": {
-        "bps": 33,
+        "bps": 36,
         "defensive_contribution": 3,
         "expected_goals": 0.1,
         "expected_assists": 0.45,
-        "expected_goals_conceded": 1.54
+        "expected_goals_conceded": 1.53
       }
     },
     {
@@ -1294,12 +1299,12 @@
     "standings": [
       {
         "id": 0,
-        "raw": 83,
+        "raw": 87,
         "hit": 0,
-        "net": 83,
-        "captain_points": 14,
+        "net": 87,
+        "captain_points": 18,
         "tb": [
-          7,
+          9,
           5,
           5
         ]
