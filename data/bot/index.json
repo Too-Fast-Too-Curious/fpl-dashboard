@@ -4,7 +4,7 @@
     {
       "gw": 20,
       "deadline": "2027-01-05T18:00:00Z",
-      "predicted": 62.4,
+      "predicted": 62.5,
       "points": 0,
       "final": false,
       "started": false,
@@ -370,7 +370,7 @@
       {
         "gw": 20,
         "deadline": "2027-01-05T18:00:00Z",
-        "predicted": 62.4,
+        "predicted": 62.5,
         "points": 0,
         "final": false,
         "started": false,
