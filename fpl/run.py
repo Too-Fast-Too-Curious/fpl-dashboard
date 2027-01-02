@@ -372,6 +372,18 @@ def _line_format(env):
     return "card"
 
 
+def _log_mention_coverage(root, user_ids):
+    """Log which managers of the published league LINE_MENTIONS misses: team names only,
+    never a LINE user id. Nothing is logged when tagging is off or there is no league yet."""
+    managers = (_read_dict(root / "data" / "league.json") or {}).get("managers")
+    if not user_ids or not managers:
+        return
+    missing = [banter.sanitize_name(m["team_name"]) for m in managers
+               if m["id"] not in user_ids]
+    log("LINE_MENTIONS: %d/%d managers mapped; missing: %s" % (
+        len(managers) - len(missing), len(managers), ", ".join(missing) or "none"))
+
+
 def _send(line, token, target, bp, catalog, fmt, user_ids=None, card=None):
     """Push one update. After an HTTP 400 it is retried without the @mentions (if any),
     then without the card (if any), so a send is never more than 3 requests.
@@ -471,6 +483,7 @@ def _run(env, api, line, root, now, clock, sent):
     user_ids, mentions_ok = fpl_mentions.load(env.get("LINE_MENTIONS"))
     if not mentions_ok:  # never print the value: LINE user ids are personal data
         log("LINE_MENTIONS has invalid entries; those people are not tagged")
+    _log_mention_coverage(root, user_ids)
     state = decide.roll_month(decide.load_state(root), now)
 
     bootstrap = api.bootstrap()

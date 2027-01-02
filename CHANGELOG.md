@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Bot: each run logs how many managers `LINE_MENTIONS` covers and the team names it misses, never a LINE
+  user ID.
+
 ## [1.12.0] - 2026-12-31
 
 ### Added
