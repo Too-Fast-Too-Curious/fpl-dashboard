@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gw": 19,
-  "updated_at": "2027-01-03T02:18:45+07:00",
+  "updated_at": "2027-01-03T02:23:49+07:00",
   "final": false,
   "teams": {
     "1": {
@@ -493,7 +493,7 @@
       "away": 2,
       "home_score": 1,
       "away_score": 1,
-      "status": "live",
+      "status": "ft_provisional",
       "minutes": 90,
       "goals": [
         [
@@ -1253,7 +1253,7 @@
     }
   },
   "live": {
-    "finished_fixtures": 7,
+    "finished_fixtures": 8,
     "total_fixtures": 10,
     "provisional": true,
     "standings": [
